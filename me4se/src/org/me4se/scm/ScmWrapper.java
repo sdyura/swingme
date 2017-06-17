@@ -419,6 +419,10 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
 
   public void mouseWheelMoved(MouseWheelEvent e) {
 	int a = e.getWheelRotation();
+
+        // do not care about high-resolution wheel.
+        if (a == 0) return;
+        
 	int c = a;
 //System.out.println("mouseWheelMoved "+a);
 	if (a<0) {
