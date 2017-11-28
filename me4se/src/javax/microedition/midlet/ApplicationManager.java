@@ -1327,7 +1327,7 @@ public class ApplicationManager {
    */
   public static double getDisplayDensity() {
       String osNameLowerCase = java.lang.System.getProperty("os.name").toLowerCase();
-      if (!osNameLowerCase.startsWith("mac")) {
+      if (!osNameLowerCase.startsWith("mac") && java.lang.System.getProperty("java.specification.version").startsWith("1.")) {
           int dpi = 96; // this is the default
           try {
               dpi = Toolkit.getDefaultToolkit().getScreenResolution();
@@ -1360,6 +1360,13 @@ public class ApplicationManager {
         Field field = device.getClass().getDeclaredField("scale");
         field.setAccessible(true);
         return ((Integer)field.get(device)).intValue();
+      }
+      catch (Throwable th) {}
+
+      // Oracle Java 9 check
+      try {
+        GraphicsDevice device = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+        return device.getDefaultConfiguration().getDefaultTransform().getScaleX();
       }
       catch (Throwable th) {}
 
