@@ -155,7 +155,12 @@ class ScmCanvas extends ScmComponent {
 	}
 
 	public boolean mousePressed(int button, int x, int y, int modifiers) {
-		if (button != 1) return false;
+		if (button != 1 && button != 3) return false;
+
+                // fake right click
+                if (button == 3) {
+                    canvas.keyPressed(-51);
+                }
 
 	//	if(canvas.hasPointerEvents)
 			canvas.pointerPressed(x, y);
@@ -172,7 +177,7 @@ class ScmCanvas extends ScmComponent {
 	}
 
 	public boolean mouseReleased(int button, int x, int y, int modifiers) {
-		if (button != 1) return false;
+		if (button != 1 && button != 3) return false;
 
                 // we need to call this first as we dont want the current component to be set to null before it gets the multitouch event
             if (pointx!=0||pointy!=0) {
@@ -184,6 +189,11 @@ class ScmCanvas extends ScmComponent {
 
 	//	if(canvas.hasPointerEvents)
 			canvas.pointerReleased(x, y);
+
+                // fake right click
+                if (button == 3) {
+                    canvas.keyReleased(-51);
+                }
 
 		return true;
 	}
