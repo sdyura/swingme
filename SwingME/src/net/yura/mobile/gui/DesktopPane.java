@@ -1444,7 +1444,7 @@ public class DesktopPane extends Canvas implements Runnable {
 
                     long time = System.currentTimeMillis();
                     // TODO we need a better way to decide when to open a popup that does not wait for the user to let go
-                    if (time - pointerFristTime > 1000 && (isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy)) ) {
+                    if (keypad.isDownKey(KeyEvent.KEY_RIGHT_CLICK) || (time - pointerFristTime > 1000 && isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
                         if (pointerComponent!=null) {
                             Window popup = pointerComponent.getPopupMenu();
                             if (popup!=null && !popup.isVisible()) {

@@ -90,6 +90,11 @@ public class KeyEvent {
          */
         public static final int KEY_EDIT = -50;
 
+        /**
+         * MS4SE Right Click Key
+         */
+        public static final int KEY_RIGHT_CLICK = -51;
+
         //public static final int KEY_WEB = -20; // SonyE
         //public static final int KEY_PHOTO = -24 or -25 or -26; // SonyE
         //public static final int KEY_UP = -36; // SonyE
