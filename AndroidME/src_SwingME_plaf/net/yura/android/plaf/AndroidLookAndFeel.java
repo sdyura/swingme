@@ -52,7 +52,11 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
                 if (w!=0 && h !=0) {
                     // TODO maybe can be done better to not need a new bitmap
                     Bitmap bmp = ((BitmapDrawable)bmpd).getBitmap();
-                    double scale = (double)bmp.getDensity() / DisplayMetrics.DENSITY_DEFAULT;
+                    double density = bmp.getDensity();
+                    if (density == Bitmap.DENSITY_NONE) {
+                        density = AndroidMeActivity.DEFAULT_ACTIVITY.getResources().getDisplayMetrics().densityDpi;
+                    }
+                    double scale = density / DisplayMetrics.DENSITY_DEFAULT;
                     bmp = Bitmap.createBitmap(bmp, (int)(x*scale), (int)(y*scale), (int)(w*scale), (int)(h*scale) );
                     bmpd = new BitmapDrawable( AndroidMeApp.getContext().getResources() ,bmp);
                 }
