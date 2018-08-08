@@ -146,10 +146,15 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         foreground = false;
 
         if (wl!=null) {
-            wl.release();
+            try {
+                wl.release();
+            }
+            catch (Exception ex) {
+                Logger.warn("exception in WakeLock release", ex);
+            }
         }
     }
-    
+
     public boolean isForeground() {
         return foreground;
     }
