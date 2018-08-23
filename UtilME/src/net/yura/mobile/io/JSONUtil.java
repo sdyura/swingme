@@ -9,7 +9,6 @@ import java.util.Hashtable;
 import java.util.Vector;
 import net.yura.mobile.io.json.JSONTokener;
 import net.yura.mobile.io.json.JSONWriter;
-import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.SystemUtil;
 
 /**
@@ -290,5 +289,12 @@ public class JSONUtil {
             }
         }
         return hashtable;
+    }
+
+    protected Object getObjetById(Object id,Class clas) {
+        throw new RuntimeException();
+    }
+    protected Object getObjectId(Object object) {
+        throw new RuntimeException();
     }
 }
