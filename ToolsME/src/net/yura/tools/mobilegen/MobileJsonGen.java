@@ -14,7 +14,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Hashtable;
+import java.util.Set;
 import java.util.Vector;
 
 /**
@@ -234,10 +236,28 @@ ps.println("        else {");
 ps.println("            serializer.nullValue();");
 ps.println("        }");
 }
+else if (Collection.class.isAssignableFrom(param)) {
+ps.println("        java.util.Collection "+name+"Value = object."+m.getName()+"();");
+ps.println("        if ("+name+"Value!=null) {");
+ps.println("            saveArray(serializer, "+name+"Value.toArray());");
+ps.println("        }");
+ps.println("        else {");
+ps.println("            serializer.nullValue();");
+ps.println("        }");
+}
 else if (param == Object.class) {
 ps.println("        Object "+name+"Value = object."+m.getName()+"();");
 ps.println("        if ("+name+"Value!=null) {");
 ps.println("            saveObject(serializer, "+name+"Value );");
+ps.println("        }");
+ps.println("        else {");
+ps.println("            serializer.nullValue();");
+ps.println("        }");
+}
+else if (!classes.contains(param)) {
+ps.println("        "+param.getName()+" "+name+"Value = object."+m.getName()+"();");
+ps.println("        if ("+name+"Value!=null) {");
+ps.println("            saveObject(serializer, getObjectId("+name+"Value));");
 ps.println("        }");
 ps.println("        else {");
 ps.println("            serializer.nullValue();");
@@ -343,9 +363,20 @@ ps.println("        if ("+name+"Value != null) {");
 ps.println("            object."+m.getName()+"(SystemUtil.asList("+name+"Value));");
 ps.println("        }");
 }
+else if (param == Set.class || param == HashSet.class) {
+ps.println("        Object[] "+name+"Value = (Object[]) map.get(\""+name+"\");");
+ps.println("        if ("+name+"Value != null) {");
+ps.println("            object."+m.getName()+"(new java.util.HashSet(java.util.Arrays.asList("+name+"Value)));");
+ps.println("        }");
+}
 else if (param == Object.class) {
 ps.println("        object."+m.getName()+"( map.get(\""+name+"\") );");
 }
+else if (!classes.contains(param)) {
+ps.println("        Object "+name+"Id = map.get(\""+name+"\");");
+ps.println("        if ("+name+"Id != null) {");
+ps.println("            object."+m.getName()+"( ("+param.getName()+") getObjetById( map.get(\""+name+"\"), "+param.getName()+ ".class));");
+ps.println("        }");}
 else {
 ps.println("        object."+m.getName()+"( ("+param.getSimpleName()+") map.get(\""+name+"\") );");
 }
