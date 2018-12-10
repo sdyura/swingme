@@ -254,6 +254,15 @@ ps.println("        else {");
 ps.println("            serializer.nullValue();");
 ps.println("        }");
 }
+else if (MobileProtoGen.isWrapperClass(param)) {
+ps.println("        "+param.getSimpleName()+" "+name+"Value = object."+m.getName()+"();");
+ps.println("        if ("+name+"Value!=null) {");
+ps.println("            serializer.value("+name+"Value);");
+ps.println("        }");
+ps.println("        else {");
+ps.println("            serializer.nullValue();");
+ps.println("        }");
+}
 else if (!classes.contains(param)) {
 ps.println("        "+param.getName()+" "+name+"Value = object."+m.getName()+"();");
 ps.println("        if ("+name+"Value!=null) {");
@@ -371,6 +380,9 @@ ps.println("        }");
 }
 else if (param == Object.class) {
 ps.println("        object."+m.getName()+"( map.get(\""+name+"\") );");
+}
+else if (MobileProtoGen.isWrapperClass(param)) {
+ps.println("        object."+m.getName()+"( ("+param.getSimpleName()+") map.get(\""+name+"\") );");
 }
 else if (!classes.contains(param)) {
 ps.println("        Object "+name+"Id = map.get(\""+name+"\");");
