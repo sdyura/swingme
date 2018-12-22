@@ -1328,15 +1328,28 @@ public class ApplicationManager {
   public static double getDisplayDensity() {
       String osNameLowerCase = java.lang.System.getProperty("os.name").toLowerCase();
       if (!osNameLowerCase.startsWith("mac") && java.lang.System.getProperty("java.specification.version").startsWith("1.")) {
-          int dpi = 96; // this is the default
-          try {
-              dpi = Toolkit.getDefaultToolkit().getScreenResolution();
-              // windows e.g. 96 120 144 192
+
+          // on hi res linux value = 196608
+          Object gnomeDpi = Toolkit.getDefaultToolkit().getDesktopProperty("gnome.Xft/DPI");
+
+          int dpi;
+          if (gnomeDpi instanceof Integer) {
+              // from UIUtil.initSystemFontData thats called by JBUI.SYSTEM_SCALE_FACTOR
+              dpi = ((Integer)gnomeDpi).intValue() / 1024;
+              if (dpi < 50) dpi = 50;
           }
-          catch (Exception ex) {}
+          else {
+              dpi = 96; // this is the default
+              try {
+                  dpi = Toolkit.getDefaultToolkit().getScreenResolution();
+                  // windows e.g. 96 120 144 192
+              }
+              catch (Exception ex) {}
+          }
+
           // we subtract 0.01, so that if its on a border, it goes to the smaller scale
-          // between 1 and 3, rounded to the closest 0.5
-          return Math.min(3, Math.max(1, Math.round(((dpi / 96.0) - 0.01) * 2.0) / 2.0));
+          // between 1 and 3, rounded to the closest 0.25 (from JBUI.discreteScale)
+          return Math.min(3, Math.max(1, Math.round(((dpi / 96.0) - 0.01) / 0.25f) * 0.25f));
       }
       return getScale();
   }
