@@ -200,7 +200,7 @@ public class Graphics {
 	 * @API MIDP-1.0
 	 */
 	public void drawImage(Image img, int x, int y, int align) {
-		ApplicationManager manager = ApplicationManager.getInstance();
+		//ApplicationManager manager = ApplicationManager.getInstance();
 
 		int w = img._image.getWidth();
 		int h = img._image.getHeight();
