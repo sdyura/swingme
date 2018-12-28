@@ -5,9 +5,9 @@
         <data xmlns="http://www.netbeans.org/ns/j2se-project/3">
             <name>me4se</name>
             <source-roots>
-                <root id="src.m3g_basic.dir"/>
                 <root id="src.dir"/>
-                <root id="src.swingme.dir"/>
+                <root id="src.src.dir" name="opt/m3g_basic"/>
+                <root id="src.src2.dir" name="opt/swingme"/>
             </source-roots>
             <test-roots/>
         </data>
