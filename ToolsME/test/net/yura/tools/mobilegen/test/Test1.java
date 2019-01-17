@@ -24,6 +24,7 @@ import net.yura.mobile.gen.ProtoAccess2;
 import net.yura.mobile.gen.XMLAccess;
 import net.yura.mobile.io.JSONUtil;
 import net.yura.mobile.io.ProtoUtil;
+import net.yura.mobile.io.UTF8InputStreamReader;
 import net.yura.tools.mobilegen.model.Test;
 import net.yura.tools.mobilegen.model.TestObject;
 import net.yura.mobile.io.kxml2.KXmlParser;
@@ -114,7 +115,7 @@ public class Test1 {
             }
             @Override
             Object read() throws Exception {
-                return json.load(is);
+                return json.load(new UTF8InputStreamReader(is));
             }
             @Override
             public String toString() {
