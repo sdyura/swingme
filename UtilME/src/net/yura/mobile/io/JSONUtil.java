@@ -1,9 +1,9 @@
 package net.yura.mobile.io;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -16,16 +16,16 @@ import net.yura.mobile.util.SystemUtil;
  */
 public class JSONUtil {
 
+    public Object load(Reader in) throws IOException {
+        JSONTokener tokener = new JSONTokener(in);
+        return readObject(tokener);
+    }
+
     public void save(OutputStream out, Object obj) throws IOException {
         OutputStreamWriter w = new OutputStreamWriter(out);
         JSONWriter writer = new JSONWriter(w);
         saveObject(writer,obj);
         w.flush();
-    }
-
-    public Object load(InputStream in) throws IOException {
-        JSONTokener tokener = new JSONTokener(new UTF8InputStreamReader(in));
-        return readObject(tokener);
     }
 
     protected void saveObject(JSONWriter serializer, Object object) throws IOException {
