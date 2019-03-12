@@ -188,6 +188,8 @@
 
     <target name="deploy" depends="build-jars" description="copy lib to some other places">
         <copy file="dist/midletrunner.jar" todir="../SwingMETest/lib"/>
+        <copy file="dist/opt.jar" todir="../SwingMETest/lib"/>
+        <copy file="dist/m3gbasic.jar" todir="../SwingMETest/lib"/>
         <copy file="dist/midletrunner.jar" todir="../AgentClient/lib"/>
         <copy file="dist/midletrunner.jar" todir="../ToolsME/lib"/>
         <copy file="dist/midletrunner.jar" todir="../Domination/lib"/>
@@ -216,3 +218,4 @@
 	</target>
 
 </project>
+
