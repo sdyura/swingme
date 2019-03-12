@@ -185,7 +185,9 @@ public class JSONUtil {
         //}
         else {
             // Failed to find a class, so will return Map.
-            System.err.println("dont know how to decode "+name+" "+map);
+            if (getClass() != JSONUtil.class) {
+                System.err.println("dont know how to decode "+name+" "+map);
+            }
             map.put("class", name);
             return map;
         }

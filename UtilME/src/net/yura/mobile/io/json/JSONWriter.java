@@ -124,6 +124,14 @@ public class JSONWriter {
             this.comma = true;
             return this;
         }
+        
+        // YURA: RFC 7159 published in 2014 declares that any JSON value is valid JSON text
+        if (this.mode == 'i') {
+            this.writer.write(s);
+            this.mode = 'd';
+            return this;
+        }
+
         throw new IOException("Value out of sequence.");
     }
 
