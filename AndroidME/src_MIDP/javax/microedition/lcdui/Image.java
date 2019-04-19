@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import javax.microedition.lcdui.game.Sprite;
 
 import net.yura.android.AndroidMeApp;
+import net.yura.mobile.logging.Logger;
 
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -275,7 +276,7 @@ public class Image {
         int id = res.getIdentifier(name, "drawable", AndroidMeApp.getContext().getPackageName() );
 
         if (id > 0) {
-            return new ResourceInputStream(res, id);
+            return new ResourceInputStream(res, id, name);
         }
         return null;
     }
@@ -283,10 +284,12 @@ public class Image {
     public static class ResourceInputStream extends InputStream {
         private Resources res;
         private int resId;
+        String name;
 
-        public ResourceInputStream(Resources res, int resId) {
+        public ResourceInputStream(Resources res, int resId, String name) {
             this.res = res;
             this.resId = resId;
+            this.name = name;
         }
 
         @Override
@@ -299,12 +302,18 @@ public class Image {
         }
 
         public Bitmap getBitmap() {
-            return ((BitmapDrawable)getDrawable()).getBitmap();
+            Drawable drawable = getDrawable();
+            Bitmap bitmap = ((BitmapDrawable)drawable).getBitmap();
+            if (bitmap.getWidth() != drawable.getIntrinsicWidth()) {
+                // TODO in target api 28 this will start happening
+                Logger.warn("size does not match " + this);
+            }
+            return bitmap;
         }
 
         @Override
         public String toString() {
-            return "RIS{res="+res+",id="+resId+"}";
+            return "RIS{name="+name+",res="+res+",id="+resId+"}";
         }
     }
 }
