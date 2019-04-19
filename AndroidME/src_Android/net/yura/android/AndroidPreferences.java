@@ -94,6 +94,11 @@ public class AndroidPreferences extends Preferences {
     }
 
     @Override
+    public void remove(String key) {
+        getEditor().remove(key);
+    }
+
+    @Override
     public void flush() throws BackingStoreException {
         if (editor != null) {
             SharedPreferences.Editor theEditor = editor;
@@ -186,11 +191,6 @@ public class AndroidPreferences extends Preferences {
 
     @Override
     public void putDouble(String key, double value) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void remove(String key) {
         throw new UnsupportedOperationException();
     }
 
