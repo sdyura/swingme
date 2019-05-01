@@ -387,6 +387,9 @@ public class JSONTokener {
                 case 'u':
                     sb.append((char)Integer.parseInt(next(4), 16));
                     break;
+                case 'x': // python
+                    sb.append((char)Integer.parseInt(next(2), 16));
+                    break;
                 case '"':
                 case '\'':
                 case '\\':
@@ -394,7 +397,7 @@ public class JSONTokener {
                 	sb.append(c);
                 	break;
                 default:
-                    throw syntaxError("Illegal escape.");
+                    throw syntaxError("Illegal escape. " + c);
                 }
                 break;
             default:

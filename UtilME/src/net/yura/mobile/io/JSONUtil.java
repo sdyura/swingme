@@ -16,6 +16,8 @@ import net.yura.mobile.util.SystemUtil;
  */
 public class JSONUtil {
 
+    public boolean useListForArray;
+
     public Object load(Reader in) throws IOException {
         JSONTokener tokener = new JSONTokener(in);
         return readObject(tokener);
@@ -53,6 +55,9 @@ public class JSONUtil {
         }
         else if (object instanceof Character) {
             serializer.value( ((Character)object).charValue() );
+        }
+        else if (useListForArray && object instanceof Vector) {
+            saveVector(serializer, (Vector)object);
         }
         else {
             serializer.object();
@@ -115,10 +120,15 @@ public class JSONUtil {
         	}
                 break;
             case '[':
-        	Vector vector = readVector(x);
-        	Object[] array = new Object[vector.size()];
-        	vector.copyInto(array);
-                result = array;
+                Vector vector = readVector(x);
+                if (useListForArray) {
+                    result = vector;
+                }
+                else {
+                    Object[] array = new Object[vector.size()];
+                    vector.copyInto(array);
+                    result = array;
+                }
                 break;
             case '(':
                 // TODO not currently supported as does not recognise close ')'
@@ -132,7 +142,7 @@ public class JSONUtil {
                 else if (s.equalsIgnoreCase("false")) {
                     result =  Boolean.FALSE;
                 }
-                else if (s.equalsIgnoreCase("null")) {
+                else if (s.equalsIgnoreCase("null") || s.equalsIgnoreCase("None")) {
                     result = null;
                 }
                 else if (s.indexOf('.') >= 0) {

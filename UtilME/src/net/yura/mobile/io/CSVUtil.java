@@ -13,16 +13,21 @@ import net.yura.mobile.util.StringUtil;
 /**
  * @author Yura Mamyrin
  */
-public class CSVUtil {
+public abstract class CSVUtil {
 
-    public interface CSV {
-        public void newLine();
-        public void newValue(int count,String value);
-        public String getValueAt(Object obj, int c);
-    }
+	public char separator = ',';
+
+	// new Object
+	public abstract void newLine();
+
+	// set value on object
+	public abstract void newValue(int count,String value);
+
+	public abstract String getValueAt(Object obj, int c);
+
 	// i took something when i wrote this, it was shiny and a powder
 	// makes for some crazy code, but at least it works
-	public static void load(InputStream inputStream,CSV io) throws IOException {
+	public void load(InputStream inputStream) throws IOException {
 
                 InputStreamReader inputStreamTxt = new InputStreamReader(inputStream);
 
@@ -30,7 +35,7 @@ public class CSVUtil {
 		char how=0;
 		int count=0;
 		StringBuffer buf = new StringBuffer();
-		io.newLine();
+		newLine();
 
 		try {
 			int c;
@@ -43,24 +48,29 @@ public class CSVUtil {
 
 						inside = true;
 						how = (char)c;
+
+						// quotes are escaped as 2 quotes inside a quoted string
+						if (buf.length() > 0) {
+							buf.append((char)c);
+						}
 					}
 					else if (c=='\n') {
 
 						// ignore the \r char
 						//if ( !"\r".equals(buf.toString()) ) { // buf.length()>0 &&
-                                                io.newValue(count,buf.toString().trim());
+                                                newValue(count,buf.toString().trim());
                                                 buf = new StringBuffer();
 						//}
 
 						count = 0;
 
-						io.newLine();
+						newLine();
 
 					}
-					else if (c==',') {
+					else if (c==separator) {
 
 						//if (buf.length()>0) {
-							io.newValue(count,buf.toString().trim());
+							newValue(count,buf.toString().trim());
 							buf = new StringBuffer();
 						//}
 
@@ -99,11 +109,10 @@ public class CSVUtil {
 			try {if (inputStream!=null)  inputStream.close(); }
 			catch(IOException ex) { Logger.info(null, ex); }
 		}
-
 	}
 
 
-	public static void store(OutputStream out, CSV io,Vector objects,int count) throws IOException {
+	public void store(OutputStream out, Vector objects,int count) throws IOException {
 
             Writer writer = null;
 
@@ -118,7 +127,7 @@ public class CSVUtil {
 
                         for (int c=0;c<count;c++) {
 
-                                String newString=io.getValueAt(obj,c);
+                                String newString=getValueAt(obj,c);
 
                                 if (newString!=null && newString.indexOf('"')>=0) {
 
@@ -160,6 +169,4 @@ public class CSVUtil {
                 catch(IOException ex) { Logger.info(null, ex); }
 	    }
 	}
-
-
 }
