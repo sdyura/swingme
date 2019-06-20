@@ -18,6 +18,7 @@ import net.yura.mobile.util.SystemUtil;
 
 /**
  * @author Yura Mamyrin
+ * WARNING: this file uses Hashtable, that does NOT allow null values!
  */
 public class JSONUtil {
 

@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.util.Vector;
 import net.yura.mobile.logging.Logger;
@@ -25,11 +26,13 @@ public abstract class CSVUtil {
 
 	public abstract String getValueAt(Object obj, int c);
 
+	public void load(InputStream inputStream) throws IOException {
+		load(new InputStreamReader(inputStream));
+	}
+
 	// i took something when i wrote this, it was shiny and a powder
 	// makes for some crazy code, but at least it works
-	public void load(InputStream inputStream) throws IOException {
-
-                InputStreamReader inputStreamTxt = new InputStreamReader(inputStream);
+	public void load(Reader inputStreamTxt) throws IOException {
 
 		boolean inside=false;
 		char how=0;
@@ -102,23 +105,18 @@ public abstract class CSVUtil {
 			//buf.append(ex.toString());
 		//}
 		finally {
-
 			try { if (inputStreamTxt!=null) inputStreamTxt.close(); }
-			catch(IOException ex) { Logger.info(null, ex); }
-
-			try {if (inputStream!=null)  inputStream.close(); }
 			catch(IOException ex) { Logger.info(null, ex); }
 		}
 	}
 
-
 	public void store(OutputStream out, Vector objects,int count) throws IOException {
+		store(new OutputStreamWriter(out), objects, count);
+	}
 
-            Writer writer = null;
+	public void store(Writer writer, Vector objects,int count) throws IOException {
 
             try {
-
-                writer = new OutputStreamWriter(out);
 
 		for (int a=0;a<objects.size();a++) {
                         Object obj = objects.elementAt(a);
@@ -161,11 +159,7 @@ public abstract class CSVUtil {
                 }
             }
             finally {
-
                 try { if (writer!=null) writer.close(); }
-                catch(IOException ex) { Logger.info(null, ex); }
-
-                try { if (out!=null) out.close(); }
                 catch(IOException ex) { Logger.info(null, ex); }
 	    }
 	}
