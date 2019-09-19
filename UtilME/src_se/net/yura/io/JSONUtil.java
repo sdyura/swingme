@@ -25,7 +25,7 @@ public class JSONUtil extends net.yura.mobile.io.JSONUtil {
                 return Collections.emptyMap();
             } else {
                 x.back();
-                Map<String, Object> map = new HashMap<>(); // we HAVE to use HashMap, as Hashtable does not allow null values
+                Map<String, Object> map = new HashMap(); // we HAVE to use HashMap, as Hashtable does not allow null values
                 for (boolean end = false; !end; end = x.endObject()) {
                     String key = x.nextKey();
                     Object obj = this.readObject(x);
