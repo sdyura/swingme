@@ -18,7 +18,7 @@
             <mkdir dir="build"/>
             <mkdir dir="dist"/>
 
-            <javac debug="on" srcdir="src" destdir="build" source="1.4" target="1.4" classpath="lib/xmlpull_1_1_3_1.jar"/>
+            <javac debug="on" srcdir="src:src_se" destdir="build" source="1.5" target="1.5" classpath="lib/xmlpull_1_1_3_1.jar"/>
 
             <unzip src="lib/xmlpull_1_1_3_1.jar" dest="build"/>
 
