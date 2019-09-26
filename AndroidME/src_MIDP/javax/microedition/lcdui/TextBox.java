@@ -7,8 +7,10 @@ import javax.microedition.midlet.MIDlet;
 
 import net.yura.android.AndroidMeActivity;
 import net.yura.android.AndroidMeApp;
+
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.CompletionInfo;
@@ -197,12 +199,21 @@ public class TextBox extends Screen {
 
     private static CharSequence composingText = "";
 
+    /**
+     * This class is NOT used when NativeAndroidTextField is enabled.
+     * @see net.yura.android.NativeAndroidTextField#init()
+     */
     public static class TextBoxView implements InputHelper,InputConnection {
         private CharSequence textBeforeCursor = " ";
 
         private TextBox textBox;
 
         public TextBoxView() {
+            //#mdebug debug
+            if (debug) {
+                System.out.println("[TextBoxView private] new");
+            }
+            //#enddebug
         }
 
         public void start(TextBox tb) {
@@ -344,7 +355,6 @@ public class TextBox extends Screen {
 
             return true;
         }
-
 
         //Override
         public boolean finishComposingText() {
@@ -582,6 +592,25 @@ public class TextBox extends Screen {
 
         //Override API 21
         public boolean requestCursorUpdates(int cursorUpdateMode) {
+            return false;
+        }
+
+        //Override API 24
+        public boolean deleteSurroundingTextInCodePoints(int beforeLength, int afterLength) {
+            return false;
+        }
+
+        //Override API 24
+        public Handler getHandler() {
+            return null;
+        }
+
+        //Override API 24
+        public void closeConnection() {
+        }
+
+        //Override API 25
+        public boolean commitContent(android.view.inputmethod.InputContentInfo inputContentInfo, int flags, Bundle opts) {
             return false;
         }
     }
