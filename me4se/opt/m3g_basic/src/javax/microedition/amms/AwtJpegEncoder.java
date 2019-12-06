@@ -23,7 +23,7 @@ public class AwtJpegEncoder implements MediaProcessor, ImageFormatControl {
              }
         }
         catch(Throwable th) {
-            
+            /*
             if ("jpeg".equals(imageIOformat) || "jpg".equals(imageIOformat)) {
                 try {
                     System.out.println("failed to save with ImageIO, falling back to com.sun.image.codec.jpeg");
@@ -38,7 +38,7 @@ public class AwtJpegEncoder implements MediaProcessor, ImageFormatControl {
                 }
                 catch (Throwable ex) { } // anything really can go wrong here, but we do not really care
             }
-
+*/
             javax.microedition.media.MediaException mex = new javax.microedition.media.MediaException();
             mex.initCause(th);
             throw mex;

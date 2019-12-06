@@ -50,7 +50,7 @@ public class ME4SEPanel extends Container {
         // todo find this from a better place
         desktop.setLookAndFeel( new NimbusLookAndFeel() );
 
-        setPreferredSize(new Dimension(320,480)); // default same as Jesus Piece
+        //setPreferredSize(new Dimension(320,480)); // default same as Jesus Piece
     }
 
     public ApplicationManager getApplicationManager() {
