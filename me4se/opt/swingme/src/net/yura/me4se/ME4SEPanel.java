@@ -3,6 +3,7 @@ package net.yura.me4se;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.lang.reflect.Field;
@@ -116,9 +117,9 @@ public class ME4SEPanel extends Container {
         desktop.add(swingMEFrame);
     }
 
-    public void showDialog(java.awt.Frame parent, String title) {
+    public void showDialog(Window parent, String title) {
 
-        JDialog dialog = new JDialog(parent, title , true);
+        JDialog dialog = parent instanceof java.awt.Frame ? new JDialog((java.awt.Frame)parent, title , true) : new JDialog((java.awt.Dialog)parent, title , true);
         dialog.setDefaultCloseOperation( JDialog.DO_NOTHING_ON_CLOSE );
 
         dialog.addWindowListener(new WindowAdapter() {
