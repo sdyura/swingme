@@ -84,6 +84,9 @@ public class Image {
 	 * @ME4SE INTERNAL 
 	 */
 	protected Image(BufferedImage image, boolean mutable, boolean toGray, String name) {
+            if (image == null) {
+                throw new NullPointerException("img can not be null");
+            }
 		//Display.check();
         
         // Give VM some time to cleanup every n images... 

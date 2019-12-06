@@ -21,9 +21,9 @@ import org.me4se.JadFile;
  */
 public class ME4SEPanel extends Container {
 
-    private ApplicationManager manager;
-    private DesktopPane desktop,old;
-    private Frame frame1;
+    private ApplicationManager manager, oldManager;
+    private DesktopPane desktop, oldDesktop;
+    private Frame swingMEFrame;
 
     public DesktopPane getDesktopPane() {
         return desktop;
@@ -34,7 +34,8 @@ public class ME4SEPanel extends Container {
 
         // this can only be happening in 1 thread at a time
 
-        old = DesktopPane.getDesktopPane();
+        oldManager = ApplicationManager.isInitialized() ? ApplicationManager.getInstance() : null;
+        oldDesktop = DesktopPane.getDesktopPane();
 
         manager = ApplicationManager.createInstance(this, null );
 
@@ -65,21 +66,24 @@ public class ME4SEPanel extends Container {
             Field man = ApplicationManager.class.getDeclaredField("manager");
             man.setAccessible(true);
             if (man.get(null) == manager) {
-                System.out.println("[ME4SEPanel] setting manager to null");
-                man.set(null, null);
+                // we want to set it back to the old 1 or it will end up trying to
+                // create a new manager, and a new frame, then it may set that frame to visible
+                // e.g. make me4sePanel1, make me4sePanel2, close me4sePanel2, goto me4sePanel1, click into textbox
+                System.out.println("[ME4SEPanel] setting manager to old manager " + oldManager);
+                man.set(null, oldManager);
+                oldManager = null;
             }
 
             ((EmptyMidlet)manager.active).destroyApp(true); // this will set desktop to null
 
-            if (old!=null) {
-                old.showNotify();
-                old=null;
+            if (oldDesktop != null) {
+                oldDesktop.showNotify();
+                oldDesktop = null;
             }
         }
         catch(Exception ex) {
             throw new RuntimeException(ex);
         }
-            
     }
 
     public java.awt.Component getComponent() {
@@ -88,11 +92,11 @@ public class ME4SEPanel extends Container {
 
     public void add(Component panel) {
 
-        if (frame1!=null) {
-            desktop.remove(frame1);
+        if (swingMEFrame!=null) {
+            desktop.remove(swingMEFrame);
         }
-        
-        frame1 = new Frame() {
+
+        swingMEFrame = new Frame() {
             // do not allow anyone to close this window
             // if anyone tries, close the Swing Window instead
             public void setVisible(boolean b) {
@@ -104,12 +108,12 @@ public class ME4SEPanel extends Container {
                 }
             }
         };
-        frame1.setUndecorated(true);
-        frame1.getContentPane().add(panel);
-        frame1.setMaximum(true);
+        swingMEFrame.setUndecorated(true);
+        swingMEFrame.getContentPane().add(panel);
+        swingMEFrame.setMaximum(true);
         //frame1.addWindowListener(this);   // this is not good enough as does not catch someone
                                             // calling "frame1.setVisible(false);" directly
-        desktop.add(frame1);
+        desktop.add(swingMEFrame);
     }
 
     public void showDialog(java.awt.Frame parent, String title) {
@@ -138,18 +142,17 @@ public class ME4SEPanel extends Container {
         
         // TODO can only show once per instance of a ME4SEPanel ?!
         destroy();
-
     }
     
     public Dimension getMinimumSize() {
         Dimension d = super.getPreferredSize();
 
-        if (frame1!=null) {
-            Dimension a = new Dimension( frame1.getWidth(), frame1.getHeight());
-            frame1.pack(); // TODO: does this really set the height right away to the min???
-            Dimension b = new Dimension( frame1.getWidth(), frame1.getHeight());
+        if (swingMEFrame!=null) {
+            Dimension a = new Dimension( swingMEFrame.getWidth(), swingMEFrame.getHeight());
+            swingMEFrame.pack(); // TODO: does this really set the height right away to the min???
+            Dimension b = new Dimension( swingMEFrame.getWidth(), swingMEFrame.getHeight());
             //System.out.println("d="+d);
-            frame1.setSize(a.width, a.height);
+            swingMEFrame.setSize(a.width, a.height);
             return b;
         }
 

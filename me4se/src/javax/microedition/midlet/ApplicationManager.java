@@ -1319,6 +1319,10 @@ public class ApplicationManager {
     return menuBar;
   }
 
+  public String toString() {
+    return "ApplicationManager {awtContainer=" + awtContainer + "}";
+  }
+
   /**
    * tell us what assets to load and display:
    * 1 is mdpi normal,
