@@ -155,7 +155,7 @@ public class Image {
 	 */
 	public static Image createImage(String name) throws IOException {
             double density = ApplicationManager.getDisplayDensity();
-            if (density == 2 && name.startsWith("/")) {
+            if (density >= 2 && name.startsWith("/")) {
                 try {
                     String name2 = "/drawable-xhdpi"+name;
                     return new Image(ApplicationManager.getInstance().getImage(name2), false, true, name2);
