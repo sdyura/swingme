@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.Vector;
+import java.util.stream.Collectors;
 import net.yura.tools.mobilegen.ProtoLoader.EnumDefinition;
 import net.yura.tools.mobilegen.ProtoLoader.FieldDefinition;
 import net.yura.tools.mobilegen.ProtoLoader.MessageDefinition;
@@ -252,10 +253,11 @@ Hashtable<String,MessageDefinition> messageDefs;
             if ( use(edef) ) {
 
                 Set<Map.Entry<String,Integer>> set = edef.getValues().entrySet();
+                List<Map.Entry<String,Integer>> sortedList = set.stream().sorted((entry1, entry2) -> Integer.compare(entry1.getValue(), entry2.getValue())).collect(Collectors.toList());
 
 ps.println("    public static int get"+name+"Enum(String enu) {");
 
-for (Map.Entry<String,Integer> enu:set) {
+for (Map.Entry<String,Integer> enu:sortedList) {
     ps.println("    if ("+quote+enu.getKey()+quote+".equals(enu)) return "+enu.getValue()+";");
 }
 
@@ -264,7 +266,7 @@ ps.println("    }");
 ps.println("    public static String get"+name+"String(int i) {");
 ps.println("        switch (i) {");
 
-for (Map.Entry<String,Integer> enu:set) {
+for (Map.Entry<String,Integer> enu:sortedList) {
     ps.println("        case "+enu.getValue()+": return "+quote+enu.getKey()+quote+";");
 }
 
