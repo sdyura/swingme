@@ -14,6 +14,7 @@ import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.Frame;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import org.me4se.JadFile;
 
@@ -50,6 +51,7 @@ public class ME4SEPanel extends Container {
 
         // todo find this from a better place
         desktop.setLookAndFeel( new NimbusLookAndFeel() );
+        desktop.defaultSpace = XULLoader.adjustSizeToDensity(5);
 
         //setPreferredSize(new Dimension(320,480)); // default same as Jesus Piece
     }
