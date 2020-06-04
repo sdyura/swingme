@@ -180,6 +180,7 @@ public abstract class Component {
     /**
      * @return The name of the panel
      * @see java.awt.Component#getName() Component.getName
+     * @see javax.swing.JComponent#getUIClassID()
      * @see TabbedPane#add(net.yura.mobile.gui.components.Component)
      */
     public String getName() {

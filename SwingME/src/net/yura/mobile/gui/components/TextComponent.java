@@ -264,11 +264,14 @@ public abstract class TextComponent extends Component implements ActionListener,
             }
         }
 
+        /**
+         * @see javax.microedition.lcdui.Display#setCurrent(javax.microedition.lcdui.Displayable) 
+         */
         public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
             boolean focusOwner = isFocusOwner();
             super.processMouseEvent(type, x, y, keys);
             if (focusOwner && type==DesktopPane.PRESSED
-                //   && Midlet.getPlatform() != Midlet.PLATFORM_ME4SE) { // hacked me4se so this would not be needed
+                //   && Midlet.getPlatform() != Midlet.PLATFORM_ME4SE) { // hacked me4se so this would not be needed (see javadoc)
                     ) {
                 // TODO check if we have a qwerty keyboard
                 openNativeEditor();
