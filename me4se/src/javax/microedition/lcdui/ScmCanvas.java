@@ -8,7 +8,9 @@ package javax.microedition.lcdui;
  */
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.InputEvent;
 import java.awt.image.BufferedImage;
 
@@ -55,7 +57,12 @@ class ScmCanvas extends ScmComponent {
 				//			getHeight(), BufferedImage.TYPE_INT_RGB);
 				//}
 
-                                // YURA basically we can noy have this check here
+                                // YURA FIX make fonts look nicer
+                                if (g instanceof Graphics2D) {
+                                      ((Graphics2D)g).setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                                }
+
+                                // YURA we can not have this check here
                                 // as what happens is there is 1 request for 1 sq and a 2nd request for a second sq to paint
                                 // but after the first paint, this flag is set to flase, and the second paint does not happen
                                 // this can leave areas that should have been painted, not being painted
