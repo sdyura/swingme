@@ -11,6 +11,8 @@ import net.yura.android.AndroidMeApp;
 import net.yura.android.WebViewActivity;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Url;
+
+import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -18,6 +20,7 @@ import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.MailTo;
 import android.net.Uri;
 import android.os.Build;
@@ -433,7 +436,6 @@ public abstract class MIDlet {
         });
     }
 
-
     private static class PhoneListener extends PhoneStateListener {
 
         private static PhoneListener instance;
@@ -492,7 +494,9 @@ public abstract class MIDlet {
                 TelephonyManager tm = getTelephonyManager();
                 setProperty("CMCC", tm.getNetworkCountryIso());
                 setProperty("MCC", tm.getSimCountryIso());
-                setProperty("IMSI", tm.getSubscriberId());
+                if (AndroidMeActivity.DEFAULT_ACTIVITY.checkCallingOrSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                    setProperty("IMSI", tm.getSubscriberId());
+                }
 
                 // Network Operator = MMC + MNC
                 String op = tm.getNetworkOperator();
