@@ -10,6 +10,7 @@ import java.lang.reflect.Field;
 import javax.microedition.midlet.ApplicationManager;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.components.Component;
@@ -52,6 +53,12 @@ public class ME4SEPanel extends Container {
         // todo find this from a better place
         desktop.setLookAndFeel( new NimbusLookAndFeel() );
         desktop.defaultSpace = XULLoader.adjustSizeToDensity(5);
+
+        // set defaults in SwingME if system locale is not english
+        DesktopPane.put("okText", UIManager.getString("OptionPane.okButtonText"));
+        DesktopPane.put("cancelText", UIManager.getString("OptionPane.cancelButtonText"));
+        DesktopPane.put("yesText", UIManager.getString("OptionPane.yesButtonText"));
+        DesktopPane.put("noText", UIManager.getString("OptionPane.noButtonText"));
 
         //setPreferredSize(new Dimension(320,480)); // default same as Jesus Piece
     }
