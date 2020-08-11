@@ -1331,7 +1331,11 @@ public class ApplicationManager {
    */
   public static double getDisplayDensity() {
       String osNameLowerCase = java.lang.System.getProperty("os.name").toLowerCase();
-      if (!osNameLowerCase.startsWith("mac") && java.lang.System.getProperty("java.specification.version").startsWith("1.")) {
+      double scale = getScale();
+      // macs always handle things through scale
+      // but on other platforms, if scale is not used, we fall back to display density instead
+      // jdk version from 1.X to 11 and maybe even newer can require this
+      if (!osNameLowerCase.startsWith("mac") && scale == 1.0) {
 
           // on hi res linux value = 196608
           Object gnomeDpi = Toolkit.getDefaultToolkit().getDesktopProperty("gnome.Xft/DPI");
@@ -1355,7 +1359,7 @@ public class ApplicationManager {
           // between 1 and 3, rounded to the closest 0.25 (from JBUI.discreteScale)
           return Math.min(3, Math.max(1, Math.round(((dpi / 96.0) - 0.01) / 0.25f) * 0.25f));
       }
-      return getScale();
+      return scale;
   }
   
   /**
@@ -1388,7 +1392,7 @@ public class ApplicationManager {
       catch (Throwable th) {}
 
       // default
-      return 1;
+      return 1.0;
   }
 
 }
