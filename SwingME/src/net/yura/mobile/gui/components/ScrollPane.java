@@ -1094,6 +1094,7 @@ Logger.debug("size1 "+ viewWidth+" "+ ch);
         int diffBottomY = viewPortHeight - cY - cH;
 
         // How far are we from the desire position?
+        // (difference in scrollarea pixels of the move) - (amount already moved since start of interaction)
         int jumpY = (dragStartY - dragLastY) - (dragStartViewY - cY);
 
         if (jumpY != 0 || bound) {

@@ -57,7 +57,11 @@ public class SynthLookAndFeel extends LookAndFeel {
         }
         return null;
     }
-    
+
+    /**
+     * The system or custom midlet may return a higher-resolution image
+     * @see Image#createImage(String)
+     */
     protected Image createImage(String path) {
         Image in = Midlet.createImage(path);
         if (in==null) {
@@ -323,6 +327,7 @@ public class SynthLookAndFeel extends LookAndFeel {
                                     }
                                 }
                                 else {
+                                    // TODO: the image may come back as xhdpi and have a higher resolution, but the x,y,w,h are not being scaled
                                     newImage = getIcon( path,x==null?0:Integer.parseInt(x),y==null?0:Integer.parseInt(y),width==null?0:Integer.parseInt(width),height==null?0:Integer.parseInt(height) );
                                 }
                                 if (newImage!=null) {

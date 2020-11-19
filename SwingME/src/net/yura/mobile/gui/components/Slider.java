@@ -670,10 +670,20 @@ public class Slider extends Component {
 
     /**
      * this method is used by the ScrollPane
+     * @return the end value after adding scrollbarPixelsMoved in scrollArea coordinates
      */
-    public int getNewValue(int x,int y,int w,int h,int value,int extent, int max,int pixels) {
+    public int getNewValue(int x, int y, int w, int h, int value, int extent, int max, int scrollbarPixelsMoved) {
         int[] offsets = getOffsets(x, y, w, h, 0, extent, max);
-        return value + ((max-extent)*  pixels)/ (w - offsets[0]*2 - offsets[2]);
+        int scrollAreaHiddenSize = max - extent;
+        int scrollbarAvailableSpacePixels = w - offsets[0]*2 - offsets[2];
+        // if something has changed in the layout while we are trying to scroll
+        if (scrollbarAvailableSpacePixels == 0) {
+            //#debug info
+            Logger.info("scrollbarAvailableSpacePixels is zero, UI has been changed from non UI-Thread");
+            // no change in value
+            return value;
+        }        
+        // start value + scrollAreaPixelsMoved
+        return value + (scrollAreaHiddenSize * scrollbarPixelsMoved) / scrollbarAvailableSpacePixels;
     }
-
 }
