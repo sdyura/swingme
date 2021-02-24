@@ -34,7 +34,7 @@ public interface ListCellRenderer {
      * @return A component whose paint() method will render the specified value
      * @see javax.swing.ListCellRenderer#getListCellRendererComponent(javax.swing.JList, java.lang.Object, int, boolean, boolean) ListCellRenderer.getListCellRendererComponent
      */
-    Component getListCellRendererComponent(Component list, Object value, int index, boolean isSelected, boolean cellHasFocus);
+    Component getListCellRendererComponent(Component listOrTable, Object value, int index, boolean isSelected, boolean cellHasFocus);
 
     void updateUI();
 

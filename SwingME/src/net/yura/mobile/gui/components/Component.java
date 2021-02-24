@@ -434,12 +434,14 @@ public abstract class Component {
 
     /**
      * @see java.awt.Component#getForeground() Component.getForeground
+     * @see javax.swing.JList#getSelectionForeground() JList.getSelectionForeground
+     * @see javax.swing.JTable#getSelectionForeground() JTable.getSelectionForeground
      */
     public final int getForeground() {
         if (foreground!=Style.NO_COLOR) {
             return foreground;
         }
-        int f = theme.getForeground( getCurrentState() );
+        int f = theme.getForeground(getCurrentState());
         if (f!=Style.NO_COLOR || parent==null) {
             return f;
         }

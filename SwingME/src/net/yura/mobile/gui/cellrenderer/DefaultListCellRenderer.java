@@ -36,9 +36,14 @@ public class DefaultListCellRenderer extends Label implements ListCellRenderer {
 	/**
          * @see javax.swing.DefaultListCellRenderer#getListCellRendererComponent(javax.swing.JList, java.lang.Object, int, boolean, boolean) DefaultListCellRenderer.getListCellRendererComponent
          */
-	public Component getListCellRendererComponent(Component list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+	public Component getListCellRendererComponent(Component listOrTable, Object value, int index, boolean isSelected, boolean cellHasFocus) {
             setValue(value);
-            setupState(list, isSelected, cellHasFocus);
+            setupState(listOrTable, isSelected, cellHasFocus);
+
+            listOrTable.setState(getCurrentState());
+            setForeground(listOrTable.getForeground());
+            listOrTable.setState(-1);
+
             return this;
 	}
 
