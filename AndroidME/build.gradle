@@ -1,9 +1,13 @@
 buildscript {
     repositories {
         mavenCentral()
+        jcenter()
+        google()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:0.14.2'
+        // 3.3.3 is the last version that will load in Android Studio 3.2.1
+        // AS 3.2.1 is the last version that will support the theme editor
+        classpath 'com.android.tools.build:gradle:3.3.3'
     }
 }
 
@@ -11,8 +15,8 @@ apply plugin: 'com.android.library'
 
 android {
     compileOptions.encoding = 'cp1252'
-    compileSdkVersion 18
-    buildToolsVersion '19.1.0'
+    compileSdkVersion 28
+    buildToolsVersion '28.0.3'
 
     sourceSets {
         main {
