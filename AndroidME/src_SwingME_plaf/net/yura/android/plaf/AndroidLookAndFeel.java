@@ -84,7 +84,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         Context ctx = AndroidMeActivity.DEFAULT_ACTIVITY;
 
         TypedArray a2 = ctx.getTheme().obtainStyledAttributes(new int[]{android.R.attr.colorForeground});
-        int c = a2.getColor(0, 0xFFFF00FF);
+        int colorForeground = a2.getColor(0, 0xFFFF00FF);
         a2.recycle();
 
         a2 = ctx.getTheme().obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
@@ -291,7 +291,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         // --- Frame ---
         Style frameStyle = new Style(defaultStyle);
         frameStyle.addBorder(getBorder(ctx, 0, android.R.attr.windowBackground),Style.ALL);
-        frameStyle.addForeground(c , Style.ALL);
+        frameStyle.addForeground(colorForeground, Style.ALL);
         setStyleFor("Frame",frameStyle);
 
         // --- Window ---
@@ -299,7 +299,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         //DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
         //int size = Math.max(dm.widthPixels, dm.heightPixels);
         windowStyle.addProperty( new Integer(0x80000000), "dim", Style.ALL);
-        windowStyle.addForeground(c , Style.ALL);
+        windowStyle.addForeground(colorForeground, Style.ALL);
         setStyleFor("Window", windowStyle);
 
         // --- TextField ---
@@ -603,7 +603,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
     }
 
     static void setForegroundColor(Context ctx, Style style, int defStyle,Class cl) {
-        int[] map = {
+        int[] all = {
                 Style.ALL,
                 Style.DISABLED,
                 Style.DISABLED|Style.FOCUSED,
@@ -617,24 +617,23 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         ColorStateList clist = getTextColor(ctx, defStyle);
         int defColor = clist.getDefaultColor();
 
-        for (int i = 0; i < map.length; i++) {
-
-            int swingMeStyle = map[i];
-            int[] stateSet = AndroidBorder.getDrawableState(swingMeStyle,cl,true);
+        for (int i = 0; i < all.length; i++) {
+            int swingMeState = all[i];
+            int[] stateSet = AndroidBorder.getDrawableState(swingMeState, cl, true);
             int color = clist.getColorForState(stateSet, defColor);
-            style.addForeground(color , swingMeStyle);
+            style.addForeground(color, swingMeState);
         }
     }
 
 
-    static void setForegroundColor(Context ctx, Style style, int defStyle, Class cl, int swingMeStyle) {
+    static void setForegroundColor(Context ctx, Style style, int defStyle, Class cl, int swingMeState) {
 
         ColorStateList clist = getTextColor(ctx, defStyle);
         int defColor = clist.getDefaultColor();
 
-        int[] stateSet = AndroidBorder.getDrawableState(swingMeStyle,cl,true);
+        int[] stateSet = AndroidBorder.getDrawableState(swingMeState,cl,true);
         int color = clist.getColorForState(stateSet, defColor);
-        style.addForeground(color , swingMeStyle);
+        style.addForeground(color, swingMeState);
     }
 
     private static Rect getAdjustedDensityRect(Context ctx, int left, int top, int right, int bottom) {
