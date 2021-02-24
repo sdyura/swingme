@@ -84,15 +84,15 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         Context ctx = AndroidMeActivity.DEFAULT_ACTIVITY;
 
         TypedArray a2 = ctx.getTheme().obtainStyledAttributes(new int[]{android.R.attr.colorForeground});
-        int colorForeground = a2.getColor(0, 0xFFFF00FF);
+        int colorForeground = a2.getColor(0, Color.MAGENTA);
         a2.recycle();
 
         a2 = ctx.getTheme().obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
-        int c2 = a2.getColor(0, 0xFFFF00FF);
+        int c2 = a2.getColor(0, Color.MAGENTA);
         a2.recycle();
 
         a2 = ctx.getTheme().obtainStyledAttributes(new int[]{android.R.attr.textColorTertiary});
-        int c3 = a2.getColor(0, 0xFFFF00FF);
+        int c3 = a2.getColor(0, Color.MAGENTA);
         a2.recycle();
 
 //        ctx.setTheme(android.R.style.Theme_Black);
@@ -594,7 +594,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         }
 
         if (res == null) {
-            res = ColorStateList.valueOf(0xFFFF00FF);
+            res = ColorStateList.valueOf(Color.MAGENTA);
         }
 
         a.recycle();
