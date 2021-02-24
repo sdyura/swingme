@@ -297,6 +297,9 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         setUIDefault("List[disabled].foreground",uiSettings.get("nimbusDisabledText"));
         setUIDefault("List.background", uiSettings.get("nimbusLightBackground") );
 
+        setUIDefault("Table[selected].foreground",uiSettings.get("nimbusSelectedText"));
+        setUIDefault("Table[disabled].foreground",uiSettings.get("nimbusDisabledText"));
+
         componentName = "MenuRenderer";
 
         setUIDefault(componentName+".background", noColor);
