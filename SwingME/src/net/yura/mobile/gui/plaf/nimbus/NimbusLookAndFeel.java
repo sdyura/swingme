@@ -386,11 +386,11 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         setUIDefault("RadioButton[disabled].foreground",uiSettings.get("nimbusDisabledText"));
 
         // SPINNER
-
-        Icon spinnerLeftIcon = new NimbusIcon(font.getHeight()+6, LookAndFeel.ICON_SPINNER_LEFT, buttonLeftSettings, decodeColor("text"));
-        Icon spinnerLeftSelectedIcon = new NimbusIcon(font.getHeight()+6, LookAndFeel.ICON_SPINNER_LEFT, buttonLeftSelectedSettings, decodeColor("nimbusSelectedText"));
-        Icon spinnerRightIcon = new NimbusIcon(font.getHeight()+6, LookAndFeel.ICON_SPINNER_RIGHT, buttonRightSettings, decodeColor("text"));
-        Icon spinnerRightSelectedIcon = new NimbusIcon(font.getHeight()+6, LookAndFeel.ICON_SPINNER_RIGHT, buttonRightSelectedSettings, decodeColor("nimbusSelectedText"));
+        int iconSize = font.getHeight() + 6;
+        Icon spinnerLeftIcon = new NimbusIcon(iconSize, LookAndFeel.ICON_SPINNER_LEFT, buttonLeftSettings, decodeColor("text"));
+        Icon spinnerLeftSelectedIcon = new NimbusIcon(iconSize, LookAndFeel.ICON_SPINNER_LEFT, buttonLeftSelectedSettings, decodeColor("nimbusSelectedText"));
+        Icon spinnerRightIcon = new NimbusIcon(iconSize, LookAndFeel.ICON_SPINNER_RIGHT, buttonRightSettings, decodeColor("text"));
+        Icon spinnerRightSelectedIcon = new NimbusIcon(iconSize, LookAndFeel.ICON_SPINNER_RIGHT, buttonRightSelectedSettings, decodeColor("nimbusSelectedText"));
 
         Vector spinnerBorderSettings = new Vector();
         Vector spinnerSelectedSettings = new Vector();
@@ -400,8 +400,8 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         copyBorders(comboDisabledSettings, spinnerDisabledSettings);
 
         setUIDefault("Spinner.background",noColor);
-        setUIDefault("Spinner.border",new NimbusBorder(spinnerBorderSettings,0,0,20,0));
-        setUIDefault("Spinner[focused].border",new NimbusBorder(spinnerSelectedSettings,0,0,20,0));
+        setUIDefault("Spinner.border",new NimbusBorder(spinnerBorderSettings,0,0,iconSize,0));
+        setUIDefault("Spinner[focused].border",new NimbusBorder(spinnerSelectedSettings,0,0,iconSize,0));
         setUIDefault("Spinner.property[iconLeft]",spinnerLeftIcon);
         setUIDefault("Spinner[selected].property[iconLeft]",spinnerLeftSelectedIcon);
         setUIDefault("Spinner.property[iconRight]",spinnerRightIcon);

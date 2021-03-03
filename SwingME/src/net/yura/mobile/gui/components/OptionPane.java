@@ -410,7 +410,9 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
     public static Class optionPaneClass = OptionPane.class;
 
     /**
+     * @param options the buttons array with action/positive [0], (then optional/neutral [1]) then cancel/negative [2]
      * @see javax.swing.JOptionPane#showOptionDialog(java.awt.Component, java.lang.Object, java.lang.String, int, int, javax.swing.Icon, java.lang.Object[], java.lang.Object) JOptionPane.showOptionDialog
+     * @see net.yura.android.AlertOptionPane#BUTTON_TYPE
      */
     public static OptionPane showOptionDialog(ActionListener parent, Object message, String title, int optionType, int messageType, Icon icon, Button[] options, Button initialValue) {
 
