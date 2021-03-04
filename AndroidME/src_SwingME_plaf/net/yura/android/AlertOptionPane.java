@@ -17,6 +17,11 @@ import net.yura.mobile.logging.Logger;
 
 public class AlertOptionPane extends OptionPane implements OnCancelListener, OnClickListener {
 
+    /**
+     * in swingme the convention is from old nokia phones that action/menu is 1st (on the left) and cancel is 2nd (on the right)
+     * @see net.yura.mobile.gui.KeyEvent#KEY_SOFTKEY1 (1st or left or KEY_MENU or positive)
+     * @see net.yura.mobile.gui.KeyEvent#KEY_SOFTKEY2 (2nd or right or KEY_END or negative)
+     */
     private static final int[] BUTTON_TYPE = {DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEUTRAL, DialogInterface.BUTTON_NEGATIVE};
 
     private AlertDialog alertDialog;
