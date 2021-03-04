@@ -300,7 +300,11 @@ public class AndroidMeApp extends Application {
         catch (Exception ex) {
             ex.printStackTrace();
         }
-        
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.ECLAIR) {
+            System.setProperty("installerPackageName", String.valueOf(getPackageManager().getInstallerPackageName(getPackageName())));
+        }
+
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
         
 
