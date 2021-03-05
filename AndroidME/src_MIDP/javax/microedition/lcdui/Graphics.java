@@ -1,10 +1,9 @@
 package javax.microedition.lcdui;
 
-
 import javax.microedition.lcdui.game.Sprite;
-
 import net.yura.android.lcdui.FontManager;
-
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
@@ -12,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Build;
 
 public class Graphics {
     public static final int BASELINE = 64;
@@ -111,6 +111,9 @@ public class Graphics {
         canvas.drawRoundRect(new RectF(tx+x, ty+y, tx+x + width, ty+y + height), rx, y, paint);
     }
 
+    /**
+     * @see android.graphics.drawable.BitmapDrawable#draw(Canvas)
+     */
     public void drawImage(javax.microedition.lcdui.Image image, int x, int y, int anchor) {
 
         if (anchor == 0) {
@@ -136,7 +139,16 @@ public class Graphics {
         }
         int a = paint.getAlpha();
         paint.setAlpha(0xFF);// do not want to use alpha with images
-        canvas.drawBitmap(image.getBitmap(), tx+ax, ty+ay, paint);
+
+        // in targetAPI 28+ android seems to have stopped respecting the density of the bitmap for app resources
+        // this is probably a bug: https://issuetracker.google.com/issues/181887424
+        // we cant compare image with canvas.getDensity() as that seems to just return 0, and we also cant set it
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && canvas.getDensity() == Bitmap.DENSITY_NONE && Image.getTargetDensity() != image.getBitmap().getDensity()) {
+            canvas.drawBitmap(image.getBitmap(),null, new Rect(tx+ax, ty+ay, tx+ax + image.getWidth(), ty+ay + image.getHeight()), paint);
+        }
+        else {
+            canvas.drawBitmap(image.getBitmap(), tx + ax, ty + ay, paint);
+        }
         paint.setAlpha(a);
     }
 

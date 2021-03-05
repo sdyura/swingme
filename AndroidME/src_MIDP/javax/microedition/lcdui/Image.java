@@ -4,12 +4,8 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
 import javax.microedition.lcdui.game.Sprite;
-
 import net.yura.android.AndroidMeApp;
-import net.yura.mobile.logging.Logger;
-
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.Config;
@@ -18,6 +14,8 @@ import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.util.DisplayMetrics;
 
 /**
  * for saving of image please use
@@ -206,11 +204,40 @@ public class Image {
         return bitmap;
     }
 
+    /**
+     * @see #getResourceAsStream(String)
+     * @see android.graphics.drawable.BitmapDrawable#updateLocalState(Resources)
+     * @see android.graphics.drawable.Drawable#resolveDensity(Resources, int)
+     */
+    static int getTargetDensity() {
+        // not really sure in what situations density changes, but lets make sure we scale to current density
+        //if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        //    return DisplayMetrics.DENSITY_DEVICE_STABLE;
+        //}
+        Resources res = AndroidMeApp.getContext().getResources();
+        final int densityDpi = res.getDisplayMetrics().densityDpi;
+        return densityDpi == 0 ? DisplayMetrics.DENSITY_DEFAULT : densityDpi;
+    }
+
+    /**
+     * @see android.graphics.drawable.BitmapDrawable#computeBitmapSize()
+     * @see android.graphics.drawable.BitmapDrawable#getIntrinsicWidth()
+     */
     public int getWidth() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // images coming from the web default to the same density as the screen, so this becomes a no-op
+            // targetSdkVersion < 28 all devices (old and 28+) would load app resources at the current display density making this a no-op (maybe this was a bug)
+            // on API-28+ devices images from the app resources density depends on the resource folder name, so this size is scaled to the screen
+            return bitmap.getScaledWidth(getTargetDensity());
+        }
+        // this does not scale to the deviceDensity if app targetSdkVersion >= 28
         return bitmap.getWidth();
     }
 
     public int getHeight() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return bitmap.getScaledHeight(getTargetDensity());
+        }
         return bitmap.getHeight();
     }
 
@@ -302,13 +329,7 @@ public class Image {
         }
 
         public Bitmap getBitmap() {
-            Drawable drawable = getDrawable();
-            Bitmap bitmap = ((BitmapDrawable)drawable).getBitmap();
-            if (bitmap.getWidth() != drawable.getIntrinsicWidth()) {
-                // TODO in target api 28 this will start happening
-                Logger.warn("size does not match " + this);
-            }
-            return bitmap;
+            return ((BitmapDrawable)getDrawable()).getBitmap();
         }
 
         @Override

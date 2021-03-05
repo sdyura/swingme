@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Vector;
-import javax.microedition.lcdui.Display;
 import javax.microedition.midlet.MIDlet;
 import net.yura.mobile.logging.Logger;
 
@@ -313,9 +312,8 @@ public class AndroidMeApp extends Application {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB ) {
             System.setProperty("http.keepAlive", "false");
         }
-
     }
-    
+
     private boolean hasPermission(String permission) {
         int res = getContext().checkCallingOrSelfPermission( "android.permission."+ permission );
         return res == PackageManager.PERMISSION_GRANTED;       
