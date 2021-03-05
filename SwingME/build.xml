@@ -37,7 +37,7 @@
         <copy file="${deployment.jar}" todir="../ToolsME/lib"/>
     </target>
     <target name="d3" if="Domination">
-        <copy file="${deployment.jar}" todir="../Domination/lib"/>
+        <copy file="${deployment.jar}" todir="../Domination/swingUI/lib"/>
     </target>
     <target name="d4" if="AgentClient">
         <copy file="${deployment.jar}" todir="../AgentClient/lib"/>

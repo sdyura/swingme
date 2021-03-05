@@ -43,7 +43,7 @@ public class KeyEvent {
         /**
          * Default Softkey right value.
          * this will be activated by the 'F2' key in ME4SE and appear as 'Right SoftKey' of J2ME phones.
-         * On Android and blackberry nothing special will be done with this button
+         * On Android and blackberry the back button will activate this on-screen button, it will NOT be hidden
          * @see net.yura.mobile.gui.components.Button#setMnemonic(int)
          */
 	public static final int KEY_SOFTKEY2 = -7;
