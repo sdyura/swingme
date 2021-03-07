@@ -428,6 +428,16 @@ public class Graphics {
 
         int a = paint.getAlpha();
         paint.setAlpha(0xFF); // we do not support alpha when drawing images
+
+        int bitmapDensity = src.getBitmap().getDensity();
+        int currentDensity = Image.getTargetDensity();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && currentDensity != bitmapDensity) {
+            srcRect.set(Image.scaleFromDensity(srcRect.left, currentDensity, bitmapDensity),
+                        Image.scaleFromDensity(srcRect.top, currentDensity, bitmapDensity),
+                        Image.scaleFromDensity(srcRect.right, currentDensity, bitmapDensity),
+                        Image.scaleFromDensity(srcRect.bottom, currentDensity, bitmapDensity));
+        }
+
         canvas.drawBitmap(src.getBitmap(), srcRect, dstRect, paint);
         paint.setAlpha(a);
 

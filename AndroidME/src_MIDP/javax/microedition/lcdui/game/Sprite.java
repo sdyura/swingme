@@ -19,17 +19,16 @@
 
 package javax.microedition.lcdui.game;
 
+import android.os.Build;
+import net.yura.android.AndroidMeApp;
+import net.yura.mobile.BuildConfig;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 
 /**
- *
  * @author Andres Navarro
- *
  */
-
 // TODO add more synchronization
-
 public class Sprite extends Layer {
     // transform constants
     public static final int TRANS_NONE = 0;
@@ -85,12 +84,13 @@ public class Sprite extends Layer {
         // with a bound rectangle the same as the frame
         super(0, 0, frameWidth, frameHeight, true);
 
-        int w = img.getWidth();
-        int h = img.getHeight();
-        
         // implicit check for null img
+        final int w = img.getWidth();
+        final int h = img.getHeight();
+        
         if ( w % frameWidth != 0 || h % frameHeight != 0) {
-            throw new IllegalArgumentException("w="+w+" h="+h+" fw="+frameWidth+" fh="+frameHeight);
+            // we cant throw an error here as android auto-resize of images means sizes can be slightly off
+            System.out.println("WARN Sprite Size w="+w+" h="+h+" frameWidth="+frameWidth+" frameHeight="+frameHeight);
         }
         this.img = img;
         cols = w / frameWidth;
@@ -98,6 +98,15 @@ public class Sprite extends Layer {
         collX = collY = 0;
         collWidth = frameWidth;
         collHeight = frameHeight;
+
+        if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && AndroidMeApp.targetSdkVersion >= Build.VERSION_CODES.P) {
+            int rawWidth = img.getBitmap().getWidth();
+            int rawHeight = img.getBitmap().getHeight();
+            // check those devide exactly into cols and rows
+            if (rawWidth % cols != 0 || rawHeight % rows != 0 || w / cols != frameWidth || h / rows != frameHeight) {
+                throw new IllegalArgumentException("w=" + w + " h=" + h + " fw=" + frameWidth + " fh=" + frameHeight);
+            }
+        }
     }
 
     public Sprite(Sprite otherSprite) {

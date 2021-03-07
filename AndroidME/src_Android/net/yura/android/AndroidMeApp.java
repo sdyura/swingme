@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -31,6 +32,8 @@ import net.yura.mobile.logging.Logger;
 public class AndroidMeApp extends Application {
 
     private static AndroidMeApp instance;
+
+    public static int targetSdkVersion;
 
     public static Context getContext() {
         return instance;
@@ -311,6 +314,16 @@ public class AndroidMeApp extends Application {
         // http://android-developers.blogspot.dk/2011/09/androids-http-clients.html
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB ) {
             System.setProperty("http.keepAlive", "false");
+        }
+
+        try {
+            ApplicationInfo applicationInfo = instance.getPackageManager().getApplicationInfo(instance.getPackageName(), 0);
+            if (applicationInfo != null) {
+                targetSdkVersion = applicationInfo.targetSdkVersion;
+            }
+        }
+        catch (Exception ex) {
+            ex.printStackTrace();
         }
     }
 

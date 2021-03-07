@@ -20,12 +20,14 @@ import android.util.DisplayMetrics;
 /**
  * for saving of image please use
  * @see net.yura.mobile.util.ImageUtil#saveImage(Image, OutputStream)
+ * This class is a bit like the native android class BitmapDrawable as it handles all the dpi scaling of an image for you
+ * @see android.graphics.drawable.BitmapDrawable
  */
 public class Image {
 
     private Bitmap bitmap;
 
-    public static Image createImage(Image image, int x, int y, int width, int height, int transform) {
+    public static Image createImage(Image image, int x, int y, final int width, final int height, int transform) {
         if (image == null) {
             throw new NullPointerException();
         }
@@ -39,15 +41,30 @@ public class Image {
         Image res;
         switch (transform) {
             case Sprite.TRANS_NONE:
+
+                int w = width, h = height;
+                int bitmapDensity = image.bitmap.getDensity();
+                int systemDensity = getTargetDensity();
+                if (bitmapDensity != systemDensity) {
+                    x = scaleFromDensity(x, systemDensity, bitmapDensity);
+                    y = scaleFromDensity(y, systemDensity, bitmapDensity);
+                    w = scaleFromDensity(width, systemDensity, bitmapDensity);
+                    h = scaleFromDensity(height, systemDensity, bitmapDensity);
+                }
+
                 Bitmap bmp;
                 try {
-                    bmp = Bitmap.createBitmap(image.bitmap, x, y, width, height);
+                    bmp = Bitmap.createBitmap(image.bitmap, x, y, w, h);
 
                 } catch (OutOfMemoryError e) {
                     cleanMem();
-                    bmp = Bitmap.createBitmap(image.bitmap, x, y, width, height);
+                    bmp = Bitmap.createBitmap(image.bitmap, x, y, w, h);
                 }
                 res = new Image(bmp);
+
+                if (res.getWidth() != width || res.getHeight() != height) {
+                    System.out.println("WARN Image.createImage size does not match in_w="+width+" in_h="+height+" out_w="+res.getWidth()+" out_h="+res.getHeight());
+                }
 
                 break;
             case Sprite.TRANS_ROT90:
@@ -68,6 +85,15 @@ public class Image {
         }
 
         return res;
+    }
+
+    /**
+     * code taken from android framework:
+     * @see android.graphics.Bitmap#scaleFromDensity(int, int, int)
+     */
+    static int scaleFromDensity(int size, int sdensity, int tdensity) {
+        // Scale by tdensity / sdensity, rounding up.
+        return ((size * tdensity) + (sdensity >> 1)) / sdensity;
     }
 
     public static Image createImage(InputStream stream) throws IOException {
