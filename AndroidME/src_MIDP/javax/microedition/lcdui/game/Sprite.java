@@ -90,6 +90,7 @@ public class Sprite extends Layer {
         
         if ( w % frameWidth != 0 || h % frameHeight != 0) {
             // we cant throw an error here as android auto-resize of images means sizes can be slightly off
+            // this happens on 1080x1920: 420dpi
             System.out.println("WARN Sprite Size w="+w+" h="+h+" frameWidth="+frameWidth+" frameHeight="+frameHeight);
         }
         this.img = img;

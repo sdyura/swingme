@@ -38,5 +38,4 @@ public class WebViewActivity extends Activity {
         }
         return super.onKeyDown(keyCode, event);
     }
-
 }

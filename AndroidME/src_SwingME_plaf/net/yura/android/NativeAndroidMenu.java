@@ -1,7 +1,6 @@
 package net.yura.android;
 
 import java.util.Vector;
-
 import net.yura.android.plaf.AndroidBorder;
 import net.yura.android.plaf.AndroidIcon;
 import net.yura.mobile.gui.DesktopPane;

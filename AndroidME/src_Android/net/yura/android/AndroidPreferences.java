@@ -7,7 +7,6 @@ import java.util.prefs.BackingStoreException;
 import java.util.prefs.NodeChangeListener;
 import java.util.prefs.PreferenceChangeListener;
 import java.util.prefs.Preferences;
-
 import android.content.SharedPreferences;
 import android.os.Build;
 
