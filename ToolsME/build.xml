@@ -10,6 +10,17 @@
 <project name="ToolsME" default="default" basedir=".">
     <description>Builds, tests, and runs the project ToolsME.</description>
     <import file="nbproject/build-impl.xml"/>
+
+
+    <available file="../Domination" type="dir" property="Domination"/>
+
+    <target name="d1" if="Domination">
+	    <copy file="dist/ToolsME.jar" todir="../Domination/swingUI/lib"/>
+    </target>
+
+    <target name="deploy" depends="d1" description="copy lib to some other places"/>
+
+
     <!--
 
     There exist several targets which are by default empty and which can be 
