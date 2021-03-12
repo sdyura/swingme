@@ -248,23 +248,18 @@ public abstract class MIDlet {
                 activity.startActivity(i);
                 
             }
-            else if (url.startsWith("mailto:")) {
+            else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
 
                 // use swingme to correctly parse the query as android has bugs
                 Map<String, String> query = Url.toHashtable(content.getEncodedQuery());
                 // use android to correctly parse the recipient, as swingme does not support that
                 MailTo mailto = MailTo.parse(url);
 
-                Intent shareIntent;
+                Intent shareIntent = new Intent(Intent.ACTION_SEND); // (for one attachment) ACTION_SEND_MULTIPLE (for multiple attachments)
+
                 if (mailto.getTo() != null) {
-                    shareIntent = new Intent(Intent.ACTION_SENDTO);
                     shareIntent.putExtra(Intent.EXTRA_EMAIL, mailto.getTo().split(","));
                 }
-                else {
-                    shareIntent = new Intent(Intent.ACTION_SEND);
-                }
-                shareIntent.setData(Uri.parse("mailto:")); // only email apps should handle this
-
                 if (mailto.getCc() != null) {
                     shareIntent.putExtra(Intent.EXTRA_CC, mailto.getCc().split(","));
                 }
@@ -275,33 +270,31 @@ public abstract class MIDlet {
                     shareIntent.putExtra(Intent.EXTRA_TEXT, query.get("body"));
                 }
 
-                if (containsQueryParameter(url, "attachment")) {
+                File attachment = new File(query.get("attachment"));
+                File privateDir = activity.getFilesDir().getParentFile();
 
-                    File attachment = new File(query.get("attachment"));
-                    File privateDir = activity.getFilesDir().getParentFile();
-
-                    final Uri attachmentUri;
-                    if (attachment.toString().startsWith(privateDir.toString())) {
-                        String authority = query.get("authority");
-                        if (authority == null) {
-                            throw new IllegalArgumentException("need to give 'authority' for FileProvider for sending private files");
-                        }
-                        Class<?> fileProvider = Class.forName("android.support.v4.content.FileProvider");
-                        java.lang.reflect.Method getUriForFile = fileProvider.getMethod("getUriForFile", new Class[]{Context.class, String.class, File.class});
-                        attachmentUri = (Uri) getUriForFile.invoke(null, new Object[]{activity, authority, attachment});
-                    } else {
-                        attachmentUri = Uri.fromFile(attachment);
+                final Uri attachmentUri;
+                if (attachment.toString().startsWith(privateDir.toString())) {
+                    String authority = query.get("authority");
+                    if (authority == null) {
+                        throw new IllegalArgumentException("need to give 'authority' for FileProvider for sending private files");
                     }
-
-                    shareIntent.setType("text/plain");
-                    shareIntent.putExtra(Intent.EXTRA_STREAM, attachmentUri);
-                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Class<?> fileProvider = Class.forName("android.support.v4.content.FileProvider");
+                    java.lang.reflect.Method getUriForFile = fileProvider.getMethod("getUriForFile", new Class[] {Context.class, String.class, File.class});
+                    attachmentUri = (Uri) getUriForFile.invoke(null, new Object[] {activity, authority, attachment});
+                }
+                else {
+                    attachmentUri = Uri.fromFile(attachment);
                 }
 
-                activity.startActivity(Intent.createChooser(shareIntent, "Send email..."));
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_STREAM, attachmentUri);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                activity.startActivity(Intent.createChooser(shareIntent, "Choose an app"));
             }
             else {
-                String action = (url.startsWith(PROTOCOL_PHONE)) ? Intent.ACTION_DIAL : Intent.ACTION_DEFAULT;
+                String action = url.startsWith(PROTOCOL_PHONE) ? Intent.ACTION_DIAL : (url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_DEFAULT);
                 Intent intent = new Intent(action, content);
                 activity.startActivity(intent);
             }
