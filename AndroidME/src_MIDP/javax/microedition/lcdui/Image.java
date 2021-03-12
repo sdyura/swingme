@@ -87,15 +87,6 @@ public class Image {
         return res;
     }
 
-    /**
-     * code taken from android framework:
-     * @see android.graphics.Bitmap#scaleFromDensity(int, int, int)
-     */
-    static int scaleFromDensity(int size, int sdensity, int tdensity) {
-        // Scale by tdensity / sdensity, rounding up.
-        return ((size * tdensity) + (sdensity >> 1)) / sdensity;
-    }
-
     public static Image createImage(InputStream stream) throws IOException {
         Bitmap bitmap;
         if (stream instanceof ResourceInputStream) {
@@ -135,6 +126,11 @@ public class Image {
 
             if (bitmap == null) {
                 throw new IOException("BitmapFactory.decodeStream returned null " + stream + " available=" + available + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
+            }
+
+            // this should always be none or same as display
+            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
+                System.err.println("unexpected bitmap density " + bitmap.getDensity() + " (system=" + getTargetDensity() + ")");
             }
         }
         return new Image(bitmap);
@@ -228,6 +224,19 @@ public class Image {
 
     public Bitmap getBitmap() {
         return bitmap;
+    }
+
+    /**
+     * code taken from android framework:
+     * @see android.graphics.Bitmap#scaleFromDensity(int, int, int)
+     */
+    static int scaleFromDensity(int size, int sdensity, int tdensity) {
+        if (sdensity == Bitmap.DENSITY_NONE || tdensity == Bitmap.DENSITY_NONE || sdensity == tdensity) {
+            return size;
+        }
+
+        // Scale by tdensity / sdensity, rounding up.
+        return ((size * tdensity) + (sdensity >> 1)) / sdensity;
     }
 
     /**
@@ -354,6 +363,9 @@ public class Image {
             return res.getDrawable(resId);
         }
 
+        /**
+         * @return a app resource image, in API-28+ this can come back with a DPI different to the current display dpi
+         */
         public Bitmap getBitmap() {
             return ((BitmapDrawable)getDrawable()).getBitmap();
         }
