@@ -303,7 +303,15 @@ public class Image {
 
     @Override
     public String toString() {
-        return "Image{"+bitmap.toString()+"}";
+        return "Image{" +
+                "config=" + bitmap.getConfig() +
+                ", width=" + bitmap.getWidth() +
+                ", height=" + bitmap.getHeight() +
+                ", density=" + bitmap.getDensity() +
+                ", mutable=" + bitmap.isMutable() +
+                ", recycled=" + bitmap.isRecycled() +
+                ", bitmap=" + bitmap.toString() +
+                '}';
     }
 
     public static void filter(Image source, Image bm, ColorMatrix cm) {
