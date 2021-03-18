@@ -137,13 +137,20 @@ public class Image {
 
             // some Samsungs will scale the image to be smaller (bitmap=315 system=420)
             if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
-                int systemDensity = getTargetDensity();
-                int bitmapDensity = bitmap.getDensity();
-                int w = bitmap.getWidth();
-                int h = bitmap.getHeight();
-                System.err.println("changed bitmap density=" + bitmapDensity + " " + w + "x" + h + " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")");
+                System.err.println("unexpected bitmap density=" + bitmap.getDensity() + " (system=" + getTargetDensity()+")");
             }
         }
+
+        if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
+            int systemDensity = getTargetDensity();
+            int bitmapDensity = bitmap.getDensity();
+            int w = bitmap.getWidth();
+            int h = bitmap.getHeight();
+            System.out.println("bitmap density=" + bitmapDensity + " " + w + "x" + h +
+                    " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")" +
+                    " for " + stream);
+        }
+
         return new Image(bitmap);
     }
 
@@ -256,10 +263,11 @@ public class Image {
      * @see android.graphics.drawable.Drawable#resolveDensity(Resources, int)
      */
     static int getTargetDensity() {
-        // not really sure in what situations density changes, but lets make sure we scale to current density
-        //if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-        //    return DisplayMetrics.DENSITY_DEVICE_STABLE;
-        //}
+        // since we keep images around from startup, better to use stable density if we can
+        // also on API-26 and API-30 the current density does not seem to match bitmaps density
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return DisplayMetrics.DENSITY_DEVICE_STABLE;
+        }
         Resources res = AndroidMeApp.getContext().getResources();
         final int densityDpi = res.getDisplayMetrics().densityDpi;
         return densityDpi == 0 ? DisplayMetrics.DENSITY_DEFAULT : densityDpi;
