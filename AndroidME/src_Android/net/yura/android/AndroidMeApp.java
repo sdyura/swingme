@@ -237,6 +237,10 @@ public class AndroidMeApp extends Application {
         System.setProperty("display.density", String.valueOf(dm.density));
         System.setProperty("display.scaledDensity", String.valueOf(dm.scaledDensity));
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            System.setProperty("display.stableDensity", String.valueOf(DisplayMetrics.DENSITY_DEVICE_STABLE));
+        }
+
         // Multimedia Properties
         System.setProperty("microedition.media.version", "1.2");
         System.setProperty("supports.mixing", "false");
