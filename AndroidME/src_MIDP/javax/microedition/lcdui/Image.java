@@ -315,6 +315,9 @@ public class Image {
             int bitmapDensity = bitmap.getDensity();
             int systemDensity = getTargetDensity();
             if (bitmapDensity != Bitmap.DENSITY_NONE && bitmapDensity != systemDensity) {
+                if (scanlength < width) {
+                    throw new IllegalArgumentException("scanlength ("+scanHeight+") must be >= width ("+width+")");
+                }
                 x = scaleFromDensity(x, systemDensity, bitmapDensity);
                 y = scaleFromDensity(y, systemDensity, bitmapDensity);
                 width = scaleFromDensity(width, systemDensity, bitmapDensity);
@@ -329,6 +332,15 @@ public class Image {
                 if (y + height == bitmap.getHeight() + 1) {
                     y = bitmap.getHeight() - height;
                 }
+
+                if (scanlength < width) {
+                    int[] data = new int[width * height];
+                    bitmap.getPixels(data, 0, width, x, y, width, height);
+                    for (int c = scanlength * scanHeight - 1; c >= 0; c--) {
+                        rgb[offset + c] = data[((c / scanlength) * width) + scaleFromDensity(c % scanlength, systemDensity, bitmapDensity)];
+                    }
+                    return;
+                }
             }
         }
 
@@ -338,8 +350,8 @@ public class Image {
             int bitmapDensity = bitmap.getDensity();
             int systemDensity = getTargetDensity();
             if (bitmapDensity != Bitmap.DENSITY_NONE && bitmapDensity != systemDensity) {
-                for (int c = offset + scanlength * scanHeight - 1; c >= offset; c--) {
-                    rgb[c] = rgb[((c / scanlength) * scanlength) + scaleFromDensity(c % scanlength, systemDensity, bitmapDensity)];
+                for (int c = scanlength * scanHeight - 1; c >= 0; c--) {
+                    rgb[offset + c] = rgb[offset + ((c / scanlength) * scanlength) + scaleFromDensity(c % scanlength, systemDensity, bitmapDensity)];
                 }
             }
         }
