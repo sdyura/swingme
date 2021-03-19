@@ -137,6 +137,11 @@ public class Graphics {
         } else {
             ay = y - image.getHeight();
         }
+
+        drawImage(image, tx + ax, ty + ay, paint);
+    }
+
+    public void drawImage(javax.microedition.lcdui.Image image, int x, int y, Paint paint) {
         int a = paint.getAlpha();
         paint.setAlpha(0xFF);// do not want to use alpha with images
 
@@ -144,10 +149,10 @@ public class Graphics {
         // this is probably a bug: https://issuetracker.google.com/issues/181887424
         // we cant compare image with canvas.getDensity() as that seems to just return 0, and we also cant set it
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && getTargetDensity() != image.getBitmap().getDensity()) {
-            canvas.drawBitmap(image.getBitmap(),null, new Rect(tx+ax, ty+ay, tx+ax + image.getWidth(), ty+ay + image.getHeight()), paint);
+            canvas.drawBitmap(image.getBitmap(),null, new Rect(x, y, x + image.getWidth(), y + image.getHeight()), paint);
         }
         else {
-            canvas.drawBitmap(image.getBitmap(), tx + ax, ty + ay, paint);
+            canvas.drawBitmap(image.getBitmap(), x, y, paint);
         }
         paint.setAlpha(a);
     }

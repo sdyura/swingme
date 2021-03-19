@@ -388,16 +388,9 @@ public class Image {
     }
 
     public static void filter(Image source, Image bm, ColorMatrix cm) {
-
-        // Image bm = createImage(source.getWidth(), source.getHeight());
-
         android.graphics.Paint paint = new android.graphics.Paint();
         paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
-
-        // bm.getGraphics().getCanvas().drawBitmap(source.bitmap, 0, 0, paint);
-        new Canvas(bm.bitmap).drawBitmap(source.bitmap, 0, 0, paint);
-
-        // return bm;
+        bm.getGraphics().drawImage(source, 0, 0, paint);
     }
 
     private static void cleanMem() {
