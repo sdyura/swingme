@@ -336,10 +336,26 @@ public class Image {
                 if (height == 0) {
                     height = 1;
                 }
+                if (width == 0) {
+                    width = 1;
+                }
 
                 // can end up 1 more then end through rounding error
                 if (y + height == bitmap.getHeight() + 1) {
-                    y = bitmap.getHeight() - height;
+                    if (y == 0) {
+                        height = bitmap.getHeight();
+                    }
+                    else {
+                        y = bitmap.getHeight() - height;
+                    }
+                }
+                if (x + width == bitmap.getWidth() + 1) {
+                    if (x == 0) {
+                        width = bitmap.getWidth();
+                    }
+                    else {
+                        x = bitmap.getWidth() - width;
+                    }
                 }
 
                 if (scanlength < width) {
