@@ -143,13 +143,21 @@ public class Graphics {
         // in targetAPI 28+ android seems to have stopped respecting the density of the bitmap for app resources
         // this is probably a bug: https://issuetracker.google.com/issues/181887424
         // we cant compare image with canvas.getDensity() as that seems to just return 0, and we also cant set it
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && canvas.getDensity() == Bitmap.DENSITY_NONE && Image.getTargetDensity() != image.getBitmap().getDensity()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && getTargetDensity() != image.getBitmap().getDensity()) {
             canvas.drawBitmap(image.getBitmap(),null, new Rect(tx+ax, ty+ay, tx+ax + image.getWidth(), ty+ay + image.getHeight()), paint);
         }
         else {
             canvas.drawBitmap(image.getBitmap(), tx + ax, ty + ay, paint);
         }
         paint.setAlpha(a);
+    }
+
+    private int getTargetDensity() {
+        int density = canvas.getDensity();
+        if (density == Bitmap.DENSITY_NONE) {
+            return Image.getTargetDensity();
+        }
+        return density;
     }
 
     public void drawLine(int x1, int y1, int x2, int y2) {
@@ -430,7 +438,7 @@ public class Graphics {
         paint.setAlpha(0xFF); // we do not support alpha when drawing images
 
         int bitmapDensity = src.getBitmap().getDensity();
-        int currentDensity = Image.getTargetDensity();
+        int currentDensity = getTargetDensity();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && currentDensity != bitmapDensity) {
             srcRect.set(Image.scaleFromDensity(srcRect.left, currentDensity, bitmapDensity),
                         Image.scaleFromDensity(srcRect.top, currentDensity, bitmapDensity),
