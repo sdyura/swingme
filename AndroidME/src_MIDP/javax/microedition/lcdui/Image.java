@@ -123,8 +123,8 @@ public class Image {
                 error = e;
                 buffInput.reset();
                 buffInput.mark(1024);
-                options.inScaled = true;
-                options.inSampleSize = 0;
+                options.inScaled = true; // this prob does nothing
+                options.inSampleSize = 0; // this prob does nothing
                 bitmap = BitmapFactory.decodeStream(buffInput,null,options);
             }
 
@@ -132,23 +132,17 @@ public class Image {
                 throw new IOException("BitmapFactory.decodeStream returned null " + stream + " available=" + available + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
             }
 
-            // for testing/emulating loading images at low res as some Samsungs sometimes do
-            //bitmap.setDensity(getTargetDensity() / options.inSampleSize);
-
-            // some Samsungs will scale the image to be smaller (bitmap=315 system=420)
+            // some Samsungs will set density to a random number, so we fix it so it draws correctly
             if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
-                System.err.println("unexpected bitmap density=" + bitmap.getDensity() + " (system=" + getTargetDensity()+")");
+                int systemDensity = getTargetDensity();
+                int bitmapDensity = bitmap.getDensity();
+                int w = bitmap.getWidth();
+                int h = bitmap.getHeight();
+                System.err.println("unexpected bitmap density=" + bitmapDensity + " " + w + "x" + h +
+                        " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")" +
+                        " for " + stream);
+                bitmap.setDensity(systemDensity);
             }
-        }
-
-        if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
-            int systemDensity = getTargetDensity();
-            int bitmapDensity = bitmap.getDensity();
-            int w = bitmap.getWidth();
-            int h = bitmap.getHeight();
-            System.out.println("bitmap density=" + bitmapDensity + " " + w + "x" + h +
-                    " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")" +
-                    " for " + stream);
         }
 
         return new Image(bitmap);
@@ -174,9 +168,16 @@ public class Image {
         }
 
         if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
-            System.err.println("unexpected new bitmap density=" + bitmap.getDensity() + " (system=" + getTargetDensity()+")");
+            int systemDensity = getTargetDensity();
+            // android sets this number to random numbers sometimes, so we just set it back to the same as the display
+            System.out.println("unexpected new bitmap density=" + bitmap.getDensity() + " (system=" + systemDensity + ")");
+            // we need to fix this, otherwise it will draw funny, as draw code has to take density into account as some app resource images have specific densities.
+            bitmap.setDensity(systemDensity);
         }
 
+        if (bitmap.getWidth() != width || bitmap.getHeight() != height) {
+            System.err.println("unexpected new bitmap size=" + bitmap.getWidth() + "x" + bitmap.getHeight()+" (createImage=" + width + "x" + height + ')');
+        }
         return new Image(bitmap);
     }
 
@@ -457,6 +458,9 @@ public class Image {
          * @return a app resource image, in API-28+ this can come back with a DPI different to the current display dpi
          */
         public Bitmap getBitmap() {
+            // if we use this, the image will be scaled to the target density,
+            // but we dont really need this as can scale it ourselves when drawing
+            // Bitmap bitmap =  BitmapFactory.decodeResource(res, resId, null);
             return ((BitmapDrawable)getDrawable()).getBitmap();
         }
 
