@@ -1,6 +1,8 @@
 package net.yura.android;
 
 import android.app.Application;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -98,6 +100,7 @@ public class AndroidMeApp extends Application {
 
         try {
             setSystemProperties();
+            createNotificationChannel();
             loadJadFile();
 
             Vector<String[]> jadMidlets = getJadMidlets();
@@ -107,6 +110,29 @@ public class AndroidMeApp extends Application {
             }
         } catch (Throwable e) {
             Logger.warn("error starting", e);
+        }
+    }
+
+    public static final String CHANNEL_ID = "default-notification-channel";
+
+    private void createNotificationChannel() {
+        try {
+            // Create the NotificationChannel, but only on API 26+ because
+            // the NotificationChannel class is new and not in the support library
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                CharSequence name = "Notification Channel";
+                String description = "Default Notification Channel";
+                int importance = NotificationManager.IMPORTANCE_DEFAULT;
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+                channel.setDescription(description);
+                // Register the channel with the system; you can't change the importance
+                // or other notification behaviors after this
+                NotificationManager notificationManager = getSystemService(NotificationManager.class);
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+        catch (Throwable th) {
+            Logger.warn("failed to create NotificationChannel: " + CHANNEL_ID, th);
         }
     }
 

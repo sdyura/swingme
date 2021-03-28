@@ -385,45 +385,52 @@ public abstract class MIDlet {
 
         PendingIntent intent = PendingIntent.getActivity(context, 0, notifyIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
-        Notification notif;
+        Notification notification;
+        // Use new API
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            // Use new API
-            Notification.Builder notification = new Notification.Builder(context)
-                    .setContentIntent(intent)
+            Notification.Builder builder;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                builder = new Notification.Builder(context, AndroidMeApp.CHANNEL_ID);
+            }
+            else {
+                builder = new Notification.Builder(context);
+            }
+
+            builder.setContentIntent(intent)
                     .setSmallIcon(icon)
                     .setContentTitle(title)
                     .setContentText(message)
                     .setAutoCancel(true);
 
             if (number > 0) {
-                notification.setNumber(number);
+                builder.setNumber(number);
             }
 
-            notif = notification.build();
+            notification = builder.build();
         }
         else {
 
-            notif = new Notification(icon, message, System.currentTimeMillis());
-            notif.iconLevel = 3;
-            //notif.vibrate = new long[] {100,100,200,300};
-            notif.defaults = Notification.DEFAULT_ALL;
-            notif.ledOnMS = 100;
-            notif.ledOffMS = 100;
-            notif.flags |= Notification.FLAG_AUTO_CANCEL;
+            notification = new Notification(icon, message, System.currentTimeMillis());
+            notification.iconLevel = 3;
+            //notification.vibrate = new long[] {100,100,200,300};
+            notification.defaults = Notification.DEFAULT_ALL;
+            notification.ledOnMS = 100;
+            notification.ledOffMS = 100;
+            notification.flags |= Notification.FLAG_AUTO_CANCEL;
             if (number > 0) {
-                notif.number = number;
+                notification.number = number;
             }
 
             try {
-                Method deprecatedMethod = notif.getClass().getMethod("setLatestEventInfo", Context.class, CharSequence.class, CharSequence.class, PendingIntent.class);
-                deprecatedMethod.invoke(notif, context, title, message, intent);
+                Method deprecatedMethod = notification.getClass().getMethod("setLatestEventInfo", Context.class, CharSequence.class, CharSequence.class, PendingIntent.class);
+                deprecatedMethod.invoke(notification, context, title, message, intent);
             } catch (Exception e) {
                 Logger.warn("setLatestEventInfo error", e);
             }
         }
 
         NotificationManager notifManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        notifManager.notify(0, notif);
+        notifManager.notify(0, notification);
     }
 
     public void showToast(final String message,final int duration) {
