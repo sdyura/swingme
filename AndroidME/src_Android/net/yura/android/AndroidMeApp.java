@@ -113,6 +113,9 @@ public class AndroidMeApp extends Application {
         }
     }
 
+    /**
+     * @see NotificationChannel#DEFAULT_CHANNEL_ID
+     */
     public static final String CHANNEL_ID = "default-notification-channel";
 
     private void createNotificationChannel() {

@@ -147,11 +147,18 @@ public class Graphics {
 
         // in targetAPI 28+ android seems to have stopped respecting the density of the bitmap for app resources
         // this is probably a bug: https://issuetracker.google.com/issues/181887424
-        // we cant compare image with canvas.getDensity() as that seems to just return 0, and we also cant set it
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && Image.getTargetDensity() != image.getBitmap().getDensity()) {
+        // we cant compare image with canvas.getDensity() as that seems to just return 0 in HW mode, and we also cant set it
+        // when drawing to a bitmap, we can not trust canvas.getDensity() as some Samsungs return an incorrect value
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (
+                // if the image density does not match system (e.g. mdpi resource image)
+                (image.getBitmap().getDensity() != Bitmap.DENSITY_NONE && image.getBitmap().getDensity() != Image.getTargetDensity()) ||
+                // if canvas density does not match system (e.g. screenshot to bitmap)
+                (canvas.getDensity()            != Bitmap.DENSITY_NONE && canvas.getDensity()            != Image.getTargetDensity())
+        )) {
             canvas.drawBitmap(image.getBitmap(),null, new Rect(x, y, x + image.getWidth(), y + image.getHeight()), paint);
         }
         else {
+            // CAREFUL! THIS METHOD DOES AUTOMATIC SCALING SOMETIMES
             canvas.drawBitmap(image.getBitmap(), x, y, paint);
         }
         paint.setAlpha(a);
