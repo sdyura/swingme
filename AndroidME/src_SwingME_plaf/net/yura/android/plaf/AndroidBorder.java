@@ -1,9 +1,7 @@
 package net.yura.android.plaf;
 
 import java.lang.reflect.Method;
-
 import javax.microedition.lcdui.Graphics;
-
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
@@ -161,5 +159,4 @@ public class AndroidBorder implements Border {
         	}
         }
     }
-
 }

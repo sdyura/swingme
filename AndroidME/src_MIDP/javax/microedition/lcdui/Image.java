@@ -15,7 +15,6 @@ import android.graphics.ColorMatrix;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.util.DisplayMetrics;
 
 /**
  * for saving of image please use
@@ -63,7 +62,7 @@ public class Image {
                 res = new Image(bmp);
 
                 if (res.getWidth() != width || res.getHeight() != height) {
-                    System.out.println("WARN Image.createImage size does not match in_w="+width+" in_h="+height+" out_w="+res.getWidth()+" out_h="+res.getHeight());
+                    System.out.println("WARN Image.createImage size does not match in="+width+"x"+height+" out="+res.getWidth()+"x"+res.getHeight() + " for " + image);
                 }
 
                 break;
@@ -277,7 +276,7 @@ public class Image {
         // since we keep images around from startup, better to use density from startup
         return Integer.parseInt(System.getProperty("display.dpi"));
 
-        // on API-26 and API-30 the current density does not seem to match bitmaps density
+        // on API-26 and API-30 on some Samsungs the current density does not seem to match bitmaps density
         //Resources res = AndroidMeApp.getContext().getResources();
         //final int densityDpi = res.getDisplayMetrics().densityDpi;
         //return densityDpi == 0 ? DisplayMetrics.DENSITY_DEFAULT : densityDpi;
