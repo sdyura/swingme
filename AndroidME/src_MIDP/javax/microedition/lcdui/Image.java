@@ -131,9 +131,20 @@ public class Image {
                 throw new IOException("BitmapFactory.decodeStream returned null " + stream + " available=" + available + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
             }
 
+            int systemDensity = getTargetDensity();
+
+            if (systemDensity == Bitmap.DENSITY_NONE) {
+                // does this ever happen? should we return DisplayMetrics.DENSITY_DEFAULT?
+                System.err.println("startup density is zero");
+            }
+            if (systemDensity != AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi) {
+                // on API-26 and API-30 on some Samsungs the current density does not seem to match bitmaps density
+                System.err.println("startup density does not match current density");
+            }
+
             // some Samsungs will set density to a random number, so we fix it so it draws correctly
-            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != getTargetDensity()) {
-                int systemDensity = getTargetDensity();
+            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != systemDensity) {
+
                 int bitmapDensity = bitmap.getDensity();
                 int w = bitmap.getWidth();
                 int h = bitmap.getHeight();
