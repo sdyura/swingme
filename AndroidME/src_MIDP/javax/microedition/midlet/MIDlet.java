@@ -118,6 +118,11 @@ public abstract class MIDlet {
                     platformLastUrl = url;
                     platformLastTime = now;
 
+                    if (activity == null) {
+                        // TODO this can happen if the app is shutting down
+                        throw new IllegalStateException("main activity is null");
+                    }
+
                     Class cls = Class.forName(content.getHost());
                     Intent i = new Intent(activity, cls);
                     i.setData(content);
