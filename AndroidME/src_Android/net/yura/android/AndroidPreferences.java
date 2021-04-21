@@ -45,11 +45,6 @@ public class AndroidPreferences extends Preferences {
     }
 
     @Override
-    public boolean nodeExists(String path) throws BackingStoreException {
-        return preferences.contains(path);
-    }
-
-    @Override
     public String[] keys() throws BackingStoreException {
         Set<String> keys = preferences.getAll().keySet();
         return keys.toArray( new String[keys.size()] );
@@ -104,7 +99,8 @@ public class AndroidPreferences extends Preferences {
             editor = null;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.GINGERBREAD) {
                 theEditor.apply();
-            } else {
+            }
+            else {
                 if (!theEditor.commit()) {
                     throw new BackingStoreException("not able to save");
                 }
@@ -112,11 +108,20 @@ public class AndroidPreferences extends Preferences {
         }
     }
 
+    @Override
+    public void clear() throws BackingStoreException {
+        getEditor().clear();
+        flush();
+    }
+
+    @Override
+    public void sync() throws BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
 
 
 
-
-
+    // unsupported types
 
     @Override
     public byte[] getByteArray(String key, byte[] deflt) {
@@ -125,61 +130,6 @@ public class AndroidPreferences extends Preferences {
     
     @Override
     public double getDouble(String key, double deflt) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String absolutePath() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void addNodeChangeListener(NodeChangeListener ncl) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void addPreferenceChangeListener(PreferenceChangeListener pcl) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String[] childrenNames() throws BackingStoreException {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void clear() throws BackingStoreException {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void exportNode(OutputStream ostream) throws IOException, BackingStoreException {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void exportSubtree(OutputStream ostream) throws IOException, BackingStoreException {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isUserNode() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String name() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Preferences node(String path) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public Preferences parent() {
         throw new UnsupportedOperationException();
     }
 
@@ -193,8 +143,77 @@ public class AndroidPreferences extends Preferences {
         throw new UnsupportedOperationException();
     }
 
+
+
+
+    // unsupported Preferences tree
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String absolutePath() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String[] childrenNames() throws BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean isUserNode() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Preferences node(String path) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean nodeExists(String path) throws BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Preferences parent() {
+        throw new UnsupportedOperationException();
+    }
+
     @Override
     public void removeNode() throws BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
+
+
+
+
+    // unsupported IO
+
+    @Override
+    public void exportNode(OutputStream ostream) throws IOException, BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void exportSubtree(OutputStream ostream) throws IOException, BackingStoreException {
+        throw new UnsupportedOperationException();
+    }
+
+
+
+    // unsupported Listeners
+
+    @Override
+    public void addNodeChangeListener(NodeChangeListener ncl) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void addPreferenceChangeListener(PreferenceChangeListener pcl) {
         throw new UnsupportedOperationException();
     }
 
@@ -207,10 +226,4 @@ public class AndroidPreferences extends Preferences {
     public void removePreferenceChangeListener(PreferenceChangeListener pcl) {
         throw new UnsupportedOperationException();
     }
-
-    @Override
-    public void sync() throws BackingStoreException {
-        throw new UnsupportedOperationException();
-    }
-
 }
