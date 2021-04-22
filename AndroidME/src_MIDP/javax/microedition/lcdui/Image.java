@@ -139,7 +139,7 @@ public class Image {
             }
             if (systemDensity != AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi) {
                 // on API-26 and API-30 on some Samsungs the current density does not seem to match bitmaps density
-                System.err.println("startup density does not match current density");
+                System.err.println("startup density does not match current (app context) density: " + AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi);
             }
 
             // some Samsungs will set density to a random number, so we fix it so it draws correctly
