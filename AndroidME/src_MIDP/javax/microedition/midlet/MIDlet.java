@@ -93,6 +93,9 @@ public abstract class MIDlet {
         this.pauseApp();
     }
 
+    /**
+     * @return true if the MIDlet suite MUST first exit before the content can be fetched.
+     */
     public boolean platformRequest(String url) throws ConnectionNotFoundException {
 
         try {
@@ -438,7 +441,7 @@ public abstract class MIDlet {
         notifManager.notify(0, notification);
     }
 
-    public void showToast(final String message,final int duration) {
+    public static void showToast(final String message, final int duration) {
         final Activity activity = AndroidMeActivity.DEFAULT_ACTIVITY;
         activity.runOnUiThread(new Runnable() {
             @Override
