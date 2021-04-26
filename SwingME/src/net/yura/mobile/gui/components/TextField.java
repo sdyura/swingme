@@ -18,10 +18,10 @@
 package net.yura.mobile.gui.components;
 
 import javax.microedition.lcdui.Canvas;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.KeyEvent;
+import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.logging.Logger;
 
 /**
@@ -56,19 +56,25 @@ public class TextField extends TextComponent {
          * @see TextArea#paintComponent(Graphics2D)
          */
     	public void paintComponent(Graphics2D g) {
-
                 int f = getForeground();
 
                 if (!Graphics2D.isTransparent(f)) { // we need to support transparent foreground as Swing does and we need it for android
 
-                    String textString = getDisplayString();
-
                     int[] oldClip = g.getClip();
                     g.clipRect(0, 0, width, height);
 
-                    g.setColor( f );
+                    String textString = getDisplayString();
+
+                    if ("".equals(textString) && label != null && !"".equals(label)) {
+                        setState(Style.DISABLED);
+                        f = getForeground();
+                        setState(-1);
+                        textString = label;
+                    }
+
+                    g.setColor(f);
                     g.setFont(font);
-                    g.drawString( textString, offset, (height-font.getHeight())/2 );
+                    g.drawString(textString, offset, (height-font.getHeight()) / 2);
 
                     if (showCaret) {
                         int x = font.getWidth(textString.substring(0, caretPosition));
@@ -94,7 +100,6 @@ public class TextField extends TextComponent {
         }
 
         public void setCaretPosition(int a) {
-
             super.setCaretPosition(a);
 
             if (isFocusOwner()) {
@@ -116,7 +121,6 @@ public class TextField extends TextComponent {
 
                 repaint();
             }
-
         }
 
         protected void workoutMinimumSize() {

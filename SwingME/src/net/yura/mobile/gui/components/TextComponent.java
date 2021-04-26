@@ -90,7 +90,7 @@ public abstract class TextComponent extends Component implements ActionListener,
         public static final int MODE_ABC = 2;
         public static final int MODE_123 = 3;
 
-	private String label="";
+	protected String label="";
 	private int constraints;
         private int mode;
 

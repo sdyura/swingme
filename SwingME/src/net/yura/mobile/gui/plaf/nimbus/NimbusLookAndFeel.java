@@ -226,7 +226,7 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         setUIDefault("TextField[focused].border",new NimbusBorder(textareaFocusedSettings));
         //setUIDefault("TextField[selected].border",new NimbusBorder(textareaSelectedSettings));
         setUIDefault("TextField[disabled].border",new NimbusBorder(textareaDisabledSettings));
-        //setUIDefault("TextField.foreground",uiSettings.get("nimbusDisabledText"));
+        setUIDefault("TextField[disabled].foreground",uiSettings.get("nimbusDisabledText"));
 
         setUIDefault("TextArea.background", uiSettings.get("nimbusLightBackground"));
         // TODO: this doesn't work
