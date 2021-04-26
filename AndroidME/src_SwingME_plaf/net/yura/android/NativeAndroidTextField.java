@@ -655,6 +655,11 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
                 });
             }
         }
+
+        String hint = textField.getTitle();
+        if (hint != null && !"".equals(hint)) {
+            editText.setHint(hint);
+        }
     }
 
 }
