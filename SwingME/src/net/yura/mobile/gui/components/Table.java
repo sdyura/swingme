@@ -408,7 +408,7 @@ public class Table extends Panel {
                                 Component comp = prepareRenderer(r,c);
                                 if (comp!=null) {
 
-                                    comp.setBoundsWithBorder(x+his, y+his, currentColWidth-intercellSpacing, currentRowHeight-intercellSpacing);
+                                    comp.setBounds(x+his, y+his, currentColWidth-intercellSpacing, currentRowHeight-intercellSpacing);
 
                                     int xoff=comp.getX();
                                     int yoff=comp.getY();
@@ -497,7 +497,7 @@ public class Table extends Panel {
             int y=getCellY(editingRow);
             int currentRowHeight=getRowHeight(editingRow);
             int currentColWidth=getColumnWidth(editingColumn);
-            editorComp.setBoundsWithBorder(x+intercellSpacing/2, y+intercellSpacing/2, currentColWidth-intercellSpacing, currentRowHeight-intercellSpacing );
+            editorComp.setBounds(x+intercellSpacing/2, y+intercellSpacing/2, currentColWidth-intercellSpacing, currentRowHeight-intercellSpacing );
         }
     }
 

@@ -504,7 +504,7 @@ public class List extends Component implements ActionListener {
         int w = fixedCellWidth!=-1?fixedCellWidth:c.getWidthWithBorder();
         int h = fixedCellHeight!=-1?fixedCellHeight:c.getHeightWithBorder();
 
-        c.setBoundsWithBorder(
+        c.setBounds(
                 ((layoutOrientation==HORIZONTAL)?offset:0),
                 ((layoutOrientation==HORIZONTAL)?0:offset),
                 ((layoutOrientation==HORIZONTAL)?w:width),

@@ -253,7 +253,7 @@ public class Frame extends Window {
             int th=0;
             if (titleBar!=null && titleBar.isVisible()) {
                 th = titleBar.getHeightWithBorder();
-                titleBar.setBoundsWithBorder(0, 0, width, th);
+                titleBar.setBounds(0, 0, width, th);
             }
 
             boolean bottom = isMaximum && getDesktopPane().SOFT_KEYS;
@@ -270,12 +270,12 @@ public class Frame extends Window {
             }
 
             if (menubar!=null && menubar.isVisible()) {
-                menubar.setBoundsWithBorder(0, bottom?height-mh:th, width,mh );
+                menubar.setBounds(0, bottom?height-mh:th, width,mh );
             }
 
             Panel contentPane = getContentPane();
             if (contentPane!=null && contentPane.isVisible()) {
-                contentPane.setBoundsWithBorder(0, th+(bottom?0:mh), width, height -th -mh );
+                contentPane.setBounds(0, th+(bottom?0:mh), width, height -th -mh );
             }
 
         }

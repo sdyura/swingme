@@ -76,7 +76,7 @@ public class GridLayout implements Layout {
 		for (int i=0;i<components.size();i++) {
 			Component comp = (Component)components.elementAt(i);
                         if (comp.isVisible()) {
-                            comp.setBoundsWithBorder((a*cwidth)+padding+(padding*a), (d*cheight)+padding+(padding*d), cwidth, cheight);
+                            comp.setBounds((a*cwidth)+padding+(padding*a), (d*cheight)+padding+(padding*d), cwidth, cheight);
                             a++;
 
                             // when it gets to the end of the row it adds 1

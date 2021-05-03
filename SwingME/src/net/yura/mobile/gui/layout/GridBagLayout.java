@@ -374,7 +374,7 @@ public class GridBagLayout implements Layout {
                         }
                         //setRectangle(comp, "bounds", ix, iy, iwidth, iheight);
 //                        Logger.debug("Setting "+subComponent.getName()+" = "+iwidth);
-                        subComponent.setBoundsWithBorder(ix, iy, iwidth, iheight);
+                        subComponent.setBounds(ix, iy, iwidth, iheight);
                         //doLayout(comp);
                         i++;
                 }

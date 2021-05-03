@@ -1586,10 +1586,10 @@ public class DesktopPane extends Canvas implements Runnable {
             int w = indicator.getWidthWithBorder();
             int h = indicator.getHeightWithBorder();
             if (sideSoftKeys) {
-                indicator.setBoundsWithBorder(0, getHeight() - h, w, h);
+                indicator.setBounds(0, getHeight() - h, w, h);
             }
             else {
-                indicator.setBoundsWithBorder( (Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) ?0:(getWidth()-w), 0, w, h);
+                indicator.setBounds( (Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) ?0:(getWidth()-w), 0, w, h);
             }
         }
     }
@@ -1665,14 +1665,14 @@ public class DesktopPane extends Canvas implements Runnable {
                         Border insets = window.getInsets();
 
                         if (top && bottom) {
-                            window.setBoundsWithBorder(window.getXWithBorder(),0, window.getWidthWithBorder(),h);
+                            window.setBounds(window.getXWithBorder(),0, window.getWidthWithBorder(),h);
                         }
                         else if (top || bottom) {
                             window.setLocation(window.getX(), top?insets.getTop():h-window.getHeight()-insets.getBottom() );
                         }
 
                         if (left && right) {
-                            window.setBoundsWithBorder(0, window.getYWithBorder(), w, window.getHeightWithBorder());
+                            window.setBounds(0, window.getYWithBorder(), w, window.getHeightWithBorder());
                         }
                         else if (left || right) {
                             window.setLocation(left?insets.getLeft():w-window.getWidth()-insets.getRight(), window.getY() );

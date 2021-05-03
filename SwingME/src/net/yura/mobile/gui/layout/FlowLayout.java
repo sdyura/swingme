@@ -110,7 +110,7 @@ public class FlowLayout implements Layout {
                                     cwidth = comp.getWidthWithBorder();
                                 }
 
-                                comp.setBoundsWithBorder(offset , (height-comp.getHeightWithBorder())/2, cwidth, comp.getHeightWithBorder() );
+                                comp.setBounds(offset , (height-comp.getHeightWithBorder())/2, cwidth, comp.getHeightWithBorder() );
                                 offset = offset + comp.getWidthWithBorder() + padding;
                             }
                     }
@@ -144,7 +144,7 @@ public class FlowLayout implements Layout {
                             }
 
                             int offset = (width - cwidth)/2;
-                            comp.setBoundsWithBorder(offset,down, cwidth, cheight );
+                            comp.setBounds(offset,down, cwidth, cheight );
 
                             if (cheight!=0) {
                                     down = down + cheight + padding;

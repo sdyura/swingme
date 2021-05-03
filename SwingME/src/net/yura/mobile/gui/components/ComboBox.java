@@ -142,7 +142,7 @@ public class ComboBox extends Button implements ActionListener{
                 Menu.setupSize(dropDown);
 
                 if (dropDown.getWidthWithBorder()<getWidthWithBorder()) {
-                    dropDown.setBoundsWithBorder(0, 0, getWidthWithBorder(), dropDown.getHeightWithBorder());
+                    dropDown.setBounds(0, 0, getWidthWithBorder(), dropDown.getHeightWithBorder());
                 }
 
                 Menu.positionMenuRelativeTo(

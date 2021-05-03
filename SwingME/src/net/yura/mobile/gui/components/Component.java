@@ -320,47 +320,9 @@ public abstract class Component {
     }
 
     /**
-     * @return the current x coordinate of the component's origin
-     * @see javax.swing.JComponent#getX() JComponent.getX
-     */
-    public int getX(){
-        return posX;
-    }
-
-    /**
-     * @return the current y coordinate of the component's origin
-     * @see javax.swing.JComponent#getY() JComponent.getY
-     */
-    public int getY(){
-        return posY;
-    }
-    /**
-     * @return the current width of this component
-     * @see javax.swing.JComponent#getWidth() JComponent.getWidth
-     */
-    public int getWidth(){
-        return width;
-    }
-    /**
-     * @return the current height of this component
-     * @see javax.swing.JComponent#getHeight() JComponent.getHeight
-     */
-    public int getHeight(){
-        return height;
-    }
-
-    /**
-     * @see java.awt.Component#setBounds(int, int, int, int) Component.setBounds
-     */
-    public void setBounds(int posX, int posY, int width, int height) {
-    	setLocation(posX,posY);
-    	setSize(width,height);
-    }
-
-    /**
      * @see java.awt.Component#setSize(int, int) Component.setSize
      */
-    public void setSize(int width, int height){
+    public void setSize(int width, int height) {
     	this.width = width;
     	this.height = height;
     }
@@ -368,10 +330,72 @@ public abstract class Component {
     /**
      * @see java.awt.Component#setLocation(int, int) Component.setLocation
      */
-    public void setLocation(int posX, int posY){
+    public void setLocation(int posX, int posY) {
     	this.posX = posX;
     	this.posY = posY;
     }
+
+    /**
+     * @see java.awt.Component#setBounds(int, int, int, int) Component.setBounds
+     */
+    public void setBounds(int x, int y, int w, int h) {
+        Border insets = getInsets();
+        setLocation(x + insets.getLeft(), y + insets.getTop());
+        setSize(w - (insets.getRight() + insets.getLeft()), h - (insets.getTop() + insets.getBottom()));
+    }
+
+    /**
+     * @return the current x coordinate of the component's origin
+     * @see javax.swing.JComponent#getX() JComponent.getX
+     */
+    public int getX() {
+        return posX;
+    }
+
+    /**
+     * @return the current y coordinate of the component's origin
+     * @see javax.swing.JComponent#getY() JComponent.getY
+     */
+    public int getY() {
+        return posY;
+    }
+    /**
+     * @return the current width of this component
+     * @see javax.swing.JComponent#getWidth() JComponent.getWidth
+     */
+    public int getWidth() {
+        return width;
+    }
+    /**
+     * @return the current height of this component
+     * @see javax.swing.JComponent#getHeight() JComponent.getHeight
+     */
+    public int getHeight() {
+        return height;
+    }
+
+    /**
+     * @see java.awt.Component#getLocation()
+     * @see java.awt.Component#getX()
+     */
+    public int getXWithBorder() {
+        Border insets = getInsets();
+        return getX() - insets.getLeft();
+    }
+    public int getYWithBorder() {
+        Border insets = getInsets();
+        return getY() - insets.getTop();
+    }
+
+    public int getWidthWithBorder() {
+        Border insets = getInsets();
+        return getWidth() + insets.getRight() + insets.getLeft();
+    }
+    public int getHeightWithBorder() {
+        Border insets = getInsets();
+        return getHeight() + insets.getTop() + insets.getBottom();
+    }
+
     /**
      * override and call super when things HAVE to be painted
      * @see java.awt.Component#paint(java.awt.Graphics) Component.paint
@@ -394,16 +418,16 @@ public abstract class Component {
      * @see javax.swing.JComponent#paintBorder(java.awt.Graphics) JComponent.paintBorder
      */
     protected void paintBorder(Graphics2D g) {
-
         Border b = getBorder();
         if (b != null) {
             b.paintBorder(this, g,width,height);
         }
-
     }
 
     public final static Border empty = new EmptyBorder(0, 0, 0, 0);
+
     /**
+     * @see java.awt.Container#getInsets()
      * @see javax.swing.JComponent#getInsets() JComponent.getInsets
      */
     public Border getInsets() {
@@ -567,7 +591,6 @@ public abstract class Component {
         if (preferredHeight!=-1) {
             height = preferredHeight;
         }
-
     }
 
     /**
@@ -575,9 +598,7 @@ public abstract class Component {
      * @see javax.swing.JComponent#setBackground(java.awt.Color) JComponent.setBackground
      */
     public void setBackground(int a) {
-
             background = a;
-
     }
 
     /**
@@ -625,34 +646,6 @@ public abstract class Component {
      */
     public void setBorder(Border border) {
             this.border = border;
-    }
-
-    public int getWidthWithBorder() {
-            Border insets = getInsets();
-            return getWidth() + insets.getRight() + insets.getLeft();
-    }
-    public int getHeightWithBorder() {
-            Border insets = getInsets();
-            return getHeight() + insets.getTop() + insets.getBottom();
-    }
-
-    public int getXWithBorder() {
-            Border insets = getInsets();
-            return getX() - insets.getLeft();
-    }
-    public int getYWithBorder() {
-            Border insets = getInsets();
-            return getY() - insets.getTop();
-    }
-
-    public void setBoundsWithBorder(int x,int y,int w,int h) {
-            Border insets = getInsets();
-            setBounds(
-                x + insets.getLeft(),
-                y + insets.getTop(),
-                w - ( insets.getRight() + insets.getLeft() ),
-                h - ( insets.getTop() + insets.getBottom() )
-            );
     }
 
     /**

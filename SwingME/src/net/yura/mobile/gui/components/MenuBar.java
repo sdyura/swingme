@@ -149,7 +149,7 @@ public class MenuBar extends List implements ActionListener {
             if (index >= 0) {
                 Button button = (Button)getElementAt(index);
                 Component comp = getRendererComponentFor( index );
-                button.setBoundsWithBorder(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
+                button.setBounds(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
                 if (!(button instanceof Menu)) {
                     actionPerformed(Frame.CMD_CLOSE);
                 }
@@ -192,7 +192,7 @@ public class MenuBar extends List implements ActionListener {
                 if (button.getMnemonic() == mnu) {
                     if (button.isVisible()) {
                         Component comp = getRendererComponentFor( indexOf(button) ); // we need pass the visible index, not the index in the Vector
-                        button.setBoundsWithBorder(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
+                        button.setBounds(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
                     }
                     return button;
                 }
@@ -341,7 +341,7 @@ public class MenuBar extends List implements ActionListener {
             final int widthMinusDiv = (i==(mycols-1)) ? (getWidth() - w*i) : (w - getDividerWidth() );
             final int heightMinusDiv = h - getDividerHeight();
 
-            c.setBoundsWithBorder(w*i, ypos, widthMinusDiv, heightMinusDiv);
+            c.setBounds(w*i, ypos, widthMinusDiv, heightMinusDiv);
         }
 
         return c;

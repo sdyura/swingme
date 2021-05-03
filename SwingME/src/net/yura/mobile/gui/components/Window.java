@@ -430,7 +430,7 @@ public class Window extends Panel {
                 // Not a softkey... will be at 0,0. throw exception?
             }
 
-            component.setBoundsWithBorder(x, y, componentWidth, componentHeight);
+            component.setBounds(x, y, componentWidth, componentHeight);
 
             return component;
 
@@ -514,11 +514,11 @@ public class Window extends Panel {
             Button b = getSoftkeyForMnemonic(mn);
             if (b!=null && !b.isVisible() && getDesktopPane().SOFT_KEYS) {
                     Component comp = getRendererComponentOnScreen(b);
-                    b.setBoundsWithBorder(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
+                    b.setBounds(comp.getXWithBorder(), comp.getYWithBorder(), comp.getWidthWithBorder(), comp.getHeightWithBorder());
             }
 
             if (b!=null && !b.isVisible() && getDesktopPane().HIDDEN_MENU) {
-                b.setBoundsWithBorder(0, getDesktopPane().getHeight(), getDesktopPane().getWidth(), b.getHeightWithBorder());
+                b.setBounds(0, getDesktopPane().getHeight(), getDesktopPane().getWidth(), b.getHeightWithBorder());
             }
 
             return b;

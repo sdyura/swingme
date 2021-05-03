@@ -83,19 +83,19 @@ public class BorderLayout implements Layout {
                         
                         switch (p) {
                             case Graphics.TOP:
-                                comp.setBoundsWithBorder(0, 0, width, top);
+                                comp.setBounds(0, 0, width, top);
                                 break;
                             case Graphics.BOTTOM:
-                                comp.setBoundsWithBorder(0, height-bottom, width, bottom);
+                                comp.setBounds(0, height-bottom, width, bottom);
                                 break;
                             case Graphics.RIGHT:
-                                comp.setBoundsWithBorder(width-right, top, right, height-top-bottom);
+                                comp.setBounds(width-right, top, right, height-top-bottom);
                                 break;
                             case Graphics.LEFT:
-                                comp.setBoundsWithBorder(0, top, left, height-top-bottom);
+                                comp.setBounds(0, top, left, height-top-bottom);
                                 break;
                             default:
-                                comp.setBoundsWithBorder(left, top, width-right-left, height-top-bottom);
+                                comp.setBounds(left, top, width-right-left, height-top-bottom);
                                 break;
                                         
                         }
