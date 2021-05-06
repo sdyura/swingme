@@ -340,6 +340,7 @@ public class AndroidMeApp extends Application {
             System.setProperty("installerPackageName", String.valueOf(getPackageManager().getInstallerPackageName(getPackageName())));
         }
 
+        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.ANDROID_ID));
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
         
 
