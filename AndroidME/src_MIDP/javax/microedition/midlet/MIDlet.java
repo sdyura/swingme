@@ -287,7 +287,7 @@ public abstract class MIDlet {
                     if (authority == null) {
                         throw new IllegalArgumentException("need to give 'authority' for FileProvider for sending private files");
                     }
-                    Class<?> fileProvider = Class.forName("android.support.v4.content.FileProvider");
+                    Class<?> fileProvider = Class.forName("androidx.core.content.FileProvider");
                     java.lang.reflect.Method getUriForFile = fileProvider.getMethod("getUriForFile", new Class[] {Context.class, String.class, File.class});
                     attachmentUri = (Uri) getUriForFile.invoke(null, new Object[] {activity, authority, attachment});
                 }
