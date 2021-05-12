@@ -340,9 +340,9 @@ public class AndroidMeApp extends Application {
             System.setProperty("installerPackageName", String.valueOf(getPackageManager().getInstallerPackageName(getPackageName())));
         }
 
-        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.ANDROID_ID));
+        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.getString(getContext().getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)));
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
-        
+
 
         // HTTP connection reuse which was buggy pre-froyo
         // http://android-developers.blogspot.dk/2011/09/androids-http-clients.html
