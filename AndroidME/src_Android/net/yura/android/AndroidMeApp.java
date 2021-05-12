@@ -267,6 +267,8 @@ public class AndroidMeApp extends Application {
         System.setProperty("display.scaledDensity", String.valueOf(dm.scaledDensity));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            // this should be the same as density if no changes to density happen but is not
+            // even on emulator (Nexus C) with fonts and size set to large is gives an incorrect value
             System.setProperty("display.stableDensity", String.valueOf(DisplayMetrics.DENSITY_DEVICE_STABLE));
         }
 
@@ -301,6 +303,11 @@ public class AndroidMeApp extends Application {
         if(imei != null){
             System.setProperty("phone.imei", imei);
         }
+
+        // this should be unique to every account on every device but is not because of bugs in old versions of android
+        // some old devices all reported the same android id
+        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.getString(getContext().getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)));
+
 
         // Listen for External Storage events
         IntentFilter fileFilter = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
@@ -340,7 +347,6 @@ public class AndroidMeApp extends Application {
             System.setProperty("installerPackageName", String.valueOf(getPackageManager().getInstallerPackageName(getPackageName())));
         }
 
-        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.getString(getContext().getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)));
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
 
 
