@@ -1,0 +1,58 @@
+package net.yura.ios;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import javax.microedition.amms.MediaProcessor;
+import javax.microedition.amms.control.ImageFormatControl;
+import javax.microedition.lcdui.Image;
+import javax.microedition.media.Control;
+import javax.microedition.media.MediaException;
+import apple.foundation.NSData;
+import apple.uikit.c.UIKit;
+
+public class iOSJpegEncoder implements MediaProcessor, ImageFormatControl {
+
+    Image image;
+    OutputStream out;
+
+    @Override
+    public void complete() throws MediaException {
+        NSData data = UIKit.UIImageJPEGRepresentation(image.getBitmap(), 0.95);
+        // TODO there must be a better way to do this
+        byte[] bytes = data.bytes().getBytePtr().toByteArray((int)data.length());
+        try {
+            out.write(bytes);
+        }
+        catch (IOException ex) {
+            MediaException mex = new MediaException("can not save " + image);
+            mex.initCause(ex);
+            throw mex;
+        }
+    }
+
+    @Override
+    public Control getControl(String controlType) {
+        return this;
+    }
+
+    @Override
+    public Control[] getControls() {
+        return new Control[0];
+    }
+
+    @Override
+    public void setInput(Object image) {
+        this.image = (Image)image;
+    }
+
+    @Override
+    public void setOutput(OutputStream outputStream) {
+        out = outputStream;
+    }
+
+
+    @Override
+    public void setFormat(String string) {
+        // only jpeg supported
+    }
+}

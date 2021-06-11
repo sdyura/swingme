@@ -1,0 +1,215 @@
+package javax.microedition.lcdui;
+
+import net.yura.ios.AppController;
+import net.yura.ios.CanvasView;
+import apple.coregraphics.struct.CGPoint;
+import apple.coregraphics.struct.CGRect;
+import apple.coregraphics.struct.CGSize;
+import apple.uikit.UIView;
+
+public abstract class Canvas extends Displayable {
+
+    public static final int UP = 1;
+    public static final int DOWN = 6;
+    public static final int LEFT = 2;
+    public static final int RIGHT = 5;
+    public static final int FIRE = 8;
+
+    public static final int GAME_A = 9;
+    public static final int GAME_B = 10;
+    public static final int GAME_C = 11;
+    public static final int GAME_D = 12;
+
+    public static final int KEY_NUM0 = 48;
+    public static final int KEY_NUM1 = 49;
+    public static final int KEY_NUM2 = 50;
+    public static final int KEY_NUM3 = 51;
+    public static final int KEY_NUM4 = 52;
+    public static final int KEY_NUM5 = 53;
+    public static final int KEY_NUM6 = 54;
+    public static final int KEY_NUM7 = 55;
+    public static final int KEY_NUM8 = 56;
+    public static final int KEY_NUM9 = 57;
+    public static final int KEY_STAR = 42;
+    public static final int KEY_POUND = 35;
+
+    private int usedWidth,usedHeight;
+
+    CanvasView canvasView;
+
+    protected Canvas() {
+
+    }
+
+    public void setFullScreenMode(boolean fullScreen) {
+        // do nothing, is this possible on android?
+    }
+
+    public int getGameAction(int keyCode) {
+        int res;
+        switch (keyCode) {
+            case -5:
+            case -10:
+                res = Canvas.FIRE;
+                break;
+            case -1:
+                res = Canvas.UP;
+                break;
+            case -2:
+            case '\t': // this is the tab key, and same as code = 9
+                res = Canvas.DOWN;
+                break;
+            case -3:
+                res = Canvas.LEFT;
+                break;
+            case -4:
+                res = Canvas.RIGHT;
+                break;
+            case '7':
+                res = Canvas.GAME_A;
+                break;
+            case '9':
+                res = Canvas.GAME_B;
+                break;
+            case '*':
+                res = Canvas.GAME_C;
+                break;
+            case '#':
+                res = Canvas.GAME_D;
+                break;
+            default:
+                res = 0;
+                break;
+        }
+        return res;
+    }
+
+    public int getKeyCode(int gameAction) {
+        int res;
+        switch (gameAction) {
+            case Canvas.FIRE:
+                res = -5;
+                break;
+            case Canvas.UP:
+                res = -1;
+                break;
+            case Canvas.DOWN:
+                res = -2;
+                break;
+            case Canvas.LEFT:
+                res = -3;
+                break;
+            case Canvas.RIGHT:
+                res = -4;
+                break;
+            case Canvas.GAME_A:
+                res = '7';
+                break;
+            case Canvas.GAME_B:
+                res = '9';
+                break;
+            case Canvas.GAME_C:
+                res = '*';
+                break;
+            case Canvas.GAME_D:
+                res = '#';
+                break;
+            default:
+                res = 0;
+                break;
+        }
+        return res;
+    }
+
+    public void repaint(int x, int y, int w, int h) {
+        CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(w, h));
+        canvasView.setNeedsDisplayInRect(rect);
+    }
+
+    public void repaint() {
+        if (canvasView != null) {
+            canvasView.setNeedsDisplay();
+        }
+    }
+
+    protected void keyPressed(int keyCode) {
+    }
+
+    protected void keyReleased(int keyCode) {
+
+    }
+
+    protected void keyRepeated(int keyCode) {
+
+    }
+
+    protected abstract void paint(Graphics g);
+
+    public final void doPaint(Graphics g) {
+        paint(g);
+    }
+
+    public boolean hasPointerEvents() {
+        return true;
+    }
+
+    protected void pointerPressed(int x, int y) {
+
+    }
+
+    protected void pointerReleased(int x, int y) {
+
+    }
+
+    protected void pointerDragged(int x, int y) {
+
+    }
+
+    // Multi-touch. Not available in MIDP
+    public void multitouchEvent(int[] type, int[] x, int[] y) {
+
+    }
+
+    protected void sizeChanged(int w, int h) {
+
+    }
+
+    public final void fireSizeChanged(int w, int h) {
+        sizeChanged(w, h);
+    }
+
+    @Override
+    public void initDisplayable(AppController controller) {
+        if (canvasView == null) {
+            canvasView = CanvasView.alloc().initWithFrame(controller.view().bounds());
+            canvasView.setCanvas(this);
+            controller.setRendererView(canvasView);
+        }
+    }
+
+    @Override
+    public UIView getView() {
+        return canvasView;
+    }
+
+    protected void hideNotify() {}
+
+    protected void showNotify() {}
+
+    public final void fireHideNotify() {
+        hideNotify();
+    }
+
+    public final void fireShowNotify() {
+        showNotify();
+    }
+
+    public void serviceRepaints() {
+        throw new RuntimeException("not implemented");
+        //AndroidMeApp.getIntance().invokeAndWait(new Thread());
+    }
+
+    public String getKeyName(int keyCode) {
+        return null;
+    }
+}

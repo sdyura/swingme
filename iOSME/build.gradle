@@ -1,0 +1,25 @@
+buildscript {
+    repositories {
+        jcenter()
+    }
+    dependencies {
+        classpath group: 'org.multi-os-engine', name: 'moe-gradle', version: '1.7.+'
+    }
+}
+
+apply plugin: 'moe-sdk'
+
+sourceCompatibility = "1.8"
+targetCompatibility = "1.8"
+
+sourceSets {
+    main {
+        java {
+            srcDirs('src')
+        }
+    }
+}
+
+dependencies {
+    compileOnly files(moe.platformJar, moe.sdk.coreJar)
+}

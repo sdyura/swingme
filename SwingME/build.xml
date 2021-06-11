@@ -18,7 +18,7 @@
             <mkdir dir="build"/>
             <mkdir dir="dist"/>
 
-            <javac debug="on" srcdir="src" destdir="build" source="1.4" target="1.4" classpath="../SwingMETest/lib/midletrunner.jar:../SwingMETest/lib/opt.jar:../SwingMETest/lib/m3gbasic.jar:lib/UtilME.jar" encoding="Cp1252"/>
+            <javac debug="on" srcdir="src" destdir="build" source="1.4" target="1.4" classpath="lib/UtilME.jar:lib/midletrunner.jar:lib/m3gbasic.jar:lib/opt.jar" encoding="Cp1252"/>
 
             <unzip src="lib/UtilME.jar" dest="build"/>
 
