@@ -17,13 +17,10 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-
 package javax.microedition.lcdui;
 
 import java.util.Hashtable;
-
 import net.yura.android.lcdui.FontManager;
-
 
 public final class Font {
 	public static final int STYLE_PLAIN = 0;
@@ -42,8 +39,7 @@ public final class Font {
 	public static final int FONT_STATIC_TEXT = 0;
 	public static final int FONT_INPUT_TEXT = 1;
 
-	private static final Font DEFAULT_FONT = new Font(Font.FACE_SYSTEM,
-			Font.STYLE_PLAIN, Font.SIZE_MEDIUM);
+	private static final Font DEFAULT_FONT = new Font(Font.FACE_SYSTEM, Font.STYLE_PLAIN, Font.SIZE_MEDIUM);
 
 	private static Font[] fontsBySpecifier = { DEFAULT_FONT, DEFAULT_FONT };
 
@@ -61,19 +57,20 @@ public final class Font {
 
 	// NOTE: We support negative sizes, meaning literal font sizes.
 	private Font(int face, int style, int size) {
-		if ((face != FACE_SYSTEM) && (face != FACE_MONOSPACE)
-				&& (face != FACE_PROPORTIONAL)) {
-			throw new IllegalArgumentException();
-		}
-		if (!(isPlain() || isBold() || isItalic() || isUnderlined())) {
+		if ((face != FACE_SYSTEM) && (face != FACE_MONOSPACE) && (face != FACE_PROPORTIONAL)) {
 			throw new IllegalArgumentException();
 		}
 		if (size >= 0 && size != SIZE_SMALL && size != SIZE_MEDIUM && size != SIZE_LARGE) {
 			throw new IllegalArgumentException("size: "+size);
 		}
 
-		this.face = face;
 		this.style = style;
+
+		if (!(isPlain() || isBold() || isItalic() || isUnderlined())) {
+			throw new IllegalArgumentException();
+		}
+
+		this.face = face;
 		this.size = size;
 	}
 
@@ -82,9 +79,9 @@ public final class Font {
 	}
 
 	public static Font getFont(int specifier) {
-		if (specifier != Font.FONT_INPUT_TEXT
-				&& specifier != Font.FONT_STATIC_TEXT)
+		if (specifier != Font.FONT_INPUT_TEXT && specifier != Font.FONT_STATIC_TEXT) {
 			throw new IllegalArgumentException("Bad specifier");
+		}
 		return fontsBySpecifier[specifier];
 	}
 
@@ -130,7 +127,6 @@ public final class Font {
 		if (height == -1) {
 			height = FontManager.getFont(this).getHeight();
 		}
-
 		return height;
 	}
 
@@ -138,7 +134,6 @@ public final class Font {
 		if (baselinePosition == -1) {
 			baselinePosition = FontManager.getFont(this).getBaselinePosition();
 		}
-
 		return baselinePosition;
 	}
 
@@ -167,5 +162,4 @@ public final class Font {
 	public int hashCode() {
 		return style + size + face;
 	}
-
 }
