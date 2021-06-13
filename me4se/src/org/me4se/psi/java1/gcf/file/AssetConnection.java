@@ -165,10 +165,6 @@ public class AssetConnection implements FileConnection {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    public void setWritable(boolean writable) throws IOException {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
     public DataInputStream openDataInputStream() throws IOException {
         return new DataInputStream(openInputStream());
     }

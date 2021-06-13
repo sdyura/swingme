@@ -150,9 +150,5 @@ public interface FileConnection extends StreamConnection {
 	 * @return
 	 */
 	public OutputStream openOutputStream(long byteOffset) throws IOException;
-
-        // YURA FIX
-	public void setWritable(boolean writable) throws IOException;
-
 }
 

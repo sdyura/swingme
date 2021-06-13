@@ -342,11 +342,6 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 		file = null;
 		mode = -1;
 	}
-
-	public void setWritable(boolean writable) throws IOException {
-		// TODO
-	}
-
 }
 
 /*
