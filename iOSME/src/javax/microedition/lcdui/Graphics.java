@@ -1,6 +1,9 @@
 package javax.microedition.lcdui;
 
 import apple.corefoundation.c.CoreFoundation;
+import apple.corefoundation.enums.CFStringBuiltInEncodings;
+import apple.corefoundation.opaque.CFAttributedStringRef;
+import apple.corefoundation.opaque.CFStringRef;
 import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
@@ -9,10 +12,8 @@ import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
 import apple.coretext.c.CoreText;
 import apple.coretext.opaque.CTLineRef;
-import apple.foundation.NSAttributedString;
 import apple.uikit.UIColor;
 import apple.uikit.c.UIKit;
-
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 
@@ -210,15 +211,19 @@ public class Graphics {
             }
         }
 */
-        //CoreFoundation.CFAttributedStringCreate();
+        // not sure if its possible to do it this way
+        //NSAttributedString attributedString = NSAttributedString.alloc().initWithString(str);
 
-        //CoreText.CTLineCreateWithAttributedString
+        CFStringRef stringRef = CoreFoundation.CFStringCreateWithCString(CoreFoundation.kCFAllocatorDefault(), str, CFStringBuiltInEncodings.UTF8);
+        CFAttributedStringRef attributedStringRef = CoreFoundation.CFAttributedStringCreate(CoreFoundation.kCFAllocatorDefault(), stringRef, null);
+        CTLineRef line = CoreText.CTLineCreateWithAttributedString(attributedStringRef);
 
         CoreGraphics.CGContextSetTextPosition(context, x, y);
-        //CoreText.CTLineDraw(null, context);
+        CoreText.CTLineDraw(line, context);
 
-        //NSAttributedString
-        throw new UnsupportedOperationException();
+        CoreFoundation.CFRelease(line);
+        CoreFoundation.CFRelease(attributedStringRef);
+        CoreFoundation.CFRelease(stringRef);
     }
 
     public void clipRect(int x, int y, int w, int h) {
@@ -522,6 +527,7 @@ public class Graphics {
     }
 
     public int getStrokeWidth() {
+        // TODO keep local var for this
         throw new UnsupportedOperationException();
         //return (int) paint.getStrokeWidth();
     }

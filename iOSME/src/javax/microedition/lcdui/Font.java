@@ -1,26 +1,11 @@
-/*
- *  MicroEmulator
- *  Copyright (C) 2001-2005 Bartek Teodorczyk <barteo@barteo.net>
- *  Copyright (C) 2005 Andres Navarro
- *
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public
- *  License as published by the Free Software Foundation; either
- *  version 2.1 of the License, or (at your option) any later version.
- *
- *  This library is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- */
-
 package javax.microedition.lcdui;
 
 import java.util.Hashtable;
+import apple.coregraphics.struct.CGSize;
+import apple.foundation.NSDictionary;
+import apple.foundation.NSString;
+import apple.uikit.UIFont;
+import apple.uikit.c.UIKit;
 
 public final class Font {
 	public static final int STYLE_PLAIN = 0;
@@ -56,6 +41,8 @@ public final class Font {
 
 	private int height = -1;
 
+	UIFont font;
+
 	// NOTE: We support negative sizes, meaning literal font sizes.
 	private Font(int face, int style, int size) {
 		if ((face != FACE_SYSTEM) && (face != FACE_MONOSPACE)
@@ -72,6 +59,9 @@ public final class Font {
 		this.face = face;
 		this.style = style;
 		this.size = size;
+
+		// TODO get font based on other params too
+		font = UIFont.systemFontOfSize(size);
 	}
 
 	public static Font getDefaultFont() {
@@ -79,9 +69,9 @@ public final class Font {
 	}
 
 	public static Font getFont(int specifier) {
-		if (specifier != Font.FONT_INPUT_TEXT
-				&& specifier != Font.FONT_STATIC_TEXT)
+		if (specifier != Font.FONT_INPUT_TEXT && specifier != Font.FONT_STATIC_TEXT) {
 			throw new IllegalArgumentException("Bad specifier");
+		}
 		return fontsBySpecifier[specifier];
 	}
 
@@ -125,10 +115,8 @@ public final class Font {
 
 	public int getHeight() {
 		if (height == -1) {
-			//height = FontManager.getFont(this).getHeight();
-			throw new RuntimeException("not implemented");
+			return (int)font.xHeight();
 		}
-
 		return height;
 	}
 
@@ -142,24 +130,25 @@ public final class Font {
 	}
 
 	public int charWidth(char ch) {
-		//return FontManager.getFont(this).charWidth(ch);
-		throw new RuntimeException("not implemented");
+		return stringWidth(String.valueOf(ch));
 	}
 
 	public int charsWidth(char[] ch, int offset, int length) {
 	    if (ch == null) {
 	        throw new NullPointerException();
 	    }
-		//return FontManager.getFont(this).charsWidth(ch, offset, length);
-		throw new RuntimeException("not implemented");
+		return stringWidth(new String(ch, offset, length));
 	}
 
 	public int stringWidth(String str) {
 	    if (str == null) {
             throw new NullPointerException();
         }
-		//return FontManager.getFont(this).stringWidth(str);
-		throw new RuntimeException("not implemented");
+
+		NSString string = NSString.stringWithString(str);
+		NSDictionary attributes = NSDictionary.dictionaryWithObjectForKey(font, UIKit.NSFontAttributeName());
+		CGSize size = string.sizeWithAttributes(attributes);
+		return (int)size.width();
 	}
 
 	public int substringWidth(String str, int offset, int len) {
@@ -169,5 +158,4 @@ public final class Font {
 	public int hashCode() {
 		return style + size + face;
 	}
-
 }

@@ -31,7 +31,7 @@ public class AppController extends UIViewController {
     public void viewDidLoad() {
         super.viewDidLoad();
 
-        // TODO is this needed?
+        // TODO remove title
         setTitle("SwingME App");
 
         // TODO is this needed?

@@ -2,7 +2,11 @@ package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
+import org.moe.natj.general.ptr.BytePtr;
+import org.moe.natj.general.ptr.Ptr;
+import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ann.Selector;
+import java.io.UnsupportedEncodingException;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.coregraphics.struct.CGRect;
@@ -19,7 +23,29 @@ import apple.uikit.protocol.UIApplicationDelegate;
 public class SwingMEiOSApplication extends NSObject implements UIApplicationDelegate {
 
     public static void main(String[] args) {
-        UIKit.UIApplicationMain(0, null, null, SwingMEiOSApplication.class.getName());
+
+        /*
+         * When simulating other languages, Xcode will add arguments to the app which we would
+         * like to pass to UIApplicationMain.
+         * The code below will convert the Java String array to native pointers.
+         */
+        @SuppressWarnings("unchecked") Ptr<BytePtr> argsPtr = (Ptr<BytePtr>) PtrFactory.newPointerPtr(Byte
+                .class, 2, args.length, true, false);
+        Ptr<BytePtr> argsPtrIt = argsPtr;
+        for (String arg : args) {
+            final byte[] bytes;
+            try {
+                bytes = arg.getBytes("UTF-8");
+            } catch (UnsupportedEncodingException e) {
+                throw new RuntimeException(e);
+            }
+            final BytePtr ptr = PtrFactory.newWeakByteArray(bytes.length + 1);
+            ptr.copyFrom(bytes);
+            argsPtrIt.set(ptr);
+            argsPtrIt = (Ptr<BytePtr>) argsPtrIt.ofs(1);
+        }
+
+        UIKit.UIApplicationMain(args.length, argsPtr, null, SwingMEiOSApplication.class.getName());
     }
 
     @Selector("alloc")
