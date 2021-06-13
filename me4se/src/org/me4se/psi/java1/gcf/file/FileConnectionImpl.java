@@ -267,7 +267,7 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 	/*
 	 * We be left out ! Currently  RuntimeException is thrown. Perhaps we should simply do nothing.
 	 */
-	public void setWriteable(boolean tf) throws IOException {
+	public void setWritable(boolean tf) throws IOException {
 			throw new IOException("FileConnection.setWritable() not implemented.");
 	}
 

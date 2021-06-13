@@ -145,7 +145,7 @@ public class AssetConnection implements FileConnection {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    public void setWriteable(boolean writable) throws IOException {
+    public void setWritable(boolean writable) throws IOException {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 

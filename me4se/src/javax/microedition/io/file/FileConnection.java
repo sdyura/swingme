@@ -127,7 +127,7 @@ public interface FileConnection extends StreamConnection {
 	/**
 	 * @API PDAP-1.0
 	 */
-	public void setWriteable(boolean writable) throws IOException;
+	public void setWritable(boolean writable) throws IOException;
 
 	/**
 	 * @API PDAP-1.0
