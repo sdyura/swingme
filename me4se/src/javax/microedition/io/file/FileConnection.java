@@ -107,7 +107,7 @@ public interface FileConnection extends StreamConnection {
 	/**
 	 * @API PDAP-1.0
 	 */
-	public boolean rename(java.lang.String newName) throws IOException;
+	public void rename(java.lang.String newName) throws IOException;
 
 	/**
 	 * @API PDAP-1.0

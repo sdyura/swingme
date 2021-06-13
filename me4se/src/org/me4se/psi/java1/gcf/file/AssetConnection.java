@@ -129,7 +129,7 @@ public class AssetConnection implements FileConnection {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    public boolean rename(String newName) throws IOException {
+    public void rename(String newName) throws IOException {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 

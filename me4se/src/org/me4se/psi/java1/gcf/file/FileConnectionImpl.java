@@ -232,12 +232,12 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 		if (!file.mkdir()) throw new IOException("Failed to create directory " + file);
 	}
 
-	public boolean rename(String newName) {
-		if (file.exists()) {
-			return file.renameTo(new File(file.getParent(),newName));
+	public void rename(String newName) throws IOException {
+		if (!file.exists()) {
+			throw new IOException("file does not exist " + file);
 		}
-		else {
-			return false;
+		if (!file.renameTo(new File(file.getParent(), newName))) {
+			throw new IOException("can not rename file " + file + " " + newName);
 		}
 	}
 
