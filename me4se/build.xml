@@ -188,11 +188,17 @@
 
     <target name="deploy" depends="build-jars" description="copy lib to some other places">
         <copy file="dist/midletrunner.jar" todir="../SwingMETest/lib"/>
-        <copy file="dist/opt.jar" todir="../SwingMETest/lib"/>
-        <copy file="dist/m3gbasic.jar" todir="../SwingMETest/lib"/>
-        <copy file="dist/midletrunner.jar" todir="../AgentClient/lib"/>
+        <copy file="dist/opt.jar" todir="../SwingMETest/lib"/><!-- PIM & BT -->
+        <copy file="dist/m3gbasic.jar" todir="../SwingMETest/lib"/><!-- SCALE DRAW & JPEG SAVE -->
+
+        <copy file="dist/midletrunner.jar" todir="../SwingME/lib"/>
+        <copy file="dist/opt.jar" todir="../SwingME/lib"/><!-- PIM & BT -->
+        <copy file="dist/m3gbasic.jar" todir="../SwingME/lib"/><!-- SCALE DRAW & JPEG SAVE -->
+
         <copy file="dist/midletrunner.jar" todir="../ToolsME/lib"/>
-        <copy file="dist/midletrunner.jar" todir="../Domination/lib"/>
+
+        <copy file="dist/midletrunner.jar" todir="../Domination/swingUI/lib"/>
+        <copy file="dist/m3gbasic.jar" todir="../Domination/swingUI/lib"/><!-- SCALE DRAW & JPEG SAVE -->
     </target>
 
         <target name="clean" description="del all build files">
