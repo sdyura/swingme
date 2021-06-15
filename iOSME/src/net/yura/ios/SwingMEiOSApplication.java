@@ -10,7 +10,11 @@ import java.io.UnsupportedEncodingException;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.coregraphics.struct.CGRect;
+import apple.foundation.NSArray;
 import apple.foundation.NSDictionary;
+import apple.foundation.c.Foundation;
+import apple.foundation.enums.NSSearchPathDirectory;
+import apple.foundation.enums.NSSearchPathDomainMask;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIScreen;
@@ -73,9 +77,21 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         window.makeKeyAndVisible();
 
+        setupSystemProperties();
+
         startSwingMEApp("net.yura.domination.mobile.flashgui.DominationMain");
 
         return true;
+    }
+
+    private static void setupSystemProperties() {
+
+        NSArray paths = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomainMask.UserDomainMask, true);
+        String documentsDirectory = (String)paths.objectAtIndex(0);
+
+        System.setProperty("user.home", documentsDirectory);
+
+        //System.out.println("user.home=" + System.getProperty("user.home"));
     }
 
     private void startSwingMEApp(String className) {

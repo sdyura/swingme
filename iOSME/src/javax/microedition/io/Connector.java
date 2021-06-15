@@ -1,5 +1,6 @@
 package javax.microedition.io;
 
+import net.yura.ios.BundleConnection;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -23,11 +24,10 @@ public class Connector {
         return open(name, READ_WRITE);
     }
 
-    public static final Connection open(String name, int mode)
-            throws IOException {
+    public static final Connection open(String name, int mode) throws IOException {
         Connection connection = null;
         if (name.startsWith(PROTOCOL_ASSET)) {
-            //connection = new AndroidAssetConnection(name.substring( PROTOCOL_ASSET.length() ));
+            connection = new BundleConnection(name.substring( PROTOCOL_ASSET.length() ));
         }
         else if (name.startsWith(PROTOCOL_FILE)) {
             //connection = new AndroidFileConnection(name);
@@ -58,24 +58,20 @@ public class Connector {
         return connection;
     }
 
-    public static final DataInputStream openDataInputStream(String name)
-            throws IOException {
+    public static final DataInputStream openDataInputStream(String name) throws IOException {
         return new DataInputStream(openInputStream(name));
     }
 
-    public static final DataOutputStream openDataOutputStream(String name)
-            throws IOException {
+    public static final DataOutputStream openDataOutputStream(String name) throws IOException {
         return new DataOutputStream(openOutputStream(name));
     }
 
-    public static final InputStream openInputStream(String name)
-            throws IOException {
+    public static final InputStream openInputStream(String name) throws IOException {
         Connection connection = open(name, READ);
         return ((InputConnection) connection).openInputStream();
     }
 
-    public static final OutputStream openOutputStream(String name)
-            throws IOException {
+    public static final OutputStream openOutputStream(String name) throws IOException {
         Connection connection = open(name, WRITE);
         return ((OutputConnection) connection).openOutputStream();
     }
