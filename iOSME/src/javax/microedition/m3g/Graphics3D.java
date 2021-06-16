@@ -52,7 +52,7 @@ public final class Graphics3D {
             targetGraphics.setColor(background.getColor());
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
         } else {
-            UIImage image = background.getImage().getImage().getBitmap();
+            UIImage image = background.getImage().getImage().getUIImage();
             CGContextRef context = targetGraphics.getContext();
             int tx = targetGraphics.getTranslateX();
             int ty = targetGraphics.getTranslateY();

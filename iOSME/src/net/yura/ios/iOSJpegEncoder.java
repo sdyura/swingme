@@ -17,7 +17,7 @@ public class iOSJpegEncoder implements MediaProcessor, ImageFormatControl {
 
     @Override
     public void complete() throws MediaException {
-        NSData data = UIKit.UIImageJPEGRepresentation(image.getBitmap(), 0.95);
+        NSData data = UIKit.UIImageJPEGRepresentation(image.getUIImage(), 0.95);
         // TODO there must be a better way to do this
         byte[] bytes = data.bytes().getBytePtr().toByteArray((int)data.length());
         try {

@@ -185,7 +185,7 @@ public class Image {
         this.bitmap = bitmap;
     }
 
-    public UIImage getBitmap() {
+    public UIImage getUIImage() {
         return bitmap;
     }
 
