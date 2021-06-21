@@ -1,3 +1,19 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    repositories {
+        mavenCentral()
+        jcenter()
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:3.3.3'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
 allprojects {
     repositories {
         mavenCentral()
@@ -6,45 +22,29 @@ allprojects {
     }
 }
 
-buildscript {
-    repositories {
-        mavenCentral()
-        jcenter()
-        google()
-    }
 
-    dependencies {
-        classpath 'com.android.tools.build:gradle:3.3.3'
-    }
+apply plugin: 'java-library'
+
+compileJava {
+    targetCompatibility = 1.7
+    sourceCompatibility = 1.7
+    options.encoding = "cp1252"
 }
 
-apply plugin: 'com.android.application'
-
-dependencies {
-    implementation project(':AndroidME')
-}
-
-android {
-    compileOptions.encoding = 'cp1252'
-    compileSdkVersion 23
-    buildToolsVersion '27.0.3'
-
-    sourceSets {
-        main {
-            manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src', '../AndroidME/src_Test', 'test']
-            resources.srcDirs = ['resources']
-            res.srcDirs = ['res']
-            assets.srcDirs = ['assets']
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+        resources {
+            srcDirs = ['resources']
         }
     }
-    // this is to avoid the @TargetApi missing on methods giving errors.
-    lintOptions {
-        abortOnError false
-    }
-    defaultConfig {
-        minSdkVersion 4
-    }
 }
 
+dependencies {
+    implementation project(":SwingME")
 
+    // these are needed for compile only, the actual versions used are specific to android/ios
+    compileOnly fileTree(dir: 'lib', include: ['midletrunner.jar', 'opt.jar'])
+}

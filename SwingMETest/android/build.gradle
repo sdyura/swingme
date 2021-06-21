@@ -1,0 +1,29 @@
+apply plugin: 'com.android.application'
+
+android {
+    compileOptions.encoding = 'cp1252'
+    compileSdkVersion 23
+    buildToolsVersion '27.0.3'
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['../test', '../../AndroidME/src_Test']
+            resources.srcDirs = []
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+    // this is to avoid the @TargetApi missing on methods giving errors.
+    lintOptions {
+        abortOnError false
+    }
+    defaultConfig {
+        minSdkVersion 4
+    }
+}
+
+dependencies {
+    implementation rootProject
+    implementation project(':AndroidME')
+}
