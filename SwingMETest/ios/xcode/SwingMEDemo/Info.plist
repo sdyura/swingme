@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MOE.Main.Class</key>
-	<string>org.moe.samples.planets.ios.Main</string>
+	<string>net.yura.ios.SwingMEiOSApplication</string>
+	<key>SwingME.Main.Class</key>
+	<string>net.yura.mobile.test.MyMidlet</string>
 	<key>UIApplicationExitsOnSuspend</key>
 	<false/>
 	<key>UILaunchStoryboardName</key>
