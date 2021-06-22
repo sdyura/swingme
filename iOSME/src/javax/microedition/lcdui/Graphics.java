@@ -6,12 +6,14 @@ import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGFontRef;
+import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
 import apple.coretext.c.CoreText;
 import apple.coretext.opaque.CTLineRef;
 import apple.foundation.NSAttributedString;
+import apple.foundation.NSString;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.c.UIKit;
@@ -32,7 +34,7 @@ public class Graphics {
     public static final int VCENTER  = 2;
 
     private CGContextRef context;
-    private Font font;
+    private Font font = Font.getDefaultFont();
 
     private int tx, ty;
     private int stroke;
@@ -204,50 +206,52 @@ public class Graphics {
         if (anchor == 0) {
             anchor = javax.microedition.lcdui.Graphics.TOP | javax.microedition.lcdui.Graphics.LEFT;
         }
-/*
 
         if ((anchor & javax.microedition.lcdui.Graphics.TOP) != 0) {
-            newy -= androidFont.getFontMetricsInt().ascent;
+            newy -= 0;
         }
         else if ((anchor & javax.microedition.lcdui.Graphics.BOTTOM) != 0) {
-            newy -= androidFont.getFontMetricsInt().descent;
+            newy -= font.getHeight();
         }
 
         if ((anchor & javax.microedition.lcdui.Graphics.HCENTER) != 0) {
-            newx -= paintFont.measureText(str) / 2;
+            newx -= font.stringWidth(str) / 2;
         }
         else if ((anchor & javax.microedition.lcdui.Graphics.RIGHT) != 0) {
-            newx -= paintFont.measureText(str);
+            newx -= font.stringWidth(str);
         }
 
-        if (str.indexOf('\n')<0) {
-            canvas.drawText(str, tx+newx, ty+newy, paintFont);
-        }
-        else {
-            String[] lines = str.split("\n");
-            int yp = ty+newy;
-            for (int c=0;c<lines.length;c++) {
-        	canvas.drawText(lines[c], tx+newx, yp, paintFont);
-        	yp = yp + font.getHeight();
-            }
-        }
-*/
-        // not sure if its possible to do it this way
-        //CFStringRef stringRef = CoreFoundation.CFStringCreateWithCString(CoreFoundation.kCFAllocatorDefault(), str, CFStringBuiltInEncodings.UTF8);
-        //CFAttributedStringRef attributedStringRef = CoreFoundation.CFAttributedStringCreate(CoreFoundation.kCFAllocatorDefault(), stringRef, null);
-        //CTLineRef line = CoreText.CTLineCreateWithAttributedString(attributedStringRef);
-        // then draw string
-        //CoreFoundation.CFRelease(attributedStringRef);
-        //CoreFoundation.CFRelease(stringRef);
+        //if (str.indexOf('\n')<0) {
 
+            // not sure if its possible to do it this way
+            //CFStringRef stringRef = CoreFoundation.CFStringCreateWithCString(CoreFoundation.kCFAllocatorDefault(), str, CFStringBuiltInEncodings.UTF8);
+            //CFAttributedStringRef attributedStringRef = CoreFoundation.CFAttributedStringCreate(CoreFoundation.kCFAllocatorDefault(), stringRef, dict with font);
+            //CTLineRef line = CoreText.CTLineCreateWithAttributedString(attributedStringRef);
+            // then draw string
+            //CoreFoundation.CFRelease(attributedStringRef);
+            //CoreFoundation.CFRelease(stringRef);
 
-        NSAttributedString attributedString = NSAttributedString.alloc().initWithString(str);
-        CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
+            //UIKit.UIGraphicsPushContext(context);
+            //NSString string = NSString.stringWithString(str);
+            //string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), font.getAsNSDictionary());
+            //UIKit.UIGraphicsPopContext();
 
-        CoreGraphics.CGContextSetTextPosition(context, newx, newy);
-        CoreText.CTLineDraw(line, context);
+            NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, font.getAsNSDictionary());
+            CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
 
-        CoreFoundation.CFRelease(line);
+            CoreGraphics.CGContextSetTextPosition(context, tx + newx, ty + newy);
+            CoreText.CTLineDraw(line, context);
+
+            CoreFoundation.CFRelease(line);
+        //}
+        //else {
+        //    String[] lines = str.split("\n");
+        //    int yp = ty+newy;
+        //    for (int c=0;c<lines.length;c++) {
+        //        canvas.drawText(lines[c], tx+newx, yp, paintFont);
+        //        yp = yp + font.getHeight();
+        //    }
+        //}
     }
 
     public void clipRect(int x, int y, int w, int h) {

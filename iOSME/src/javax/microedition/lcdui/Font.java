@@ -1,6 +1,7 @@
 package javax.microedition.lcdui;
 
 import java.util.Hashtable;
+import java.util.Map;
 import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSString;
@@ -28,7 +29,7 @@ public final class Font {
 
 	private static Font[] fontsBySpecifier = { DEFAULT_FONT, DEFAULT_FONT };
 
-	private static Hashtable fonts = new Hashtable();
+	private static Map<String, Font> fonts = new Hashtable();
 
 	private int face;
 
@@ -176,9 +177,12 @@ public final class Font {
         }
 
 		NSString string = NSString.stringWithString(str);
-		NSDictionary attributes = NSDictionary.dictionaryWithObjectForKey(font, UIKit.NSFontAttributeName());
-		CGSize size = string.sizeWithAttributes(attributes);
+		CGSize size = string.sizeWithAttributes(getAsNSDictionary());
 		return (int)size.width();
+	}
+
+	public NSDictionary<String, ?> getAsNSDictionary() {
+		return (NSDictionary<String, ?>)NSDictionary.dictionaryWithObjectForKey(font, UIKit.NSFontAttributeName());
 	}
 
 	public int substringWidth(String str, int offset, int len) {
