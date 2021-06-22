@@ -200,8 +200,12 @@ public class Display {
         });
     }
 
-    public void vibrate(int duration) {
+    /**
+     * @return true if the vibrator can be controlled by the application and this display is in the foreground, false otherwise
+     */
+    public boolean vibrate(int duration) {
         // TODO vibrate
+        return true;
     }
 
     public void flashBacklight(int duration) {

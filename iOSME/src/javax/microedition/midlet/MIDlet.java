@@ -4,6 +4,8 @@ import java.util.Map;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
 
+import apple.uikit.UIApplication;
+
 public abstract class MIDlet {
     public static final String PROTOCOL_HTTP = "http://";
     public static final String PROTOCOL_HTTPS = "https://";
@@ -166,6 +168,7 @@ public abstract class MIDlet {
             }
             else {
                 // TODO handle opening Urls
+                //UIApplication.openURL()
             }
         } catch (Throwable e) {
             //#debug debug

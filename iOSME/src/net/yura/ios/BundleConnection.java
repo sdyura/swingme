@@ -109,15 +109,20 @@ public class BundleConnection implements FileConnection {
         return path.lastModified();
     }
 
+    /**
+     * @return hidden files are not returned, Directories are denoted with a trailing slash "/" in their returned name.
+     */
     @Override
     public Enumeration list() throws IOException {
         String[] list = path.list();
+        // TODO add trailing "/" to directories
+        // TODO do not return hidden files
         return Collections.enumeration(Arrays.asList(list));
     }
 
     @Override
     public Enumeration list(String filter, boolean includeHidden) throws IOException {
-        return null;
+        throw new UnsupportedOperationException();
     }
 
     @Override

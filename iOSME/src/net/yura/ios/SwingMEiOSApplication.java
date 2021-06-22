@@ -11,6 +11,7 @@ import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.coregraphics.struct.CGRect;
 import apple.foundation.NSArray;
+import apple.foundation.NSBundle;
 import apple.foundation.NSDictionary;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
@@ -79,7 +80,14 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         setupSystemProperties();
 
-        startSwingMEApp("net.yura.domination.mobile.flashgui.DominationMain");
+        NSBundle mainBundle = NSBundle.mainBundle();
+        String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
+
+        if (mainClass == null) {
+            throw new IllegalStateException("'SwingME.Main.Class' not set in app 'info.plist'");
+        }
+
+        startSwingMEApp(mainClass);
 
         return true;
     }
@@ -88,8 +96,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         NSArray paths = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomainMask.UserDomainMask, true);
         String documentsDirectory = (String)paths.objectAtIndex(0);
-
         System.setProperty("user.home", documentsDirectory);
+
+        NSBundle mainBundle = NSBundle.mainBundle();
+        String versionName = (String)mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString");
+        String versionCode = (String)mainBundle.objectForInfoDictionaryKey("CFBundleVersion");
+        System.setProperty("versionName", versionName);
+        System.setProperty("versionCode", versionCode);
 
         //System.out.println("user.home=" + System.getProperty("user.home"));
     }
