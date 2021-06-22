@@ -71,6 +71,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         UIScreen screen = UIScreen.mainScreen();
 
+        //CGRect statusBar = application.statusBarFrame();
         CGRect bounds = screen.bounds();
         window = UIWindow.alloc().initWithFrame(bounds);
 
