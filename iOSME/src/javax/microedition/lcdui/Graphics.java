@@ -218,11 +218,12 @@ public class Graphics {
             anchor = javax.microedition.lcdui.Graphics.TOP | javax.microedition.lcdui.Graphics.LEFT;
         }
 
+        // https://www.cocoanetics.com/2010/02/understanding-uifont/
         if ((anchor & javax.microedition.lcdui.Graphics.TOP) != 0) {
-            newy -= 0;
+            newy += font.font.ascender(); // is positive
         }
         else if ((anchor & javax.microedition.lcdui.Graphics.BOTTOM) != 0) {
-            newy -= font.getHeight();
+            newy += font.font.descender(); // is negative
         }
 
         if ((anchor & javax.microedition.lcdui.Graphics.HCENTER) != 0) {
@@ -242,6 +243,7 @@ public class Graphics {
             //CoreFoundation.CFRelease(attributedStringRef);
             //CoreFoundation.CFRelease(stringRef);
 
+            // this does not require pissing about with TextMatrix, maybe i should use this
             //UIKit.UIGraphicsPushContext(context);
             //NSString string = NSString.stringWithString(str);
             //string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), font.getAsNSDictionary());
@@ -255,9 +257,12 @@ public class Graphics {
             NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, attributes);
             CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
 
+            // https://blog.spacemanlabs.com/2011/08/quick-tip-drawing-core-text-right-side-up/
+            CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformMakeScale(1.0f, -1.0f));
             CoreGraphics.CGContextSetTextPosition(context, tx + newx, ty + newy);
             CoreText.CTLineDraw(line, context);
 
+            CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformIdentity());
             CoreFoundation.CFRelease(line);
         //}
         //else {
