@@ -66,7 +66,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     public boolean applicationDidFinishLaunchingWithOptions(UIApplication application, NSDictionary launchOptions) {
         UIViewController vc = AppController.alloc().init();
         UINavigationController navigationController = UINavigationController.alloc().init();
-
+        navigationController.setNavigationBarHidden(true);
         navigationController.initWithRootViewController(vc);
 
         UIScreen screen = UIScreen.mainScreen();

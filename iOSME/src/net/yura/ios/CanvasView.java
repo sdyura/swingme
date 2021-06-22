@@ -30,27 +30,27 @@ public class CanvasView extends UIView {
     }
 
     private Canvas canvas;
+    private Graphics graphics = new Graphics();
     private double width, height;
 
     public void setCanvas(Canvas canvas) {
         this.canvas = canvas;
+        setNeedsDisplay();
     }
 
     @Override
     public void drawRect(CGRect rect) {
-        UIColor.blackColor().set();
-        UIBezierPath.bezierPathWithRect(this.bounds()).fill();
+        //UIColor.blackColor().set();
+        //UIBezierPath.bezierPathWithRect(this.bounds()).fill();
 
-        UIColor.orangeColor().set();
-
-        CGPoint cgPoint = new CGPoint(20, 20);
-        UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(cgPoint, 10, 0, 2 * Math.PI, true).fill();
-
+        //if (canvas == null) {
+            UIColor.orangeColor().set();
+            CGPoint cgPoint = new CGPoint(100, 100);
+            UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(cgPoint, 10, 0, 2 * Math.PI, true).fill();
+        //}
 
         CGRect bounds = bounds();
         CGSize size = bounds.size();
-
-        Graphics graphics = new Graphics(UIKit.UIGraphicsGetCurrentContext());
 
         // Check for size changes...
         if (width != size.width() || height != size.height()) {
@@ -66,14 +66,9 @@ public class CanvasView extends UIView {
 
             width = size.width();
             height = size.height();
-
         }
 
-        // in case there was a error in the last paint, we HAVE to call reset here to reset the tx and ty
-        graphics.reset(); // reset to the last save, i.e. when the setCanvas was called
-
-        graphics.clipRect((int)rect.origin().x(), (int)rect.origin().y(), (int)rect.size().width(), (int)rect.size().height());
-
+        graphics.setContext(UIKit.UIGraphicsGetCurrentContext());
         canvas.doPaint(graphics);
     }
 

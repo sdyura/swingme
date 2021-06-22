@@ -12,8 +12,10 @@ import apple.coregraphics.struct.CGSize;
 import apple.coretext.c.CoreText;
 import apple.coretext.opaque.CTLineRef;
 import apple.foundation.NSAttributedString;
+import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.c.UIKit;
+import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.objc.ObjCRuntime;
@@ -39,12 +41,21 @@ public class Graphics {
     private CGRect clipBounds = new CGRect();
     private boolean dirtyClip = true;
 
+    public Graphics() {
+
+    }
+
     public Graphics(CGContextRef ctx) {
         context = ctx;
     }
 
     public CGContextRef getContext() {
         return context;
+    }
+
+    public void setContext(CGContextRef context) {
+        this.context = context;
+        reset();
     }
 
     public void reset() {
@@ -88,20 +99,6 @@ public class Graphics {
         CoreGraphics.CGContextSetStrokeColorWithColor(context, cgColorRef);
         CoreGraphics.CGContextSetFillColorWithColor(context, cgColorRef);
 
-    }
-
-    public void fillRect(int x, int y, int width, int height) {
-        CGRect rectangle = new CGRect(new CGPoint(tx + x, ty + y), new CGSize(width, height));
-        CoreGraphics.CGContextAddRect(context, rectangle);
-        //CoreGraphics.CGContextSetFillColorWithColor(context, getColor(getColor()).CGColor());
-        CoreGraphics.CGContextFillPath(context);
-    }
-
-    public void fillRoundRect(int x, int y, int width, int height, int rx,
-            int ry) {
-        //paint.setStyle(Paint.Style.FILL);
-        //canvas.drawRoundRect(new RectF(tx+x, ty+y, tx+x + width, ty+y + height), rx, y, paint);
-        throw new UnsupportedOperationException();
     }
 
     public void drawImage(javax.microedition.lcdui.Image image, int x, int y, int anchor) {
@@ -156,17 +153,34 @@ public class Graphics {
         CoreGraphics.CGContextStrokePath(context); // and now draw the Path!
     }
 
+    private CGRect getRect(int x, int y, int width, int height) {
+        return new CGRect(new CGPoint(tx + x, ty + y), new CGSize(width, height));
+    }
+
     public void drawRect(int x, int y, int width, int height) {
-        CGRect rectangle = new CGRect(new CGPoint(tx + x, ty + y), new CGSize(width, height));
+        CGRect rectangle = getRect(x, y, width, height);
         CoreGraphics.CGContextAddRect(context, rectangle);
         CoreGraphics.CGContextStrokePath(context);
     }
 
-    public void drawRoundRect(int x, int y, int width, int height, int rx,
-            int ry) {
-        //paint.setStyle(Paint.Style.STROKE);
-        //canvas.drawRoundRect(new RectF(tx+x, ty+y, tx+x + width, ty+y + height), rx, ry, paint);
-        throw new UnsupportedOperationException();
+    public void drawRoundRect(int x, int y, int width, int height, int rx, int ry) {
+        CGRect rectangle = getRect(x, y, width, height);
+        UIBezierPath bezierPath = UIBezierPath.bezierPathWithRoundedRectByRoundingCornersCornerRadii(rectangle, UIRectCorner.AllCorners, new CGSize(rx, ry));
+        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        CoreGraphics.CGContextStrokePath(context);
+    }
+
+    public void fillRect(int x, int y, int width, int height) {
+        CGRect rectangle = getRect(x, y, width, height);
+        CoreGraphics.CGContextAddRect(context, rectangle);
+        CoreGraphics.CGContextFillPath(context);
+    }
+
+    public void fillRoundRect(int x, int y, int width, int height, int rx, int ry) {
+        CGRect rectangle = getRect(x, y, width, height);
+        UIBezierPath bezierPath = UIBezierPath.bezierPathWithRoundedRectByRoundingCornersCornerRadii(rectangle, UIRectCorner.AllCorners, new CGSize(rx, ry));
+        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        CoreGraphics.CGContextFillPath(context);
     }
 
     public Font getFont() {
@@ -176,6 +190,9 @@ public class Graphics {
     public void setFont(Font font) {
         // Use ObjCRuntime.cast or CRuntime.cast to cast between c types and oc types
         // https://www.noisyfox.io/moe-native-types.html
+        if (font == null) {
+            font = Font.getDefaultFont();
+        }
         CoreGraphics.CGContextSetFont(context, ObjCRuntime.cast(font.font, CGFontRef.class));
         this.font = font;
     }
@@ -479,7 +496,6 @@ public class Graphics {
         CoreGraphics.CGContextAddLineToPoint(context, tx+x3, ty+y3);
         CoreGraphics.CGContextAddLineToPoint(context, tx+x1, ty+y1);
         CoreGraphics.CGContextClosePath(context);
-        CoreGraphics.CGContextSetFillColorWithColor(context, getColor(getColor()).CGColor());
         CoreGraphics.CGContextFillPath(context);
     }
 
@@ -527,7 +543,7 @@ public class Graphics {
         if (dirtyClip) {
             clipBounds = CoreGraphics.CGContextGetClipBoundingBox(context);
             clipBounds.origin().setX(clipBounds.origin().x() - tx);
-            clipBounds.origin().setY(clipBounds.origin().y() - tx);
+            clipBounds.origin().setY(clipBounds.origin().y() - ty);
             dirtyClip = false;
         }
         return clipBounds;

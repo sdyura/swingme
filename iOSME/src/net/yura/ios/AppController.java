@@ -31,9 +31,6 @@ public class AppController extends UIViewController {
     public void viewDidLoad() {
         super.viewDidLoad();
 
-        // TODO remove title
-        setTitle("SwingME App");
-
         // TODO is this needed?
         view().setBackgroundColor(UIColor.whiteColor());
 
