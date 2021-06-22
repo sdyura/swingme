@@ -165,6 +165,18 @@ public abstract class Canvas extends Displayable {
 
     }
 
+    public void firePointerPressed(int x, int y) {
+        pointerPressed(x, y);
+    }
+
+    public void firePointerReleased(int x, int y) {
+        pointerReleased(x, y);
+    }
+
+    public void firePointerDragged(int x, int y) {
+        pointerDragged(x, y);
+    }
+
     // Multi-touch. Not available in MIDP
     public void multitouchEvent(int[] type, int[] x, int[] y) {
 

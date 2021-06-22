@@ -6,8 +6,11 @@ import javax.microedition.lcdui.Graphics;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
+import apple.foundation.NSSet;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
+import apple.uikit.UIEvent;
+import apple.uikit.UITouch;
 import apple.uikit.UIView;
 import apple.uikit.c.UIKit;
 
@@ -72,8 +75,40 @@ public class CanvasView extends UIView {
         canvas.doPaint(graphics);
     }
 
+    @Override
+    public void touchesBeganWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
+        super.touchesBeganWithEvent(touches, event);
 
-        /*
+        UITouch touch = touches.anyObject();
+
+        CGPoint point = touch.locationInView(this);
+
+        canvas.firePointerPressed((int)point.x(), (int)point.y());
+    }
+
+    @Override
+    public void touchesEndedWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
+        super.touchesEndedWithEvent(touches, event);
+
+        UITouch touch = touches.anyObject();
+
+        CGPoint point = touch.locationInView(this);
+
+        canvas.firePointerReleased((int)point.x(), (int)point.y());
+    }
+
+    @Override
+    public void touchesMovedWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
+        super.touchesMovedWithEvent(touches, event);
+
+        UITouch touch = touches.anyObject();
+
+        CGPoint point = touch.locationInView(this);
+
+        canvas.firePointerDragged((int)point.x(), (int)point.y());
+    }
+
+    /*
         @Override
         public boolean onKeyDown(int keyCode, KeyEvent event) {
 
