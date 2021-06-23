@@ -3,7 +3,7 @@ package javax.microedition.midlet;
 import java.util.Map;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
-
+import apple.c.Globals;
 import apple.uikit.UIApplication;
 
 public abstract class MIDlet {
@@ -37,7 +37,7 @@ public abstract class MIDlet {
     protected abstract void startApp() throws MIDletStateChangeException;
 
     public final void notifyDestroyed() {
-        //AndroidMeActivity.DEFAULT_ACTIVITY.finish();
+        Globals.exit(0);
 
         new Thread() {
             public void run() {

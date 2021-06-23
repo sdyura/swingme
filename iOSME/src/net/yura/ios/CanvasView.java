@@ -13,6 +13,7 @@ import apple.uikit.UIEvent;
 import apple.uikit.UITouch;
 import apple.uikit.UIView;
 import apple.uikit.c.UIKit;
+import apple.uikit.enums.UIViewContentMode;
 
 public class CanvasView extends UIView {
 
@@ -27,7 +28,7 @@ public class CanvasView extends UIView {
     protected CanvasView(Pointer peer) {
         super(peer);
 
-
+        //setContentMode(UIViewContentMode.Redraw); // does not work here for some reason
         //setFocusable(true);
         //setFocusableInTouchMode(true);
     }
@@ -38,6 +39,7 @@ public class CanvasView extends UIView {
 
     public void setCanvas(Canvas canvas) {
         this.canvas = canvas;
+        setContentMode(UIViewContentMode.Redraw); // tells it to repaint if size changes
         setNeedsDisplay();
     }
 
