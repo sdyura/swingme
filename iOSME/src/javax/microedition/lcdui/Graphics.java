@@ -112,8 +112,10 @@ public class Graphics {
     private CGRect getClipBounds() {
         if (dirtyClip) {
             clipBounds = CoreGraphics.CGContextGetClipBoundingBox(context);
-            clipBounds.origin().setX(clipBounds.origin().x() - tx);
-            clipBounds.origin().setY(clipBounds.origin().y() - ty);
+            // WARNING!! for some really strange reason this does not work!??!
+            //clipBounds.origin().setX(clipBounds.origin().x() - tx);
+            //clipBounds.origin().setY(clipBounds.origin().y() - ty);
+            clipBounds.setOrigin(new CGPoint(clipBounds.origin().x() - tx, clipBounds.origin().y() - ty));
             dirtyClip = false;
         }
         return clipBounds;
