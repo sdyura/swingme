@@ -5,6 +5,8 @@ import net.yura.ios.CanvasView;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
+import apple.foundation.NSOperationQueue;
+import apple.foundation.NSThread;
 import apple.uikit.UIView;
 
 public abstract class Canvas extends Displayable {
@@ -123,12 +125,37 @@ public abstract class Canvas extends Displayable {
 
     public void repaint(int x, int y, int w, int h) {
         CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(w, h));
-        canvasView.setNeedsDisplayInRect(rect);
+        // we can only ever call setNeedsDisplay from main thread or it does nothing
+        if (NSThread.isMainThread_static()) {
+            canvasView.setNeedsDisplayInRect(rect);
+        }
+        else {
+            NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
+                @Override
+                public void call_addOperationWithBlock() {
+                    canvasView.setNeedsDisplayInRect(rect);
+                }
+            });
+        }
     }
 
     public void repaint() {
+        // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (canvasView != null) {
-            canvasView.setNeedsDisplay();
+            if (NSThread.isMainThread_static()) {
+                canvasView.setNeedsDisplay();
+            }
+            else {
+                NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
+                    @Override
+                    public void call_addOperationWithBlock() {
+                        canvasView.setNeedsDisplay();
+                    }
+                });
+            }
+        }
+        else {
+            System.out.println("WARN repaint called when canvasView is " + canvasView);
         }
     }
 

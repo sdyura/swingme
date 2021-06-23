@@ -254,6 +254,7 @@ public class Graphics {
             attributes.put(UIKit.NSFontAttributeName(), font.font);
             attributes.put(UIKit.NSForegroundColorAttributeName(), color);
 
+            // https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/CoreText_Programming/Overview/Overview.html
             NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, attributes);
             CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
 
