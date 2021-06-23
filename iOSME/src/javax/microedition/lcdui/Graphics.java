@@ -68,6 +68,20 @@ public class Graphics {
         dirtyClip = true;
     }
 
+    public void translate(int x, int y) {
+        tx += x;
+        ty += y;
+        dirtyClip = true;
+    }
+
+    public int getTranslateX() {
+        return tx;
+    }
+
+    public int getTranslateY() {
+        return ty;
+    }
+
     public int getClipX() {
         return (int)getClipBounds().origin().x();
     }
@@ -82,6 +96,17 @@ public class Graphics {
 
     public int getClipHeight() {
         return (int)getClipBounds().size().height();
+    }
+
+    public void clipRect(int x, int y, int w, int h) {
+        CoreGraphics.CGContextClipToRect(context, new CGRect(new CGPoint(tx+x, ty+y), new CGSize(w, h)));
+        dirtyClip = true;
+    }
+
+    public void setClip(int x, int y, int w, int h) {
+        CoreGraphics.CGContextRestoreGState(context);
+        CoreGraphics.CGContextSaveGState(context);
+        clipRect(x, y, w, h);
     }
 
     public int getColor() {
@@ -276,63 +301,38 @@ public class Graphics {
         //}
     }
 
-    public void clipRect(int x, int y, int w, int h) {
-        CoreGraphics.CGContextClipToRect(context, new CGRect(new CGPoint(tx+x, ty+y), new CGSize(w, h)));
-        dirtyClip = true;
-    }
+    public void drawArc(int x, int y, int width, int height, int startAngle, int arcAngle) {
+        CGPoint center = new CGPoint(tx + x + width / 2, ty + y + height / 2);
 
-    public void setClip(int x, int y, int w, int h) {
-        CoreGraphics.CGContextRestoreGState(context);
         CoreGraphics.CGContextSaveGState(context);
-        clipRect(x, y, w, h);
+
+        UIBezierPath clip = UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(center, Math.max(width / 2, height/ 2), startAngle, arcAngle, true);
+        clip.addLineToPoint(center);
+        clip.closePath();
+        clip.addClip();
+
+        UIBezierPath bezierPath = UIBezierPath.bezierPathWithOvalInRect(getRect(x, y, width, height));
+        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        CoreGraphics.CGContextStrokePath(context);
+
+        CoreGraphics.CGContextRestoreGState(context);
     }
 
     public void fillArc(int x, int y, int width, int height, int startAngle, int arcAngle) {
-/*
-        CGContextSaveGState(theCGContext);
-        CGPoint center = CGPointMake(x + width / 2.0, y + height / 2.0);
-        UIBezierPath* clip = [UIBezierPath bezierPathWithArcCenter:center
-                                                            radius:max(width, height)
-                                                        startAngle:startAngle
-                                                          endAngle:endAngle
-                                                         clockwise:YES];
-        [clip addLineToPoint:center];
-        [clip closePath];
-        [clip addClip];
+        CGPoint center = new CGPoint(tx + x + width / 2, ty + y + height / 2);
 
-        UIBezierPath *arc = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(x, y, width, height)];
-        [[UIColor blackColor] setStroke];
-        [arc stroke];
+        CoreGraphics.CGContextSaveGState(context);
 
-        CGContextRestoreGState(theCGContext);
- */
+        UIBezierPath clip = UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(center, Math.max(width / 2, height/ 2), startAngle, arcAngle, true);
+        clip.addLineToPoint(center);
+        clip.closePath();
+        clip.addClip();
 
-        //paint.setStyle(Paint.Style.FILL);
-        //RectF rect = new RectF(tx+x, ty+y, tx+x + width, ty+y + height);
-        //canvas.drawArc(rect, startAngle, arcAngle, false, paint);
-        throw new UnsupportedOperationException();
-    }
+        UIBezierPath bezierPath = UIBezierPath.bezierPathWithOvalInRect(getRect(x, y, width, height));
+        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        CoreGraphics.CGContextFillPath(context);
 
-    public void translate(int x, int y) {
-        tx += x;
-        ty += y;
-        dirtyClip = true;
-    }
-
-    public int getTranslateX() {
-        return tx;
-    }
-
-    public int getTranslateY() {
-        return ty;
-    }
-
-    public void drawArc(int x, int y, int width, int height, int startAngle,
-            int arcAngle) {
-        //paint.setStyle(Paint.Style.STROKE);
-        //RectF rect = new RectF(tx+x, ty+y, tx+x + width, ty+y + height);
-        //canvas.drawArc(rect, startAngle, arcAngle, false, paint);
-        throw new UnsupportedOperationException();
+        CoreGraphics.CGContextRestoreGState(context);
     }
 
     public void drawChar(char character, int x, int y, int anchor) {
