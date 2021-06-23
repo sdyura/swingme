@@ -47,6 +47,7 @@ public abstract class Midlet extends MIDlet {
     public static final int PLATFORM_WTK = 9;
     public static final int PLATFORM_ANDROID = 10;
     public static final int PLATFORM_BLACKBERRY = 11;
+    public static final int PLATFORM_IOS = 12;
 
     private static int platform = detectPlatform();
 
@@ -136,8 +137,13 @@ public abstract class Midlet extends MIDlet {
             currentPlatform = ""; // Avoid null pointer exceptions
         }
 
+        // detect ios before android as it has a few android classes in it
+        if (hasClass("apple.uikit.UIView")) {
+            return PLATFORM_IOS;
+        }
+
         // detecting Android BEFORE Nokia platform as Nokia X is both android+nokia
-        if (hasClass("android.app.Activity")) {
+        if (hasClass("android.app.Activity")) { // or android.content.Context ?
             return PLATFORM_ANDROID;
         }
 

@@ -140,9 +140,9 @@ public class DesktopPane extends Canvas implements Runnable {
     public boolean IPHONE_SCROLL;
     public boolean QWERTY_KAYPAD; // if true the multi letter per number is disabled
     public boolean USE_SOFT_KEY_CLEAR; // Nokia S40 does not have a dedicated delete key
-    public boolean HIDDEN_MENU; // on android and blackberry the menu and back are hardware buttons
+    public boolean HIDDEN_MENU; // on old android and blackberry the menu and back are hardware buttons
     public boolean HIDDEN_BACK;
-    public boolean GRID_MENU; // on android
+    public boolean GRID_MENU; // on old android
 
     // object variables
     protected Midlet midlet;
@@ -190,18 +190,20 @@ public class DesktopPane extends Canvas implements Runnable {
      */
     public DesktopPane(Midlet m, int back, Image sph) {
 
-        SOFT_KEYS = Midlet.getPlatform() != Midlet.PLATFORM_ME4SE && Midlet.getPlatform() != Midlet.PLATFORM_ANDROID && Midlet.getPlatform() != Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_MENU = Midlet.getPlatform() == Midlet.PLATFORM_ANDROID || Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_BACK = Midlet.getPlatform() == Midlet.PLATFORM_ANDROID || Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY;
+        int platform = Midlet.getPlatform();
 
-        VERY_BIG_SCREEN = Midlet.getPlatform() == Midlet.PLATFORM_ME4SE;
-        MAX_CLOSE_BUTTONS = Midlet.getPlatform() == Midlet.PLATFORM_ME4SE;
-        IPHONE_SCROLL = Midlet.getPlatform() != Midlet.PLATFORM_ME4SE;
+        SOFT_KEYS = platform != Midlet.PLATFORM_ME4SE && platform != Midlet.PLATFORM_ANDROID && platform != Midlet.PLATFORM_IOS && platform != Midlet.PLATFORM_BLACKBERRY;
+        HIDDEN_MENU = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_BLACKBERRY;
+        HIDDEN_BACK = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_BLACKBERRY;
 
-        QWERTY_KAYPAD = Midlet.getPlatform() == Midlet.PLATFORM_ME4SE || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID || (Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
+        VERY_BIG_SCREEN = platform == Midlet.PLATFORM_ME4SE;
+        MAX_CLOSE_BUTTONS = platform == Midlet.PLATFORM_ME4SE;
+        IPHONE_SCROLL = platform != Midlet.PLATFORM_ME4SE;
 
-        USE_SOFT_KEY_CLEAR = Midlet.getPlatform() == Midlet.PLATFORM_NOKIA_S40;
-        GRID_MENU = Midlet.getPlatform() == Midlet.PLATFORM_ANDROID;
+        QWERTY_KAYPAD = platform == Midlet.PLATFORM_ME4SE || platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS || (platform == Midlet.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
+
+        USE_SOFT_KEY_CLEAR = platform == Midlet.PLATFORM_NOKIA_S40;
+        GRID_MENU = platform == Midlet.PLATFORM_ANDROID;
 
         desktop = this;
 
