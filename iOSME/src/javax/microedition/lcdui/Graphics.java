@@ -460,14 +460,10 @@ public class Graphics {
             throw new IllegalArgumentException("Bad Anchor " + anchor);
         }
 
-        CGRect srcRect = new CGRect(new CGPoint(xSrc, ySrc), new CGSize(width, height));
-        CGRect destRect = getDestRect(anchorX, anchorY, destWidth, destHeight);
-
-        CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(src.getUIImage().CGImage(), srcRect);
-        UIImage transformed = src.getUIImage().imageWithCGImageScaleOrientation(cropped, src.getUIImage().scale(), getUIImageOrientation(transform));
+        UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
         UIKit.UIGraphicsPushContext(context);
-        transformed.drawInRect(destRect);
+        transformed.drawInRect(getDestRect(anchorX, anchorY, destWidth, destHeight));
         UIKit.UIGraphicsPopContext();
     }
 

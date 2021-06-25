@@ -9,6 +9,9 @@ import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import apple.coregraphics.opaque.CGContextRef;
+import apple.coregraphics.opaque.CGImageRef;
+import apple.coregraphics.struct.CGPoint;
+import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSData;
 import apple.uikit.UIImage;
@@ -81,17 +84,24 @@ public class Image {
         return new Image(image);
     }
 
-    public static Image createImage(Image image, int x, int y, int width, int height, int transform) {
-        if (image == null) {
-            throw new NullPointerException();
-        }
+    public UIImage getUIImage(int xSrc, int ySrc, int width, int height, int transform) {
+        CGRect srcRect = new CGRect(new CGPoint(xSrc, ySrc), new CGSize(width, height));
+        CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(getUIImage().CGImage(), srcRect);
+        UIImage transformed = UIImage.imageWithCGImageScaleOrientation(cropped, getUIImage().scale(), Graphics.getUIImageOrientation(transform));
+        CoreGraphics.CGImageRelease(cropped);
+        return transformed;
+    }
 
-        if (x + width > image.getWidth() || y + height > image.getHeight() ||
-            width <= 0 || height <= 0 || x < 0 || y < 0) {
+    public static Image createImage(Image image, int x, int y, int width, int height, int transform) {
+        if (x + width > image.getWidth() || y + height > image.getHeight() || width <= 0 || height <= 0 || x < 0 || y < 0) {
             throw new IllegalArgumentException("Area out of Image: "+image.getWidth()+"x"+image.getHeight()+" area: "+x+","+y+" "+width+"x"+height);
         }
 
-        // MIDP: the result image width/height depends on the transform
+        // TODO only do this if image is immutable
+        UIImage newImg = image.getUIImage(x, y, width, height, transform);
+        return new Image(newImg);
+
+/*
         Image res;
         switch (transform) {
             case Sprite.TRANS_NONE:
@@ -99,7 +109,6 @@ public class Image {
 
                 UIKit.UIGraphicsBeginImageContextWithOptions(CoreGraphics.CGSizeMake(width, height), false, 1.0);
                 bmp = UIKit.UIGraphicsGetImageFromCurrentImageContext();
-                //bmp = Bitmap.createBitmap(image.uiImage, x, y, width, height);
 
                 res = new Image(bmp);
 
@@ -124,8 +133,8 @@ public class Image {
         }
 
         return res;
+*/
     }
-
 /*
     private static Image createImage(int width, int height, Config config) {
         Bitmap uiImage;
@@ -230,6 +239,7 @@ public class Image {
         CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
 
         UIKit.UIGraphicsEndImageContext();
+        //UIKit.UIGraphicsPopContext(); ???
 
         Graphics displayGraphics = new Graphics(context);
         displayGraphics.setColor(0xFF000000);
