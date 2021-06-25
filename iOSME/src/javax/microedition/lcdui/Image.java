@@ -7,10 +7,11 @@ import java.io.OutputStream;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
+import org.moe.natj.general.ptr.ConstIntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-
-import apple.corefoundation.c.CoreFoundation;
+import apple.corefoundation.opaque.CFDataRef;
 import apple.coregraphics.opaque.CGContextRef;
+import apple.coregraphics.opaque.CGDataProviderRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
@@ -205,7 +206,13 @@ public class Image {
     public UIImage getUIImage(int xSrc, int ySrc, int width, int height, int transform) {
         CGRect srcRect = new CGRect(new CGPoint(xSrc, ySrc), new CGSize(width, height));
         CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(getUIImage().CGImage(), srcRect);
-        UIImage transformed = UIImage.imageWithCGImageScaleOrientation(cropped, getUIImage().scale(), Graphics.getUIImageOrientation(transform));
+        UIImage transformed;
+        if (transform == Sprite.TRANS_NONE) {
+            transformed = UIImage.imageWithCGImage(cropped);
+        }
+        else {
+            transformed = UIImage.imageWithCGImageScaleOrientation(cropped, getUIImage().scale(), Graphics.getUIImageOrientation(transform));
+        }
         CoreGraphics.CGImageRelease(cropped);
         return transformed;
     }
@@ -237,8 +244,21 @@ public class Image {
     }
 
     public void getRGB(int[] rgb, int offset, int scanlength, int x, int y, int width, int height) {
-        //uiImage.getPixels(rgb, offset, scanlength, x, y, width, height);
-        throw new UnsupportedOperationException();
+
+        UIImage part = getUIImage(x,y,width,height,Sprite.TRANS_NONE);
+
+        CGDataProviderRef cgDataProviderRef = CoreGraphics.CGImageGetDataProvider(part.CGImage());
+        CFDataRef pixelData = CoreGraphics.CGDataProviderCopyData(cgDataProviderRef);
+
+        //long length = CoreFoundation.CFDataGetLength(pixelData);
+        //System.out.println("length " + length + " " + (getWidth() * getHeight()));
+
+        ConstIntPtr ints = pixelData.getIntPtr();
+        for (int pos = 0; pos < height; pos++) {
+            ints.copyTo(pos * width, rgb, offset + (pos * scanlength), width);
+        }
+
+        // TODO release stuff
     }
 
     public boolean isMutable() {

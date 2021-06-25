@@ -42,7 +42,7 @@ public class Graphics {
     private UIColor color;
 
     private int tx, ty;
-    private int stroke;
+    private int strokeWidth, strokeStyle;
 
     // Get clipBounds is slow, we keep a cache.
     private CGRect clipBounds = new CGRect();
@@ -125,21 +125,20 @@ public class Graphics {
     }
 
     public void setStrokeStyle(int stroke) {
-        this.stroke = stroke;
+        this.strokeStyle = stroke;
     }
 
     public int getStrokeStyle() {
-        return stroke;
+        return strokeStyle;
     }
 
     public void setStrokeWidth(int i) {
         CoreGraphics.CGContextSetLineWidth(context, i);
+        strokeWidth = i;
     }
 
     public int getStrokeWidth() {
-        // TODO keep local var for this
-        throw new UnsupportedOperationException();
-        //return (int) paint.getStrokeWidth();
+        return strokeWidth;
     }
 
     public void setColor(int color) {
