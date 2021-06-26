@@ -26,7 +26,6 @@ public final class Graphics3D {
     }
 
     public static Graphics3D getInstance() {
-
         if (instance == null) {
             instance = new Graphics3D();
         }
@@ -34,7 +33,6 @@ public final class Graphics3D {
     }
 
     public void bindTarget(Object target, boolean depthBuffer, int hints) {
-
         targetGraphics = (Graphics) target;
     }
 
@@ -47,22 +45,22 @@ public final class Graphics3D {
             // clear to black
             targetGraphics.setColor(0xff000000);
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
-        } else if (background.getImage() == null) {
+        }
+        else if (background.getImage() == null) {
             // clear to target color
             targetGraphics.setColor(background.getColor());
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
-        } else {
+        }
+        else {
             UIImage image = background.getImage().getImage().getUIImage();
             CGContextRef context = targetGraphics.getContext();
             int tx = targetGraphics.getTranslateX();
             int ty = targetGraphics.getTranslateY();
 
             CGRect imageRect = new CGRect(new CGPoint(tx+vpX, ty+vpY), new CGSize(vpW, vpH));
-            UIKit.UIGraphicsBeginImageContext(imageRect.size());
             UIKit.UIGraphicsPushContext(context);
             image.drawInRect(imageRect);
             UIKit.UIGraphicsPopContext();
-            UIKit.UIGraphicsEndImageContext();
         }
     }
 

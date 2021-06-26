@@ -31,6 +31,8 @@ public class DirectGraphics {
     }
 
     public void setARGBColor(int rgb) {
-        CoreGraphics.CGContextSetStrokeColorWithColor(g.getContext(), Graphics.getColor(rgb).CGColor());
+        UIColor color = Graphics.getColor(rgb);
+        CoreGraphics.CGContextSetStrokeColorWithColor(g.getContext(), color.CGColor());
+        CoreGraphics.CGContextSetFillColorWithColor(g.getContext(), color.CGColor());
     }
 }
