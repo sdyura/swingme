@@ -51,6 +51,22 @@ public class AppController extends UIViewController {
                 "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
         view().addConstraints(constrs);
         view().layoutSubviews();
+
+        /*
+        NSLayoutConstraint constraint;
+        constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
+                view(), NSLayoutAttribute.Left, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Left, 1.0, 0);
+        view().addConstraint(constraint);
+        constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
+                view(), NSLayoutAttribute.Right, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Right, 1.0, 0);
+        view().addConstraint(constraint);
+        constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
+                view(), NSLayoutAttribute.Top, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Top, 1.0, 0);
+        view().addConstraint(constraint);
+        constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
+                view(), NSLayoutAttribute.Bottom, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Bottom, 1.0, 0);
+        view().addConstraint(constraint);
+         */
     }
 
     @Override

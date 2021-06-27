@@ -1,12 +1,14 @@
 package javax.microedition.midlet;
 
-import java.util.Map;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
 import apple.c.Globals;
+import apple.foundation.NSURL;
+import apple.foundation.NSURLComponents;
 import apple.uikit.UIApplication;
 
 public abstract class MIDlet {
+
     public static final String PROTOCOL_HTTP = "http://";
     public static final String PROTOCOL_HTTPS = "https://";
     public static final String PROTOCOL_SMS = "sms:";
@@ -29,8 +31,7 @@ public abstract class MIDlet {
         DEFAULT_MIDLET = this;
     }
 
-    protected abstract void destroyApp(boolean unconditional)
-            throws MIDletStateChangeException;
+    protected abstract void destroyApp(boolean unconditional) throws MIDletStateChangeException;
 
     protected abstract void pauseApp() throws MIDletStateChangeException;
 
@@ -53,8 +54,7 @@ public abstract class MIDlet {
         }.start();
     }
 
-    public final void doDestroyApp(boolean unconditional)
-            throws MIDletStateChangeException {
+    public final void doDestroyApp(boolean unconditional) throws MIDletStateChangeException {
         this.destroyApp(unconditional);
     }
 
@@ -69,13 +69,16 @@ public abstract class MIDlet {
     public boolean platformRequest(String url) throws ConnectionNotFoundException {
 
         try {
-            //final Url content = new Url(url);
+            NSURL nsUrl = NSURL.URLWithString(url);
+            //NSURLComponents nsurlComponents = NSURLComponents.componentsWithString(url);
+
             boolean isProtoNative = url.startsWith(PROTOCOL_NATIVE);
             boolean isProtoNativeNoRes = url.startsWith(PROTOCOL_NATIVE_NO_RESULT);
 
             if (isProtoNative || isProtoNativeNoRes) {
 
                 // TODO launch native stuff
+                throw new UnsupportedOperationException();
             }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
                 // there is a bug on android older versions so we use our Url to decode.
@@ -86,50 +89,14 @@ public abstract class MIDlet {
 //                String icon = options.remove("icon");
 //                String onlyBackground = options.remove("onlyBackground");
                 // TODO showNotification(title, num, message, icon, onlyBackground, options);
+                throw new UnsupportedOperationException();
             }
             else if (url.startsWith("toast://show")) {
                 // there is a bug on android older versions so we use our Url to decode. 
                 //Url myurl = new Url( url );
                 // TODO showToast(myurl.getQueryParameter("message"),"SHORT".equals(myurl.getQueryParameter("duration"))?Toast.LENGTH_SHORT:Toast.LENGTH_LONG);
+                throw new UnsupportedOperationException();
             }
-
-
-            else if (url.startsWith("grasshopper")) {
-                try {
-                    String params = url.substring(url.indexOf('?')+1);
-                    String[] s1 = params.split("\\&");
-                    String appName="Unknown android app",appVersion="Unknown version",locale="";
-                    for (int c=0;c<s1.length;c++) {
-                        String[] s2 = s1[c].split("\\=");
-                        if ("name".equals(s2[0])) {
-                            appName = s2[1];
-                        }
-                        else if ("version".equals(s2[0])) {
-                            appVersion = s2[1];
-                        }
-                        else if ("locale".equals(s2[0])) {
-                            locale = s2[1];
-                        }
-                        else {
-                            System.out.println("unknown grasshopper param: "+s1[c]);
-                        }
-                    }
-                    try {
-                        Class<?> simpleBug = Class.forName("net.yura.grasshopper.SimpleBug");
-                        java.lang.reflect.Method initLogFile = simpleBug.getMethod("initLogFile", new Class[] {String.class,String.class,String.class});
-                        initLogFile.invoke( null, new Object[] {appName, appVersion, locale} );
-                        System.out.println("Grasshopper loaded");
-                    }
-                    catch(Throwable th) {
-                        System.out.println("Grasshopper not loaded");
-                    }
-                }
-                catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-
-            }
-
             else if (url.equals("clipboard://get")) {
 /*
             	Object obj = clipboardManager.getText();
@@ -140,6 +107,7 @@ public abstract class MIDlet {
             		System.setProperty("clipboard.text", obj.toString()); // so far we only support Strings
             	}
 */
+                throw new UnsupportedOperationException();
             }
             else if (url.startsWith("clipboard://put/")) {
 /*
@@ -148,29 +116,34 @@ public abstract class MIDlet {
             		clipboardManager.setText( text );
             	}
 */
+                throw new UnsupportedOperationException();
             }
             else if (url.equals("wakelock://true")) {
+                throw new UnsupportedOperationException();
             	// TODO wake lock
             }
             else if (url.equals("wakelock://false")) {
+                throw new UnsupportedOperationException();
                 // TODO wake lock
             }
             else if (url.startsWith("geo:")) {
+                throw new UnsupportedOperationException();
             	// eg (with the brackets and everything else past the = URL encoded): geo://lat,long?q=lat,long(description)
             	// TODO open map
             }
             else if (url.startsWith("file:///android_asset/")) {
+                throw new UnsupportedOperationException();
                 // TODO open html page
             }
-            else if (url.startsWith("mailto:") ) {
-                // && containsQueryParameter(url, "attachment")
-                // TODO send email with attachment
-            }
+            //else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
+            //    throw new UnsupportedOperationException();
+            //    // TODO send email with attachment
+            //}
             else {
-                // TODO handle opening Urls
-                //UIApplication.openURL()
+                UIApplication.sharedApplication().openURL(nsUrl);
             }
-        } catch (Throwable e) {
+        }
+        catch (Throwable e) {
             //#debug debug
             //Logger.warn("error handling " + url, e);
             e.printStackTrace(); // TODO
