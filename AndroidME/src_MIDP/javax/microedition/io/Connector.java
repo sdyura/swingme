@@ -1,20 +1,18 @@
 package javax.microedition.io;
 
-
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
 import net.yura.android.io.AndroidAssetConnection;
 import net.yura.android.io.AndroidURLConnection;
-import net.yura.android.io.AndroidFileConnection;
-import net.yura.android.io.HttpConnectionImpl;
-import net.yura.android.io.HttpsConnectionImpl;
 import net.yura.android.io.ServerSocketConnection;
 import net.yura.android.io.SocketConnection;
 import net.yura.android.messaging.MessageConnectionImpl;
+import net.yura.midp.io.HttpConnectionImpl;
+import net.yura.midp.io.HttpsConnectionImpl;
+import net.yura.midp.io.JavaFileConnection;
 
 public class Connector {
     public static final int READ = 0x01;
@@ -40,7 +38,7 @@ public class Connector {
             connection = new AndroidAssetConnection(name.substring( PROTOCOL_ASSET.length() ));
         }
         else if (name.startsWith(PROTOCOL_FILE)) {
-            connection = new AndroidFileConnection(name);
+            connection = new JavaFileConnection(name);
         }
         else if (name.startsWith(PROTOCOL_SOCKET)) {
             connection = getSocketConnection(name);
