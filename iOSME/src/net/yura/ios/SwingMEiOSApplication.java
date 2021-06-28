@@ -88,6 +88,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             throw new IllegalStateException("'SwingME.Main.Class' not set in app 'info.plist'");
         }
 
+        System.out.println("Running app from " + mainBundle.resourcePath());
         startSwingMEApp(mainClass);
 
         return true;

@@ -72,7 +72,6 @@ public final class Graphics3D {
     }
 
     public static Hashtable getProperties() {
-        // TODO Auto-generated method stub
         return null;
     }
 }

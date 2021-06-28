@@ -346,7 +346,7 @@ public class Graphics {
     }
 
     public void setColorMatrix(ColorMatrix cm) {
-        throw new UnsupportedOperationException();
+        //throw new UnsupportedOperationException();
         //paint.setColorFilter( cm==null?null:new ColorMatrixColorFilter(cm) );
     }
 
