@@ -29,6 +29,7 @@ import libcore.io.Streams;
 public class Image {
 
     private UIImage uiImage;
+    private CGContextRef context;
 
     public static Image createImage(String resource) throws IOException {
 
@@ -98,6 +99,9 @@ public class Image {
         }
         NSData data = NSData.dataWithBytesLength(ptr, length);
         UIImage image = UIImage.imageWithData(data);
+        if (image == null) {
+            throw new IllegalArgumentException("failed to make image from " + imgData + " " + offset + " " + length);
+        }
         return new Image(image);
     }
 
@@ -175,9 +179,7 @@ public class Image {
         g.setColor(0xFFFFFFFF);
         g.fillRect(0, 0, width, height);
 
-        UIImage uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
-        UIKit.UIGraphicsEndImageContext();
-        return new Image(uiImage);
+        return new Image(context);
     }
 
     public static final Image createRGBImage(int[] rgb, int width, int height, boolean processAlpha) {
@@ -202,8 +204,28 @@ public class Image {
         }
         this.uiImage = img;
     }
+    private Image(CGContextRef context) {
+        if (context == null) {
+            throw new NullPointerException();
+        }
+        this.context = context;
+    }
 
     public UIImage getUIImage() {
+        if (uiImage == null) {
+
+            CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+            boolean same = current.getPeer().equals(context.getPeer());
+            if (!same) UIKit.UIGraphicsPushContext(context);
+
+            uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+            if (uiImage == null) {
+                throw new IllegalStateException("failed to get image from context " + context);
+            }
+            UIKit.UIGraphicsEndImageContext();
+            context = null;
+        }
+
         return uiImage;
     }
 
@@ -230,20 +252,22 @@ public class Image {
     }
 
     public Graphics getGraphics() {
-
         //if (!uiImage.isMutable()) {
         //    throw new IllegalStateException("Image is immutable");
         //}
 
-        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
-        CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
+        if (context != null) {
+            return new Graphics(context);
+        }
 
-        //UIKit.UIGraphicsEndImageContext();
-        //UIKit.UIGraphicsPopContext(); ???
+        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
+        context = UIKit.UIGraphicsGetCurrentContext();
 
         Graphics displayGraphics = new Graphics(context);
         displayGraphics.setColor(0xFF000000);
+        displayGraphics.drawImage(this, 0,0, 0);
 
+        uiImage = null;
         return displayGraphics;
     }
 
@@ -277,7 +301,7 @@ public class Image {
 
     @Override
     public String toString() {
-        return "Image{"+ uiImage.toString()+"}";
+        return "Image{" + uiImage + " " + context + "}";
     }
 
     public static void filter(Image source, Image bm, ColorMatrix cm) {

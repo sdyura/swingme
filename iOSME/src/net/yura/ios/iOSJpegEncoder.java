@@ -12,18 +12,30 @@ import apple.uikit.c.UIKit;
 
 public class iOSJpegEncoder implements MediaProcessor, ImageFormatControl {
 
+    String format;
     Image image;
     OutputStream out;
 
     @Override
     public void complete() throws MediaException {
-        NSData data = UIKit.UIImageJPEGRepresentation(image.getUIImage(), 0.95);
-        // TODO there must be a better way to do this
-        byte[] bytes = data.bytes().getBytePtr().toByteArray((int)data.length());
+
+        NSData data;
+        if ("image/jpeg".equals(format)) {
+            data = UIKit.UIImageJPEGRepresentation(image.getUIImage(), 0.95);
+        }
+        else if ("image/png".equals(format)) {
+            data = UIKit.UIImagePNGRepresentation(image.getUIImage());
+        }
+        else {
+            throw new IllegalStateException("format not supported " + format);
+        }
+
         try {
+            // TODO there must be a better way to do this
+            byte[] bytes = data.bytes().getBytePtr().toByteArray((int)data.length());
             out.write(bytes);
         }
-        catch (IOException ex) {
+        catch (Exception ex) {
             MediaException mex = new MediaException("can not save " + image);
             mex.initCause(ex);
             throw mex;
@@ -50,9 +62,8 @@ public class iOSJpegEncoder implements MediaProcessor, ImageFormatControl {
         out = outputStream;
     }
 
-
     @Override
-    public void setFormat(String string) {
-        // only jpeg supported
+    public void setFormat(String format) {
+        this.format = format;
     }
 }

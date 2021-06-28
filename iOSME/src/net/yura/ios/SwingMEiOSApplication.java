@@ -88,7 +88,6 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             throw new IllegalStateException("'SwingME.Main.Class' not set in app 'info.plist'");
         }
 
-        System.out.println("Running app from " + mainBundle.resourcePath());
         startSwingMEApp(mainClass);
 
         return true;
@@ -96,9 +95,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
     private static void setupSystemProperties() {
 
-        NSArray paths = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomainMask.UserDomainMask, true);
-        String documentsDirectory = (String)paths.objectAtIndex(0);
+        NSArray appData = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomainMask.UserDomainMask, true);
+        String documentsDirectory = (String)appData.objectAtIndex(0);
         System.setProperty("user.home", documentsDirectory);
+
+        NSArray tmpData = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.CachesDirectory, NSSearchPathDomainMask.UserDomainMask, true);
+        String cachesDirectory = (String)tmpData.objectAtIndex(0);
+        System.setProperty("java.io.tmpdir", cachesDirectory);
 
         NSBundle mainBundle = NSBundle.mainBundle();
         String versionName = (String)mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString");
@@ -106,7 +109,9 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.setProperty("versionName", versionName);
         System.setProperty("versionCode", versionCode);
 
-        //System.out.println("user.home=" + System.getProperty("user.home"));
+        System.out.println("Running app from " + mainBundle.resourcePath());
+        System.out.println("App data folder " + System.getProperty("user.home"));
+        System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
     }
 
     private void startSwingMEApp(String className) {

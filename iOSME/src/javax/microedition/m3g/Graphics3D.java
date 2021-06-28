@@ -58,9 +58,13 @@ public final class Graphics3D {
             int ty = targetGraphics.getTranslateY();
 
             CGRect imageRect = new CGRect(new CGPoint(tx+vpX, ty+vpY), new CGSize(vpW, vpH));
-            UIKit.UIGraphicsPushContext(context);
+
+            CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+            boolean same = current.getPeer().equals(context.getPeer());
+
+            if (!same) UIKit.UIGraphicsPushContext(context);
             image.drawInRect(imageRect);
-            UIKit.UIGraphicsPopContext();
+            if (!same) UIKit.UIGraphicsPopContext();
         }
     }
 

@@ -380,13 +380,14 @@ public class Graphics {
 
         CGRect imageRect = getDestRect(ax, ay, image.getWidth(), image.getHeight());
 
-        //UIKit.UIGraphicsBeginImageContext(imageRect.size()); // for drawing into a new image
 
-        UIKit.UIGraphicsPushContext(context);
+        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+        boolean same = current.getPeer().equals(context.getPeer());
+
+        if (!same) UIKit.UIGraphicsPushContext(context);
         image.getUIImage().drawInRect(imageRect);
-        UIKit.UIGraphicsPopContext();
+        if (!same) UIKit.UIGraphicsPopContext();
 
-        //UIKit.UIGraphicsEndImageContext();
     }
 
     public void drawRegion(Image src, int xSrc, int ySrc, int width, int height, int transform, int x_dst, int y_dst, int anchor) {
@@ -461,9 +462,12 @@ public class Graphics {
 
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
-        UIKit.UIGraphicsPushContext(context);
+        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+        boolean same = current.getPeer().equals(context.getPeer());
+
+        if (!same) UIKit.UIGraphicsPushContext(context);
         transformed.drawInRect(getDestRect(anchorX, anchorY, destWidth, destHeight));
-        UIKit.UIGraphicsPopContext();
+        if (!same) UIKit.UIGraphicsPopContext();
     }
 
     /**
