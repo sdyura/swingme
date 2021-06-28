@@ -261,7 +261,8 @@ public class MainTest extends Section {
                             case DesktopPane.DRAGGED: return "DRAGGED";
                             case DesktopPane.PRESSED: return "PRESSED";
                             case DesktopPane.RELEASED: return "RELEASED";
-                            default: return "Unknown";
+                            case DesktopPane.CANCEL: return "CANCEL";
+                            default: return "Unknown " + type;
                         }
                     }
 

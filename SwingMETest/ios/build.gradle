@@ -33,6 +33,10 @@ moe {
     }
 }
 
+moeMainProGuard {
+    appendCfgFile "../../iOSME/proguard.append.cfg"
+}
+
 dependencies {
     implementation rootProject
     implementation project(":iOSME")
