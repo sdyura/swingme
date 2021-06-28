@@ -42,7 +42,7 @@ public class Graphics {
     private UIColor color;
 
     private int tx, ty;
-    private int strokeWidth, strokeStyle;
+    private int strokeWidth = 1, strokeStyle;
 
     // Get clipBounds is slow, we keep a cache.
     private CGRect clipBounds = new CGRect();
@@ -174,7 +174,9 @@ public class Graphics {
     public void scale(double sx, double sy) {
         CoreGraphics.CGContextTranslateCTM(context, tx, ty);
         CoreGraphics.CGContextScaleCTM(context, sx, sy);
-        CoreGraphics.CGContextTranslateCTM(context, - tx * sx, - ty * sy);
+        tx = (int)(tx * sx);
+        ty = (int)(ty * sy);
+        CoreGraphics.CGContextTranslateCTM(context, - tx, - ty);
 
         dirtyClip = true;
     }
