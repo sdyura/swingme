@@ -244,11 +244,11 @@ public class Image {
     }
 
     public int getWidth() {
-        return (int) uiImage.size().width();
+        return (int) getUIImage().size().width();
     }
 
     public int getHeight() {
-        return (int) uiImage.size().height();
+        return (int) getUIImage().size().height();
     }
 
     public Graphics getGraphics() {
