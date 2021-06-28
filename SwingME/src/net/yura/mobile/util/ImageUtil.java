@@ -99,6 +99,7 @@ public class ImageUtil {
             return resImg;
         }
         catch (Throwable e) {
+            Logger.info("convert with 3D API failed", e);
             // Do nothing. Converting with 3D API failed. Use sampling.
         }
 
@@ -498,12 +499,9 @@ public class ImageUtil {
                 saveImage(image, outputStream, "png");
             }
             catch(Exception ex2) {
-                Logger.warn(null, ex);
-                Logger.warn(null, ex2);
+                Logger.warn("[ImageUtil] saving jpeg error", ex);
+                Logger.warn("[ImageUtil] saving png error", ex2);
             }
         }
-        
     }
-
-
 }
