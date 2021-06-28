@@ -131,7 +131,8 @@ public class GraphicsTest extends Section {
                 scaleImagePanel.add(new Label(new Icon(icon)));
 
             } catch (Exception e) {
-                scaleImagePanel.add(new Label("Can't load image..."));
+                e.printStackTrace();
+                scaleImagePanel.add(new Label("Can't load image... " + e));
             }
 
             addToScrollPane(scaleImagePanel, null);
