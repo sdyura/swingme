@@ -1,6 +1,9 @@
 package javax.microedition.io;
 
 import net.yura.ios.BundleConnection;
+import net.yura.midp.io.HttpConnectionImpl;
+import net.yura.midp.io.HttpsConnectionImpl;
+import net.yura.midp.io.JavaFileConnection;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -30,7 +33,7 @@ public class Connector {
             connection = new BundleConnection(name.substring( PROTOCOL_ASSET.length() ));
         }
         else if (name.startsWith(PROTOCOL_FILE)) {
-            //connection = new AndroidFileConnection(name);
+            connection = new JavaFileConnection(name);
         }
         else if (name.startsWith(PROTOCOL_SOCKET)) {
             //connection = getSocketConnection(name);
@@ -42,10 +45,10 @@ public class Connector {
             //connection =  new MessageConnectionImpl(name);
         }
         else if (name.startsWith(PROTOCOL_HTTP)) {
-            //connection =  new HttpConnectionImpl(name, mode);
+            connection =  new HttpConnectionImpl(name, mode);
         }
         else if (name.startsWith(PROTOCOL_HTTPS)) {
-            //connection =  new HttpsConnectionImpl(name, mode);
+            connection =  new HttpsConnectionImpl(name, mode);
         }
         else {
             //connection = new AndroidURLConnection(name);

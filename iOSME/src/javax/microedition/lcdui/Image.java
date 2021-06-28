@@ -69,7 +69,9 @@ public class Image {
         if (in == null) {
             throw new IOException("can not find: " + resource);
         }
-        return createImage(in);
+        Image image = createImage(in);
+        in.close();
+        return image;
     }
 
     public static Image createImage(InputStream stream) throws IOException {
@@ -165,15 +167,17 @@ public class Image {
     }
 */
     public static Image createImage(int width, int height) {
-        //Image res = createImage(width, height, Config.ARGB_8888);
-/*
+        UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
+        CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
+
         // MIDP: All pixels should be white
-        Graphics g = res.getGraphics();
+        Graphics g = new Graphics(context);
         g.setColor(0xFFFFFFFF);
         g.fillRect(0, 0, width, height);
 
-        return res;*/
-        throw new UnsupportedOperationException();
+        UIImage uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+        UIKit.UIGraphicsEndImageContext();
+        return new Image(uiImage);
     }
 
     public static final Image createRGBImage(int[] rgb, int width, int height, boolean processAlpha) {
@@ -234,7 +238,7 @@ public class Image {
         UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
         CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
 
-        UIKit.UIGraphicsEndImageContext();
+        //UIKit.UIGraphicsEndImageContext();
         //UIKit.UIGraphicsPopContext(); ???
 
         Graphics displayGraphics = new Graphics(context);

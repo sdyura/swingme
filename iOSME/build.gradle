@@ -22,4 +22,5 @@ sourceSets {
 
 dependencies {
     compileOnly files(moe.platformJar, moe.sdk.coreJar)
+    implementation project(":SwingME")
 }
