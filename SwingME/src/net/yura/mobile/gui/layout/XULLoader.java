@@ -56,6 +56,7 @@ import net.yura.mobile.gui.components.TextPane;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
+import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.io.UTF8InputStreamReader;
 import net.yura.mobile.io.kxml2.KXmlParser;
 import net.yura.mobile.logging.Logger;
@@ -97,20 +98,16 @@ public class XULLoader {
     public static final int VK_F2 = 113;
 
     public static XULLoader load(InputStream is, ActionListener listener) throws Exception {
-
         XULLoader loader = new XULLoader();
-
         loader.load(new UTF8InputStreamReader(is),listener);
-
+        FileUtil.close(is);
         return loader;
     }
 
     public static XULLoader load(InputStream is, ActionListener listener, Properties properties) throws Exception {
-
         XULLoader loader = new XULLoader();
-
         loader.load(new UTF8InputStreamReader(is),listener,properties);
-
+        FileUtil.close(is);
         return loader;
     }
 

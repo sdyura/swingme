@@ -9,7 +9,7 @@ compileJava {
 sourceSets {
     main {
         java {
-            srcDirs = ['src', '../UtilME/src', '../UtilME/src_se']
+            srcDirs = ['src', 'src_se', '../UtilME/src', '../UtilME/src_se']
         }
     }
 }
