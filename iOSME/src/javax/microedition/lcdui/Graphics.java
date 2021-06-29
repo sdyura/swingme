@@ -174,8 +174,6 @@ public class Graphics {
     public void scale(double sx, double sy) {
         CoreGraphics.CGContextTranslateCTM(context, tx, ty);
         CoreGraphics.CGContextScaleCTM(context, sx, sy);
-        tx = (int)(tx * sx);
-        ty = (int)(ty * sy);
         CoreGraphics.CGContextTranslateCTM(context, - tx, - ty);
 
         dirtyClip = true;
