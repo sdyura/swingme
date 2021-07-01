@@ -8,6 +8,8 @@ import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.ConstIntPtr;
+import org.moe.natj.general.ptr.IntPtr;
+import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import apple.corefoundation.opaque.CFDataRef;
 import apple.coregraphics.opaque.CGContextRef;
@@ -171,6 +173,12 @@ public class Image {
     }
 */
     public static Image createImage(int width, int height) {
+
+
+
+        //CoreGraphics.CGBitmapContextCreate(data, width, height, 8, );
+
+
         UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
         CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
 
@@ -220,7 +228,13 @@ public class Image {
 
             uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
             if (uiImage == null) {
-                throw new IllegalStateException("failed to get image from context " + context);
+                CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
+
+                if (cgImageRef == null) {
+                    throw new IllegalStateException("failed to get image from context " + context);
+                }
+
+                uiImage = UIImage.imageWithCGImage(cgImageRef);
             }
             UIKit.UIGraphicsEndImageContext();
             context = null;
@@ -244,11 +258,17 @@ public class Image {
     }
 
     public int getWidth() {
-        return (int) getUIImage().size().width();
+        if (uiImage == null) {
+            return (int) CoreGraphics.CGBitmapContextGetWidth(context);
+        }
+        return (int) uiImage.size().width();
     }
 
     public int getHeight() {
-        return (int) getUIImage().size().height();
+        if (uiImage == null) {
+            return (int) CoreGraphics.CGBitmapContextGetHeight(context);
+        }
+        return (int) uiImage.size().height();
     }
 
     public Graphics getGraphics() {
@@ -264,29 +284,42 @@ public class Image {
         context = UIKit.UIGraphicsGetCurrentContext();
 
         Graphics displayGraphics = new Graphics(context);
-        displayGraphics.setColor(0xFF000000);
         displayGraphics.drawImage(this, 0,0, 0);
+        displayGraphics.setColor(0xFF000000);
 
         uiImage = null;
         return displayGraphics;
     }
 
     public void getRGB(int[] rgb, int offset, int scanlength, int x, int y, int width, int height) {
+        // TODO this does not seem to work, gives random crap back
 
+        /*
         UIImage part = getUIImage(x,y,width,height,Sprite.TRANS_NONE);
-
         CGDataProviderRef cgDataProviderRef = CoreGraphics.CGImageGetDataProvider(part.CGImage());
         CFDataRef pixelData = CoreGraphics.CGDataProviderCopyData(cgDataProviderRef);
-
         //long length = CoreFoundation.CFDataGetLength(pixelData);
         //System.out.println("length " + length + " " + (getWidth() * getHeight()));
-
         ConstIntPtr ints = pixelData.getIntPtr();
         for (int pos = 0; pos < height; pos++) {
             ints.copyTo(pos * width, rgb, offset + (pos * scanlength), width);
         }
-
         // TODO release stuff
+        */
+
+        //int imgWidth = getWidth();
+        Graphics g = getGraphics();
+
+        CoreGraphics.CGBitmapContextGetBitsPerComponent(context); // 8
+        CoreGraphics.CGBitmapContextGetBitsPerPixel(context); // 32
+        int srcScanLenght = (int)CoreGraphics.CGBitmapContextGetBytesPerRow(context) / 4; // 832
+
+        VoidPtr ptr = CoreGraphics.CGBitmapContextGetData(g.getContext());
+        IntPtr intPtr = ptr.getIntPtr();
+        for (int c = 0; c < height; c++) {
+            intPtr.copyTo((y+c) * srcScanLenght + x, rgb, offset + c * scanlength, width);
+        }
+
     }
 
     public boolean isMutable() {
@@ -295,8 +328,12 @@ public class Image {
     }
 
     public void setRGB(int x, int y, int color) {
-        //uiImage.setPixel(x, y, color);
-        throw new UnsupportedOperationException();
+        // TODO not sure this works
+        int width = getWidth();
+        Graphics g = getGraphics();
+        VoidPtr ptr = CoreGraphics.CGBitmapContextGetData(g.getContext());
+        IntPtr intPtr = ptr.getIntPtr();
+        intPtr.setValue(y * width + x, color);
     }
 
     @Override

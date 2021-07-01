@@ -23,6 +23,7 @@ import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.NFloatPtr;
+import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ObjCRuntime;
 
@@ -520,6 +521,11 @@ public class Graphics {
         if (scanlength == 0) {
             scanlength = width;
         }
+
+
+        VoidPtr data = CoreGraphics.CGBitmapContextGetData(context);
+
+        //data.getIntPtr().
 
         //int a = paint.getAlpha();
         //paint.setAlpha(0xFF); // do not use alpha when drawing images
