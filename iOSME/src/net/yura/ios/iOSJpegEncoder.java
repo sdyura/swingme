@@ -1,6 +1,5 @@
 package net.yura.ios;
 
-import java.io.IOException;
 import java.io.OutputStream;
 import javax.microedition.amms.MediaProcessor;
 import javax.microedition.amms.control.ImageFormatControl;

@@ -13,13 +13,16 @@ import apple.coregraphics.struct.CGRect;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
 import apple.foundation.enums.NSSearchPathDomainMask;
 import apple.uikit.UIApplication;
+import apple.uikit.UIDevice;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
+import apple.uikit.UIWebView;
 import apple.uikit.UIWindow;
 import apple.uikit.c.UIKit;
 import apple.uikit.protocol.UIApplicationDelegate;
@@ -108,6 +111,14 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String versionCode = (String)mainBundle.objectForInfoDictionaryKey("CFBundleVersion");
         System.setProperty("versionName", versionName);
         System.setProperty("versionCode", versionCode);
+
+        UIWebView webView = UIWebView.alloc().init();
+        String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
+        System.setProperty("http.agent", userAgent);
+
+        String model = UIDevice.currentDevice().name();
+        String osVersion = NSProcessInfo.processInfo().operatingSystemVersionString();
+        System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
         System.out.println("Running app from " + mainBundle.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
