@@ -319,12 +319,6 @@ public class Graphics {
             //CoreFoundation.CFRelease(attributedStringRef);
             //CoreFoundation.CFRelease(stringRef);
 
-            // this does not require pissing about with TextMatrix, maybe i should use this
-            //UIKit.UIGraphicsPushContext(context);
-            //NSString string = NSString.stringWithString(str);
-            //string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), font.getAsNSDictionary());
-            //UIKit.UIGraphicsPopContext();
-
 
             // https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/CoreText_Programming/Overview/Overview.html
             //NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, attributes);
