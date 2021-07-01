@@ -14,6 +14,7 @@ import apple.coretext.c.CoreText;
 import apple.coretext.opaque.CTLineRef;
 import apple.foundation.NSAttributedString;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSString;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.UIImage;
@@ -284,10 +285,10 @@ public class Graphics {
 
         // https://www.cocoanetics.com/2010/02/understanding-uifont/
         if ((anchor & javax.microedition.lcdui.Graphics.TOP) != 0) {
-            newy += font.font.ascender(); // is positive
+            //newy -= 0; // for CoreText add "font.font.ascender()" (is positive) to get the baseline
         }
         else if ((anchor & javax.microedition.lcdui.Graphics.BOTTOM) != 0) {
-            newy += font.font.descender(); // is negative
+            newy -= font.getHeight(); // for CoreText add "font.font.descender()" (is negative) to get to baseline
         }
 
         if ((anchor & javax.microedition.lcdui.Graphics.HCENTER) != 0) {
@@ -296,6 +297,17 @@ public class Graphics {
         else if ((anchor & javax.microedition.lcdui.Graphics.RIGHT) != 0) {
             newx -= font.stringWidth(str);
         }
+
+        NSMutableDictionary attributes = NSMutableDictionary.dictionaryWithCapacity(2);
+        attributes.put(UIKit.NSFontAttributeName(), font.font);
+        attributes.put(UIKit.NSForegroundColorAttributeName(), color);
+
+        NSString string = NSString.stringWithString(str);
+        boolean same = myContextIsCurrent();
+
+        if (!same) UIKit.UIGraphicsPushContext(context);
+        string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), attributes); // this method handles new lines in the text
+        if (!same) UIKit.UIGraphicsPopContext();
 
         //if (str.indexOf('\n')<0) {
 
@@ -314,21 +326,18 @@ public class Graphics {
             //UIKit.UIGraphicsPopContext();
 
 
-            NSMutableDictionary attributes = NSMutableDictionary.dictionaryWithCapacity(2);
-            attributes.put(UIKit.NSFontAttributeName(), font.font);
-            attributes.put(UIKit.NSForegroundColorAttributeName(), color);
-
             // https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/CoreText_Programming/Overview/Overview.html
-            NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, attributes);
-            CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
+            //NSAttributedString attributedString = NSAttributedString.alloc().initWithStringAttributes(str, attributes);
+            //CTLineRef line = CoreText.CTLineCreateWithAttributedString(ObjCRuntime.cast(attributedString, CFAttributedStringRef.class));
 
             // https://blog.spacemanlabs.com/2011/08/quick-tip-drawing-core-text-right-side-up/
-            CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformMakeScale(1.0f, -1.0f));
-            CoreGraphics.CGContextSetTextPosition(context, tx + newx, ty + newy);
-            CoreText.CTLineDraw(line, context);
+            //CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformMakeScale(1.0f, -1.0f));
+            //CoreGraphics.CGContextSetTextPosition(context, tx + newx, ty + newy);
+            //CoreText.CTLineDraw(line, context);
 
-            CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformIdentity());
-            CoreFoundation.CFRelease(line);
+            //CoreGraphics.CGContextSetTextMatrix(context, CoreGraphics.CGAffineTransformIdentity());
+            //CoreFoundation.CFRelease(line);
+
         //}
         //else {
         //    String[] lines = str.split("\n");
