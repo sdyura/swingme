@@ -353,6 +353,9 @@ public class MainTest extends Section {
                         }
                         return true;
                     }
+                    public boolean consumesMotionEvents() {
+                        return true;
+                    }
                 };
 
                 info.add( new Label("Info for keys and pointer"),Graphics.TOP );

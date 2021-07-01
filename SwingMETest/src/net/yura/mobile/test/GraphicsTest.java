@@ -440,5 +440,9 @@ public class GraphicsTest extends Section {
                 disturb(x, y);
             }
         }
+
+        public boolean consumesMotionEvents() {
+            return true;
+        }
     }
 }
