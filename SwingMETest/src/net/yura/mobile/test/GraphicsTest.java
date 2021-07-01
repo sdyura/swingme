@@ -340,7 +340,7 @@ public class GraphicsTest extends Section {
                 e.printStackTrace();
             }
 
-            System.out.println("img = " + img);
+            System.out.println("[WaterPanel] img = " + img);
         }
 
         private void disturb(int dx, int dy) {

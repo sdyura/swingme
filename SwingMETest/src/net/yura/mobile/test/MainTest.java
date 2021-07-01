@@ -296,7 +296,7 @@ public class MainTest extends Section {
                         infoLabel.getParent().revalidate();
                         infoLabel.getParent().repaint();
                     }
-                    public void pointerEvent(int[] type, int[] x, int[] y) {
+                    public void processMultitouchEvent(int[] type, int[] x, int[] y) {
                         clear(2);
                         infoLabel.append("Multi "+type.length +"\n");
                         for (int c=0;c<type.length;c++) {
