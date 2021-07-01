@@ -384,13 +384,16 @@ public class Graphics {
         // we get the image first, this may close a current bitmap context
         UIImage uiImageToDraw = image.getUIImage();
 
-        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
-        boolean same = current.getPeer().equals(context.getPeer());
+        boolean same = myContextIsCurrent();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
         uiImageToDraw.drawInRect(imageRect);
         if (!same) UIKit.UIGraphicsPopContext();
+    }
 
+    private boolean myContextIsCurrent() {
+        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+        return current != null && current.getPeer().equals(context.getPeer());
     }
 
     public void drawRegion(Image src, int xSrc, int ySrc, int width, int height, int transform, int x_dst, int y_dst, int anchor) {
@@ -465,8 +468,7 @@ public class Graphics {
 
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
-        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
-        boolean same = current.getPeer().equals(context.getPeer());
+        boolean same = myContextIsCurrent();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
         transformed.drawInRect(getDestRect(anchorX, anchorY, destWidth, destHeight));

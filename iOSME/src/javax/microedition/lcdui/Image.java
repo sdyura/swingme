@@ -224,7 +224,7 @@ public class Image {
         if (uiImage == null) {
 
             CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
-            boolean same = current.getPeer().equals(context.getPeer());
+            boolean same = current != null && current.getPeer().equals(context.getPeer());
             if (!same) UIKit.UIGraphicsPushContext(context);
 
             uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
