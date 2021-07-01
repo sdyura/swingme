@@ -126,7 +126,7 @@ public abstract class Canvas extends Displayable {
     public void repaint(int x, int y, int w, int h) {
         CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(w, h));
         // we can only ever call setNeedsDisplay from main thread or it does nothing
-        if (NSThread.isMainThread_static()) {
+        if (NSThread.isMainThread_static() && !painting) {
             canvasView.setNeedsDisplayInRect(rect);
         }
         else {
@@ -142,7 +142,7 @@ public abstract class Canvas extends Displayable {
     public void repaint() {
         // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (canvasView != null) {
-            if (NSThread.isMainThread_static()) {
+            if (NSThread.isMainThread_static() && !painting) {
                 canvasView.setNeedsDisplay();
             }
             else {
@@ -172,8 +172,15 @@ public abstract class Canvas extends Displayable {
 
     protected abstract void paint(Graphics g);
 
+    private boolean painting;
     public final void doPaint(Graphics g) {
-        paint(g);
+        try {
+            painting = true;
+            paint(g);
+        }
+        finally {
+            painting = false;
+        }
     }
 
     public boolean hasPointerEvents() {

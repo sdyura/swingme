@@ -45,14 +45,12 @@ public class CanvasView extends UIView {
 
     @Override
     public void drawRect(CGRect rect) {
-        //UIColor.blackColor().set();
-        //UIBezierPath.bezierPathWithRect(this.bounds()).fill();
 
-        //if (canvas == null) {
+        if (canvas == null) {
             UIColor.orangeColor().set();
             CGPoint cgPoint = new CGPoint(100, 100);
             UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(cgPoint, 10, 0, 2 * Math.PI, true).fill();
-        //}
+        }
 
         CGRect bounds = bounds();
         CGSize size = bounds.size();

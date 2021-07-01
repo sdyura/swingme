@@ -33,6 +33,19 @@ public class Image {
     private UIImage uiImage;
     private CGContextRef context;
 
+    private Image(UIImage img) {
+        if (img == null) {
+            throw new NullPointerException();
+        }
+        this.uiImage = img;
+    }
+    private Image(CGContextRef context) {
+        if (context == null) {
+            throw new NullPointerException();
+        }
+        this.context = context;
+    }
+
     public static Image createImage(String resource) throws IOException {
 
         // try load any image that may be in a group
@@ -115,69 +128,9 @@ public class Image {
         // TODO only do this if image is immutable
         UIImage newImg = image.getUIImage(x, y, width, height, transform);
         return new Image(newImg);
-
-/*
-        Image res;
-        switch (transform) {
-            case Sprite.TRANS_NONE:
-                UIImage bmp;
-
-                UIKit.UIGraphicsBeginImageContextWithOptions(CoreGraphics.CGSizeMake(width, height), false, 1.0);
-                bmp = UIKit.UIGraphicsGetImageFromCurrentImageContext();
-
-                res = new Image(bmp);
-
-                break;
-            case Sprite.TRANS_ROT90:
-            case Sprite.TRANS_ROT270:
-            case Sprite.TRANS_MIRROR_ROT90:
-            case Sprite.TRANS_MIRROR_ROT270: {
-                //res = Image.createImage(height, width, image.uiImage.getConfig());
-                throw new UnsupportedOperationException();
-                //break;
-            }
-            default: {
-                throw new UnsupportedOperationException();
-                //res = Image.createImage(width, height, image.uiImage.getConfig());
-            }
-        }
-
-        if (transform!=Sprite.TRANS_NONE) {
-            Graphics g = res.getGraphics();
-            g.drawRegion(image, x, y, width, height, transform, 0, 0, 0);
-        }
-
-        return res;
-*/
     }
-/*
-    private static Image createImage(int width, int height, Config config) {
-        Bitmap uiImage;
-        OutOfMemoryError error=null;
-        try {
-            uiImage = Bitmap.createBitmap(width, height, config);
-            // for some reason this sometimes just returns null instead of throwing a error
-            if (uiImage==null) {
-                throw new OutOfMemoryError("Bitmap.createBitmap returned null");
-            }
-        }
-        catch (OutOfMemoryError e) {
-            cleanMem();
-            error = e;
-            uiImage = Bitmap.createBitmap(width, height, config);
-        }
-        if (uiImage==null) {
-            throw new OutOfMemoryError("Bitmap.createBitmap returned null for w="+width+" h="+height+" config="+config+" error="+error );
-        }
-        return new Image(uiImage);
-    }
-*/
+
     public static Image createImage(int width, int height) {
-
-
-
-        //CoreGraphics.CGBitmapContextCreate(data, width, height, 8, );
-
 
         UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
         CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
@@ -191,32 +144,80 @@ public class Image {
     }
 
     public static final Image createRGBImage(int[] rgb, int width, int height, boolean processAlpha) {
-        /*
-        Bitmap.Config config = (processAlpha) ? Bitmap.Config.ARGB_4444 : Bitmap.Config.RGB_565;
-        Bitmap uiImage;
-        try {
-            uiImage = Bitmap.createBitmap(rgb, width, height, config);
-        } catch (OutOfMemoryError e) {
-            cleanMem();
-            uiImage = Bitmap.createBitmap(rgb, width, height, config);
-        }
+        // TODO not optimum as we first create white image
+        Image img = createImage(width, height);
+        img.setRGB(rgb, 0, width, width, height, processAlpha);
+        return img;
+    }
 
-        return new Image(uiImage);
-        */
+    public void setRGB(int[] rgbData, int offset, int srcScanLength, int width, int height, boolean processAlpha) {
+        Graphics g = getGraphics();
+        int distScanLength = getIntsPerRow();
+
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
+        for (int y = 0; y < height; y++) {
+            if (processAlpha) {
+                intPtr.copyFrom(rgbData, offset+ y * srcScanLength, y * distScanLength, width);
+            }
+            else {
+                // TODO this could be better
+                for (int x = 0; x < width; x++) {
+                    intPtr.setValue(y * distScanLength + x, rgbData[offset + y * srcScanLength + x] | 0xFF000000);
+                }
+            }
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Image{" + uiImage + " " + context + "}";
+    }
+
+    public boolean isMutable() {
+        // TODO
         throw new UnsupportedOperationException();
     }
 
-    private Image(UIImage img) {
-        if (img == null) {
-            throw new NullPointerException();
+    public int getWidth() {
+        if (uiImage == null) {
+            return (int) CoreGraphics.CGBitmapContextGetWidth(context);
         }
-        this.uiImage = img;
+        return (int) uiImage.size().width();
     }
-    private Image(CGContextRef context) {
-        if (context == null) {
-            throw new NullPointerException();
+
+    public int getHeight() {
+        if (uiImage == null) {
+            return (int) CoreGraphics.CGBitmapContextGetHeight(context);
         }
-        this.context = context;
+        return (int) uiImage.size().height();
+    }
+
+    private int getIntsPerRow() {
+        long bytesPerRow = CoreGraphics.CGBitmapContextGetBytesPerRow(context);
+        if (bytesPerRow % 4 != 0) {
+            throw new IllegalStateException("odd number of bytes per row " + bytesPerRow);
+        }
+        return (int) bytesPerRow/ 4;
+    }
+
+    public Graphics getGraphics() {
+        //if (!uiImage.isMutable()) {
+        //    throw new IllegalStateException("Image is immutable");
+        //}
+
+        if (context != null) {
+            return new Graphics(context);
+        }
+
+        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
+        context = UIKit.UIGraphicsGetCurrentContext();
+
+        Graphics displayGraphics = new Graphics(context);
+        displayGraphics.drawImage(this, 0,0, 0);
+        displayGraphics.setColor(0xFF000000);
+
+        uiImage = null;
+        return displayGraphics;
     }
 
     public UIImage getUIImage() {
@@ -228,6 +229,8 @@ public class Image {
 
             uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
             if (uiImage == null) {
+                System.out.println("WARN UIKit not returning image, context matches: " + same);
+
                 CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
 
                 if (cgImageRef == null) {
@@ -257,44 +260,10 @@ public class Image {
         return transformed;
     }
 
-    public int getWidth() {
-        if (uiImage == null) {
-            return (int) CoreGraphics.CGBitmapContextGetWidth(context);
-        }
-        return (int) uiImage.size().width();
-    }
-
-    public int getHeight() {
-        if (uiImage == null) {
-            return (int) CoreGraphics.CGBitmapContextGetHeight(context);
-        }
-        return (int) uiImage.size().height();
-    }
-
-    public Graphics getGraphics() {
-        //if (!uiImage.isMutable()) {
-        //    throw new IllegalStateException("Image is immutable");
-        //}
-
-        if (context != null) {
-            return new Graphics(context);
-        }
-
-        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
-        context = UIKit.UIGraphicsGetCurrentContext();
-
-        Graphics displayGraphics = new Graphics(context);
-        displayGraphics.drawImage(this, 0,0, 0);
-        displayGraphics.setColor(0xFF000000);
-
-        uiImage = null;
-        return displayGraphics;
-    }
-
-    public void getRGB(int[] rgb, int offset, int scanlength, int x, int y, int width, int height) {
-        // TODO this does not seem to work, gives random crap back
+    public void getRGB(int[] rgb, int offset, int distScanLength, int x, int y, int width, int height) {
 
         /*
+        // this does not seem to work, gives random crap back
         UIImage part = getUIImage(x,y,width,height,Sprite.TRANS_NONE);
         CGDataProviderRef cgDataProviderRef = CoreGraphics.CGImageGetDataProvider(part.CGImage());
         CFDataRef pixelData = CoreGraphics.CGDataProviderCopyData(cgDataProviderRef);
@@ -304,41 +273,25 @@ public class Image {
         for (int pos = 0; pos < height; pos++) {
             ints.copyTo(pos * width, rgb, offset + (pos * scanlength), width);
         }
-        // TODO release stuff
         */
 
-        //int imgWidth = getWidth();
         Graphics g = getGraphics();
 
-        CoreGraphics.CGBitmapContextGetBitsPerComponent(context); // 8
-        CoreGraphics.CGBitmapContextGetBitsPerPixel(context); // 32
-        int srcScanLenght = (int)CoreGraphics.CGBitmapContextGetBytesPerRow(context) / 4; // 832
+        //CoreGraphics.CGBitmapContextGetBitsPerComponent(context); // 8
+        //CoreGraphics.CGBitmapContextGetBitsPerPixel(context); // 32
+        int srcScanLenght = getIntsPerRow();
 
-        VoidPtr ptr = CoreGraphics.CGBitmapContextGetData(g.getContext());
-        IntPtr intPtr = ptr.getIntPtr();
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
         for (int c = 0; c < height; c++) {
-            intPtr.copyTo((y+c) * srcScanLenght + x, rgb, offset + c * scanlength, width);
+            intPtr.copyTo((y+c) * srcScanLenght + x, rgb, offset + c * distScanLength, width);
         }
-
-    }
-
-    public boolean isMutable() {
-        //return uiImage.isMutable();
-        throw new UnsupportedOperationException();
     }
 
     public void setRGB(int x, int y, int color) {
-        // TODO not sure this works
-        int width = getWidth();
         Graphics g = getGraphics();
-        VoidPtr ptr = CoreGraphics.CGBitmapContextGetData(g.getContext());
-        IntPtr intPtr = ptr.getIntPtr();
-        intPtr.setValue(y * width + x, color);
-    }
-
-    @Override
-    public String toString() {
-        return "Image{" + uiImage + " " + context + "}";
+        int srcScanLenght = getIntsPerRow();
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
+        intPtr.setValue(y * srcScanLenght + x, color);
     }
 
     public static void filter(Image source, Image bm, ColorMatrix cm) {
@@ -347,15 +300,7 @@ public class Image {
         paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
         new Canvas(bm.uiImage).drawBitmap(source.uiImage, 0, 0, paint);
 */
+        // TODO
         throw new UnsupportedOperationException();
-    }
-
-    private static void cleanMem() {
-        System.gc();
-        try {
-            Thread.sleep(200);
-        }
-        catch (InterruptedException e) {
-        }
     }
 }

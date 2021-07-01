@@ -381,12 +381,14 @@ public class Graphics {
 
         CGRect imageRect = getDestRect(ax, ay, image.getWidth(), image.getHeight());
 
+        // we get the image first, this may close a current bitmap context
+        UIImage uiImageToDraw = image.getUIImage();
 
         CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
         boolean same = current.getPeer().equals(context.getPeer());
 
         if (!same) UIKit.UIGraphicsPushContext(context);
-        image.getUIImage().drawInRect(imageRect);
+        uiImageToDraw.drawInRect(imageRect);
         if (!same) UIKit.UIGraphicsPopContext();
 
     }
@@ -516,21 +518,9 @@ public class Graphics {
             throw new ArrayIndexOutOfBoundsException();
         }
 
-        // FIXME MIDP allows almost any value of scanlength, drawBitmap is more
-        // strict with the stride
-        if (scanlength == 0) {
-            scanlength = width;
-        }
-
-
-        VoidPtr data = CoreGraphics.CGBitmapContextGetData(context);
-
-        //data.getIntPtr().
-
-        //int a = paint.getAlpha();
-        //paint.setAlpha(0xFF); // do not use alpha when drawing images
-        //canvas.drawBitmap(rgbData, offset, scanlength, tx+x, ty+y, width, height, processAlpha, paint);
-        //paint.setAlpha(a);
-        throw new UnsupportedOperationException();
+        // TODO could this be better so we dont need to create the image here?
+        Image img = Image.createImage(width, height);
+        img.setRGB(rgbData, offset, scanlength, width, height, processAlpha);
+        drawImage(img, x, y, 0); // we call a public method, so dont translate x and y
     }
 }
