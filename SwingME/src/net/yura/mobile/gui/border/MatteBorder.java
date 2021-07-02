@@ -116,13 +116,15 @@ public class MatteBorder extends EmptyBorder {
 //System.out.print("START");
 
             for (int c=0;c<length;c++) {
+                // can come back as very large positive or negative number
+                boolean nothing = insets[c] == 0;
 
-//System.out.print( (insets[c]>=0?" ":"#") );
+//System.out.print(nothing ? " " : "#");
 
-                if (insets[c] >= 0 && result[1]==0) {
+                if (nothing && result[1]==0) {
                     result[0] = c+1;
                 }
-                else if (insets[c] < 0) {
+                else if (!nothing) {
                     result[1] = length - (c+1);
                 }
             }
