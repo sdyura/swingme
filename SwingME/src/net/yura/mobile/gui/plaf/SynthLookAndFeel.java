@@ -39,7 +39,7 @@ import net.yura.mobile.io.kxml2.KXmlParser;
  */
 public class SynthLookAndFeel extends LookAndFeel {
 
-    protected Icon getIcon( String path ,int x,int y,int w,int h) {
+    protected Icon getIcon(String path, int x, int y, int w, int h) {
         Image in = createImage(path);
         if (in!=null) {
             if (w!=0 && h !=0) {
@@ -54,6 +54,14 @@ public class SynthLookAndFeel extends LookAndFeel {
         Image in = createImage(path);
         if (in != null) { // failed to find image
             return MatteBorder.load9png( in ); // load 9 pacth
+        }
+        return null;
+    }
+
+    protected Border getBorder(String path, int top, int left, int bottom, int right, int t, int l, int b, int r, boolean back, int color) {
+        Icon activeimage = getIcon(path,0,0,0,0 );
+        if (activeimage!=null) {
+            return new MatteBorder(activeimage, top, left, bottom, right, t, l, b, r, back, color);
         }
         return null;
     }
@@ -147,11 +155,9 @@ public class SynthLookAndFeel extends LookAndFeel {
 
                     // read end tag
                     parser.skipSubTree();
-
                 }
             }
         }
-
 
         private Style readStyle(KXmlParser parser,Hashtable fonts) throws Exception {
 
@@ -173,7 +179,7 @@ public class SynthLookAndFeel extends LookAndFeel {
 
                         // vars local to this state
                         int borderfill=Style.NO_COLOR;
-                        MatteBorder border = null;
+                        Border border = null;
 
                         // read start tag
                         //parser.getEventType();
@@ -190,23 +196,22 @@ public class SynthLookAndFeel extends LookAndFeel {
                                     String paintCenter = parser.getAttributeValue(null, "paintCenter");
 
                                     if (sourceInsets!=null) {
-                                        Icon activeimage = getIcon( path,0,0,0,0 );
-                                        if (activeimage!=null) {
-                                            String[] split = StringUtil.split(sourceInsets, ' ');
-                                            border = new MatteBorder(activeimage,
-                                                    insets==null?0:insets.getTop(), insets==null?0:insets.getLeft(), insets==null?0:insets.getBottom(), insets==null?0:insets.getRight(),
-                                                    Integer.parseInt(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2]), Integer.parseInt(split[3]),
-                                                    "true".equals(paintCenter) || "Y".equals(paintCenter)
-                                                    , borderfill);
-                                            border.opaque = opaque;
+                                        String[] split = StringUtil.split(sourceInsets, ' ');
+                                        border = getBorder(path, insets == null ? 0 : insets.getTop(), insets == null ? 0 : insets.getLeft(), insets == null ? 0 : insets.getBottom(), insets == null ? 0 : insets.getRight(),
+                                                Integer.parseInt(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2]), Integer.parseInt(split[3]),
+                                                "true".equals(paintCenter) || "Y".equals(paintCenter), borderfill);
+                                        if (border != null) {
+                                            if (border instanceof MatteBorder) {
+                                                ((MatteBorder)border).opaque = opaque;
+                                            }
                                             newStyle.addBorder(border, st);
                                         }
                                     }
                                     else {
                                         if (path.indexOf(".9.")>0) {
-                                            Border border2 = getBorder(path);
-                                            if (border2!=null) {
-                                                newStyle.addBorder(border2, st);
+                                            border = getBorder(path);
+                                            if (border != null) {
+                                                newStyle.addBorder(border, st);
                                             }
                                         }
                                         else {
@@ -270,8 +275,8 @@ public class SynthLookAndFeel extends LookAndFeel {
                                             newStyle.addForeground(color, st);
                                         }
                                         else if ("BORDERFILL".equals(type)) {
-                                            if (border!=null) {
-                                                border.setColor(color);
+                                            if (border instanceof MatteBorder) {
+                                                ((MatteBorder)border).setColor(color);
                                             }
                                             else {
                                                 borderfill = color;

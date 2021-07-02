@@ -360,6 +360,10 @@ public class MatteBorder extends EmptyBorder {
     public void setColor(int c) {
         color =c;
     }
+
+    public int[] getImageEdgeInsets() {
+        return new int[] { imageTop, imageLeft, imageBottom, imageRight};
+    }
 }
 
 

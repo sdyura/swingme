@@ -180,7 +180,7 @@ public class Graphics2D {
                     Logger.info("going to tile a very small image "+tile+" times: src_w=" +src_w+" src_h="+src_h+" dest_w="+ dest_w +" dest_h="+dest_h );
 
                     if ( tile>30 ) {
-                      Logger.info("###########################################################");
+                      Logger.info("########################################################### " + img);
                         g.setColor( new Random().nextInt() );
                         for (int pos_x=start_x;pos_x<end_x;pos_x=pos_x+src_w) {
                             g.drawLine(pos_x, start_y, pos_x, end_y);
