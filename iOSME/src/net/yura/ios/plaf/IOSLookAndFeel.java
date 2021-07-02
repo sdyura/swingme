@@ -20,11 +20,11 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
 
     @Override
     protected Border getBorder(String path, int top, int left, int bottom, int right, int t, int l, int b, int r, boolean back, int color) {
-        MatteBorder ninePatch = (MatteBorder)super.getBorder(path, top, left, bottom, right, t, l, b, r, back, color);
-        return convertBorder(ninePatch);
+        MatteBorder border = (MatteBorder)super.getBorder(path, top, left, bottom, right, t, l, b, r, back, color);
+        return convertBorder(border);
     }
 
-    private IOSBorder convertBorder(Border border) {
+    private Border convertBorder(Border border) {
         if (border instanceof MatteBorder) {
             MatteBorder ninePatch = (MatteBorder) border;
             UIImage orgImg = ninePatch.getTileIcon().getImage().getUIImage();
@@ -32,7 +32,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
             UIImage borderImg = orgImg.resizableImageWithCapInsetsResizingMode(new UIEdgeInsets(insets[0], insets[1], insets[2], insets[3]), UIImageResizingMode.Stretch);
             return new IOSBorder(borderImg, ninePatch.getTop(), ninePatch.getLeft(), ninePatch.getBottom(), ninePatch.getRight());
         }
-        return null;
+        return border;
     }
 
     public IOSLookAndFeel() {

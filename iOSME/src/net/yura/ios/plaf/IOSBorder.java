@@ -3,6 +3,8 @@ package net.yura.ios.plaf;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.components.Component;
+import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.game.Sprite;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
@@ -25,11 +27,21 @@ public class IOSBorder extends EmptyBorder {
         CGRect rect = new CGRect(new CGPoint(tx - left, ty - top), new CGSize(width + left + right, height + top + bottom));
 
         int transform = g.getTransform();
-
         boolean same = g.getGraphics().isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(g.getGraphics().getContext());
-        resizableImage.drawInRect(rect);
+
+        if (transform == Sprite.TRANS_NONE) {
+            resizableImage.drawInRect(rect);
+        }
+        else {
+            long imageOrientation = Graphics.getUIImageOrientation(transform);
+
+
+
+
+        }
+
         if (!same) UIKit.UIGraphicsPopContext();
     }
 }

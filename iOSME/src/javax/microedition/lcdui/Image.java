@@ -174,8 +174,7 @@ public class Image {
     }
 
     public boolean isMutable() {
-        // TODO
-        throw new UnsupportedOperationException();
+        return uiImage == null || uiImage.scale() == 1.0;
     }
 
     public int getWidth() {
@@ -197,48 +196,60 @@ public class Image {
         if (bytesPerRow % 4 != 0) {
             throw new IllegalStateException("odd number of bytes per row " + bytesPerRow);
         }
-        return (int) bytesPerRow/ 4;
+        return (int) bytesPerRow / 4;
     }
 
     public Graphics getGraphics() {
-        //if (!uiImage.isMutable()) {
-        //    throw new IllegalStateException("Image is immutable");
-        //}
-
-        if (context != null) {
-            return new Graphics(context);
+        if (!isMutable()) {
+            throw new IllegalStateException("Image is immutable");
         }
 
-        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
-        context = UIKit.UIGraphicsGetCurrentContext();
-
+        loadImageIntoGraphicsContext();
         Graphics displayGraphics = new Graphics(context);
-        displayGraphics.drawImage(this, 0,0, 0);
         displayGraphics.setColor(0xFF000000);
 
+        // we set image to null, so that when we go to get the image next, we will get it out of the image context
         uiImage = null;
         return displayGraphics;
     }
 
+    private void loadImageIntoGraphicsContext() {
+        // the image has already been loaded into the context, do nothing
+        if (context != null) {
+            return;
+        }
+
+        // load the current image into the context
+        UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
+        context = UIKit.UIGraphicsGetCurrentContext();
+        uiImage.drawAtPoint(CoreGraphics.CGPointZero());
+    }
+
     public UIImage getUIImage() {
-        if (uiImage == null) {
+        // if we have a context open we need to close it
+        if (context != null) {
 
             CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
             boolean same = current != null && current.getPeer().equals(context.getPeer());
             if (!same) UIKit.UIGraphicsPushContext(context);
 
-            uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+            // we may have created a context just to get data from the image
+            // but if not, we need to get the image back from the context
             if (uiImage == null) {
-                System.out.println("WARN UIKit not returning image, context matches: " + same);
+                uiImage = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+                if (uiImage == null) {
+                    System.out.println("WARN UIKit not returning image, context matches: " + same);
 
-                CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
+                    CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
 
-                if (cgImageRef == null) {
-                    throw new IllegalStateException("failed to get image from context " + context);
+                    if (cgImageRef == null) {
+                        throw new IllegalStateException("failed to get image from context " + context);
+                    }
+
+                    uiImage = UIImage.imageWithCGImage(cgImageRef);
                 }
-
-                uiImage = UIImage.imageWithCGImage(cgImageRef);
             }
+
             UIKit.UIGraphicsEndImageContext();
             context = null;
         }
@@ -275,13 +286,13 @@ public class Image {
         }
         */
 
-        Graphics g = getGraphics();
+        loadImageIntoGraphicsContext();
 
         //CoreGraphics.CGBitmapContextGetBitsPerComponent(context); // 8
         //CoreGraphics.CGBitmapContextGetBitsPerPixel(context); // 32
         int srcScanLenght = getIntsPerRow();
 
-        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(context).getIntPtr();
         for (int c = 0; c < height; c++) {
             intPtr.copyTo((y+c) * srcScanLenght + x, rgb, offset + c * distScanLength, width);
         }
