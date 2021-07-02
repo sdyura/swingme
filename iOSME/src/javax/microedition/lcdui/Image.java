@@ -258,16 +258,23 @@ public class Image {
     }
 
     public UIImage getUIImage(int xSrc, int ySrc, int width, int height, int transform) {
-        CGRect srcRect = new CGRect(new CGPoint(xSrc, ySrc), new CGSize(width, height));
-        CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(getUIImage().CGImage(), srcRect);
+        UIImage start = getUIImage();
+        double scale = start.scale();
+        CGRect srcRect = new CGRect(new CGPoint(scale * xSrc, scale * ySrc), new CGSize(scale * width, scale * height));
+        CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(start.CGImage(), srcRect);
         UIImage transformed;
-        if (transform == Sprite.TRANS_NONE) {
+        if (transform == Sprite.TRANS_NONE && scale == 1.0) {
             transformed = UIImage.imageWithCGImage(cropped);
         }
         else {
-            transformed = UIImage.imageWithCGImageScaleOrientation(cropped, getUIImage().scale(), Graphics.getUIImageOrientation(transform));
+            transformed = UIImage.imageWithCGImageScaleOrientation(cropped, scale, Graphics.getUIImageOrientation(transform));
         }
         CoreGraphics.CGImageRelease(cropped);
+
+        if (transformed.scale() != scale || transformed.size().width() != width || transformed.size().height() != height) {
+            throw new IllegalStateException("scale is not correct " + transformed.scale() +"="+ start.scale() +" "+ transformed.size().width() +"="+ width +" "+ transformed.size().height() +"="+ height);
+        }
+
         return transformed;
     }
 
