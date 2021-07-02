@@ -1,12 +1,10 @@
 package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
-
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
-
 import apple.foundation.NSArray;
 import apple.foundation.NSDictionary;
 import apple.uikit.NSLayoutConstraint;

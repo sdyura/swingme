@@ -1,18 +1,12 @@
 package javax.microedition.lcdui;
 
-import apple.corefoundation.c.CoreFoundation;
-import apple.corefoundation.opaque.CFAttributedStringRef;
 import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGFontRef;
-import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
-import apple.coretext.c.CoreText;
-import apple.coretext.opaque.CTLineRef;
-import apple.foundation.NSAttributedString;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSString;
 import apple.uikit.UIBezierPath;
@@ -24,7 +18,6 @@ import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.NFloatPtr;
-import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ObjCRuntime;
 
@@ -303,7 +296,7 @@ public class Graphics {
         attributes.put(UIKit.NSForegroundColorAttributeName(), color);
 
         NSString string = NSString.stringWithString(str);
-        boolean same = myContextIsCurrent();
+        boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
         string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), attributes); // this method handles new lines in the text
@@ -387,14 +380,14 @@ public class Graphics {
         // we get the image first, this may close a current bitmap context
         UIImage uiImageToDraw = image.getUIImage();
 
-        boolean same = myContextIsCurrent();
+        boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
         uiImageToDraw.drawInRect(imageRect);
         if (!same) UIKit.UIGraphicsPopContext();
     }
 
-    private boolean myContextIsCurrent() {
+    public boolean isCurrentContext() {
         CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
         return current != null && current.getPeer().equals(context.getPeer());
     }
@@ -468,10 +461,28 @@ public class Graphics {
         if (nRefs > 1) {
             throw new IllegalArgumentException("Bad Anchor " + anchor);
         }
+/*
+        // this does not improve performance at all
+        if (transform == Sprite.TRANS_NONE) {
+            UIImage img = src.getUIImage();
 
+            CGRect oldClip = CoreGraphics.CGContextGetClipBoundingBox(context);
+            CGRect clip = getDestRect(anchorX, anchorY, destWidth, destHeight);
+            CoreGraphics.CGContextClipToRect(context, clip);
+
+            boolean same = isCurrentContext();
+
+            if (!same) UIKit.UIGraphicsPushContext(context);
+            img.drawInRect(getDestRect(anchorX - xSrc, anchorY - ySrc, src.getWidth(), src.getHeight()));
+            if (!same) UIKit.UIGraphicsPopContext();
+
+            CoreGraphics.CGContextResetClip(context);
+            CoreGraphics.CGContextClipToRect(context, oldClip);
+        }
+*/
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
-        boolean same = myContextIsCurrent();
+        boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
         transformed.drawInRect(getDestRect(anchorX, anchorY, destWidth, destHeight));

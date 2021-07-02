@@ -44,7 +44,7 @@ public abstract class Canvas extends Displayable {
     }
 
     public void setFullScreenMode(boolean fullScreen) {
-        // do nothing, is this possible on android?
+        // do nothing, is this possible on ios?
     }
 
     public int getGameAction(int keyCode) {
@@ -128,12 +128,20 @@ public abstract class Canvas extends Displayable {
         // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (NSThread.isMainThread_static() && !painting) {
             canvasView.setNeedsDisplayInRect(rect);
+
+            //#mdebug debug
+            if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
+            //#enddebug
         }
         else {
             NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
                 @Override
                 public void call_addOperationWithBlock() {
                     canvasView.setNeedsDisplayInRect(rect);
+
+                    //#mdebug debug
+                    if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
+                    //#enddebug
                 }
             });
         }
@@ -177,10 +185,51 @@ public abstract class Canvas extends Displayable {
         try {
             painting = true;
             paint(g);
+
+            //#mdebug debug
+            showFramesPerSec(g);
+            //#enddebug
         }
         finally {
             painting = false;
         }
+    }
+
+
+
+    // -- debug code ---
+    private long lastDrawTime;
+    private int nFrames;
+    private String fpsStr = "0.0fps";
+    private CGRect fpsRect;
+
+    private void showFramesPerSec(Graphics graphics) {
+        nFrames++;
+        long timeNow = System.currentTimeMillis();
+        long timeDiff = timeNow - lastDrawTime;
+
+        if (timeDiff > 1000) {
+            long fps = nFrames * 10000 / timeDiff;
+            fpsStr = (fps / 10) + "." + (fps % 10) + "fps";
+
+            lastDrawTime = timeNow;
+            nFrames = 0;
+        }
+
+        int x = 2;
+        int y = 5;
+
+        if (fpsRect == null) {
+            Font font = graphics.getFont();
+            int fontH = font.getHeight() + 4;
+            int fontW = font.stringWidth("99.9fps") + 4;
+            fpsRect = new CGRect(new CGPoint(x, y), new CGSize(fontW, fontH));
+        }
+
+        graphics.setColor(0xFF000000);
+        graphics.fillRect(x, y, (int) fpsRect.size().width(), (int) fpsRect.size().height());
+        graphics.setColor(0xFFFFFFFF);
+        graphics.drawString(fpsStr, x + 1, y + 1, 0);
     }
 
     public boolean hasPointerEvents() {
@@ -251,8 +300,7 @@ public abstract class Canvas extends Displayable {
     }
 
     public void serviceRepaints() {
-        throw new RuntimeException("not implemented");
-        //AndroidMeApp.getIntance().invokeAndWait(new Thread());
+        NSOperationQueue.mainQueue().waitUntilAllOperationsAreFinished();
     }
 
     public String getKeyName(int keyCode) {
