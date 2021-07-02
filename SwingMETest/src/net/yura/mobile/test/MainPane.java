@@ -14,12 +14,10 @@
  *  You should have received a copy of the GNU General Public License
  *  along with 'yura.net Swing ME'. If not, see <http://www.gnu.org/licenses/>.
  */
-
 package net.yura.mobile.test;
 
 import java.io.IOException;
 import javax.microedition.lcdui.Graphics;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Midlet;
@@ -35,7 +33,6 @@ import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.MenuBar;
-
 
 /**
  * @author Yura Mamyrin
@@ -64,6 +61,9 @@ public class MainPane extends DesktopPane {
         try {
         	if (Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
         		lookandfeel = (LookAndFeel)Class.forName("net.yura.android.plaf.AndroidLookAndFeel").newInstance();
+        	}
+        	else if (Midlet.getPlatform() == Midlet.PLATFORM_IOS) {
+        		lookandfeel = (LookAndFeel) Class.forName("net.yura.ios.plaf.IOSLookAndFeel").newInstance();
         	}
         	//else if (Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY) {
         	//	lookandfeel = (LookAndFeel)Class.forName("net.yura.blackberry.plaf.BlackBerryLookAndFeel").newInstance();

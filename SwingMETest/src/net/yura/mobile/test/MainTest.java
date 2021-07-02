@@ -3,13 +3,11 @@ package net.yura.mobile.test;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.io.InputStream;
-
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.io.Connector;
 import javax.microedition.io.InputConnection;
-
 import javax.microedition.lcdui.Canvas;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;

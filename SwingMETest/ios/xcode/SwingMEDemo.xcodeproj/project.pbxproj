@@ -12,6 +12,7 @@
 		583D44871E40B4910048FF77 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 583D44861E40B4910048FF77 /* main.cpp */; };
 		583D448A1E40B4B90048FF77 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 583D44881E40B4B90048FF77 /* Assets.xcassets */; };
 		583D448B1E40B4B90048FF77 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 583D44891E40B4B90048FF77 /* LaunchScreen.storyboard */; };
+		DE30C951268FBF750018914C /* iosmeimg in Resources */ = {isa = PBXBuildFile; fileRef = DE30C950268FBF750018914C /* iosmeimg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -47,6 +48,7 @@
 		9793DC7BCA03B1F0E1B02782 /* SwingMEDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwingMEDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7A3E898974177A2A2F0C417 /* SwingMEDemo-Test.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SwingMEDemo-Test.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC4876D3960503C5F9FA285C /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		DE30C950268FBF750018914C /* iosmeimg */ = {isa = PBXFileReference; lastKnownFileType = folder; name = iosmeimg; path = ../../../iOSME/iosmeimg; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,6 +87,7 @@
 		24D12A0CC041D52E8DD7E2AC = {
 			isa = PBXGroup;
 			children = (
+				DE30C950268FBF750018914C /* iosmeimg */,
 				4D85E57E486ED51FA34DE305 /* SwingMEDemo */,
 				73D1721AB6220D74E351DD53 /* SwingMEDemo-Test */,
 				235E336D9FBC6ED908F4C9C7 /* Frameworks */,
@@ -213,6 +216,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE30C951268FBF750018914C /* iosmeimg in Resources */,
 				583D448A1E40B4B90048FF77 /* Assets.xcassets in Resources */,
 				583D448B1E40B4B90048FF77 /* LaunchScreen.storyboard in Resources */,
 			);
