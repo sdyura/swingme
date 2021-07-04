@@ -4,6 +4,7 @@ import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGFontRef;
+import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
@@ -480,6 +481,10 @@ public class Graphics {
             CoreGraphics.CGContextClipToRect(context, oldClip);
         }
 */
+
+        // TODO if we dont need to crop, we can juse use
+        // CGAffineTransform affineTransform = getAffineTransform(transform);
+
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
         boolean same = isCurrentContext();
@@ -514,6 +519,39 @@ public class Graphics {
             default:
                 throw new IllegalArgumentException("Bad transform " + transform);
         }
+    }
+
+    public static CGAffineTransform getAffineTransform(int transform) {
+        CGAffineTransform affineTransform = CoreGraphics.CGAffineTransformIdentity();
+
+        switch (transform) {
+            case Sprite.TRANS_ROT90:
+            case Sprite.TRANS_MIRROR_ROT90:
+                affineTransform = CoreGraphics.CGAffineTransformRotate(affineTransform, Math.PI / 2);
+                break;
+            case Sprite.TRANS_ROT180:
+            case Sprite.TRANS_MIRROR_ROT180:
+                affineTransform = CoreGraphics.CGAffineTransformRotate(affineTransform, Math.PI);
+                break;
+            case Sprite.TRANS_ROT270:
+            case Sprite.TRANS_MIRROR_ROT270:
+                affineTransform = CoreGraphics.CGAffineTransformRotate(affineTransform, - Math.PI / 2);
+                break;
+        }
+
+        switch (transform) {
+            case Sprite.TRANS_MIRROR:
+            case Sprite.TRANS_MIRROR_ROT180:
+                affineTransform = CoreGraphics.CGAffineTransformScale(affineTransform, -1, 1);
+                break;
+
+            case Sprite.TRANS_MIRROR_ROT270:
+            case Sprite.TRANS_MIRROR_ROT90:
+                affineTransform = CoreGraphics.CGAffineTransformScale(affineTransform, -1, 1);
+                break;
+        }
+
+        return affineTransform;
     }
 
     public void drawRGB(int[] rgbData, int offset, int scanlength, int x, int y, int width, int height, boolean processAlpha) {

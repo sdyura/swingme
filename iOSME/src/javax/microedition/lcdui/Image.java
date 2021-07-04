@@ -271,7 +271,7 @@ public class Image {
         }
         CoreGraphics.CGImageRelease(cropped);
 
-        if (transformed.scale() != scale || transformed.size().width() != width || transformed.size().height() != height) {
+        if (transformed.scale() != scale || (transformed.size().width() != width && transformed.size().width() != height)) {
             throw new IllegalStateException("scale is not correct " + transformed.scale() +"="+ start.scale() +" "+ transformed.size().width() +"="+ width +" "+ transformed.size().height() +"="+ height);
         }
 
