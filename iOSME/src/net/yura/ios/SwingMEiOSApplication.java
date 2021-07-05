@@ -120,6 +120,15 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String osVersion = NSProcessInfo.processInfo().operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
+
+        NSDictionary<String, String> environment = NSProcessInfo.processInfo().environment();
+        String environmentDebug = environment.get("DEBUG");
+
+        NSArray<String> arguments = NSProcessInfo.processInfo().arguments();
+        if (arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) {
+            System.setProperty("debug", "true");
+        }
+
         System.out.println("Running app from " + mainBundle.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));

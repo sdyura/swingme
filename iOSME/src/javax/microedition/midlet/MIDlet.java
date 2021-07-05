@@ -2,7 +2,11 @@ package javax.microedition.midlet;
 
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
+import javax.microedition.lcdui.Display;
+
 import apple.c.Globals;
+import apple.foundation.NSOperationQueue;
+import apple.foundation.NSThread;
 import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
 import apple.uikit.UIApplication;
@@ -119,12 +123,20 @@ public abstract class MIDlet {
                 throw new UnsupportedOperationException();
             }
             else if (url.equals("wakelock://true")) {
-                throw new UnsupportedOperationException();
-            	// TODO wake lock
+                callOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        UIApplication.sharedApplication().setIdleTimerDisabled(true);
+                    }
+                });
             }
             else if (url.equals("wakelock://false")) {
-                throw new UnsupportedOperationException();
-                // TODO wake lock
+                callOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        UIApplication.sharedApplication().setIdleTimerDisabled(false);
+                    }
+                });
             }
             else if (url.startsWith("geo:")) {
                 throw new UnsupportedOperationException();
@@ -155,6 +167,15 @@ public abstract class MIDlet {
         }
 
         return false;
+    }
+
+    private void callOnMainThread(Runnable thing) {
+        if (NSThread.isMainThread_static()) {
+            thing.run();
+        }
+        else {
+            Display.getDisplay(this).callSerially(thing);
+        }
     }
 
     public String getAppProperty(String key) {
