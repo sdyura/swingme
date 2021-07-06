@@ -11,6 +11,7 @@ import apple.uikit.NSLayoutConstraint;
 import apple.uikit.UIColor;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
+import apple.uikit.enums.UIStatusBarStyle;
 
 public class AppController extends UIViewController {
 
@@ -31,6 +32,11 @@ public class AppController extends UIViewController {
 
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
         display.setController(this);
+    }
+
+    @Override
+    public long preferredStatusBarStyle() {
+        return UIStatusBarStyle.BlackOpaque;
     }
 
     public void setRendererView(UIView renderer) {

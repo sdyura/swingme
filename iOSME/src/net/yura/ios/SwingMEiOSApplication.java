@@ -68,30 +68,26 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     @Override
     public boolean applicationDidFinishLaunchingWithOptions(UIApplication application, NSDictionary launchOptions) {
         UIViewController vc = AppController.alloc().init();
+
+        // TODO do we need this? will this be used to open an internal browser?
         UINavigationController navigationController = UINavigationController.alloc().init();
         navigationController.setNavigationBarHidden(true);
         navigationController.initWithRootViewController(vc);
 
         UIScreen screen = UIScreen.mainScreen();
-
-        //CGRect statusBar = application.statusBarFrame();
-        CGRect bounds = screen.bounds();
-        window = UIWindow.alloc().initWithFrame(bounds);
-
+        window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
 
-        window.makeKeyAndVisible();
-
+        // setup and launch swingme app
         setupSystemProperties();
-
         NSBundle mainBundle = NSBundle.mainBundle();
         String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
-
         if (mainClass == null) {
             throw new IllegalStateException("'SwingME.Main.Class' not set in app 'info.plist'");
         }
+        startSwingMEApp(mainClass); // swingme canvas (DesktopPane) is created and set when the main class is instantiated
 
-        startSwingMEApp(mainClass);
+        window.makeKeyAndVisible(); // this will call AppController.viewDidLoad
 
         return true;
     }
