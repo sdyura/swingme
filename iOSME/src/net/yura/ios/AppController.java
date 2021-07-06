@@ -29,9 +29,6 @@ public class AppController extends UIViewController {
     public void viewDidLoad() {
         super.viewDidLoad();
 
-        // TODO is this needed?
-        view().setBackgroundColor(UIColor.whiteColor());
-
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
         display.setController(this);
     }
@@ -39,18 +36,9 @@ public class AppController extends UIViewController {
     public void setRendererView(UIView renderer) {
         this.renderer = renderer;
         view().addSubview(renderer);
-
         renderer.setTranslatesAutoresizingMaskIntoConstraints(false);
-        NSDictionary views = NSDictionary.dictionaryWithObjectForKey(renderer, "renderer");
-        NSArray constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
-                "|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
-        view().addConstraints(constrs);
-        constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
-                "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
-        view().addConstraints(constrs);
-        view().layoutSubviews();
 
-        /*
+/*
         NSLayoutConstraint constraint;
         constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
                 view(), NSLayoutAttribute.Left, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Left, 1.0, 0);
@@ -64,7 +52,24 @@ public class AppController extends UIViewController {
         constraint = NSLayoutConstraint.constraintWithItemAttributeRelatedByToItemAttributeMultiplierConstant(
                 view(), NSLayoutAttribute.Bottom, NSLayoutRelation.Equal, customView, NSLayoutAttribute.Bottom, 1.0, 0);
         view().addConstraint(constraint);
-         */
+*/
+
+/*
+        NSDictionary views = NSDictionary.dictionaryWithObjectForKey(renderer, "renderer");
+        NSArray constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
+                "|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
+        view().addConstraints(constrs);
+        constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
+                "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
+        view().addConstraints(constrs);
+*/
+
+        renderer.bottomAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().bottomAnchor()).setActive(true);
+        renderer.topAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().topAnchor()).setActive(true);
+        renderer.rightAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().rightAnchor()).setActive(true);
+        renderer.leftAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().leftAnchor()).setActive(true);
+
+        view().layoutSubviews();
     }
 
     @Override
@@ -76,7 +81,6 @@ public class AppController extends UIViewController {
         if (displayable instanceof Canvas) {
             ((Canvas)displayable).fireShowNotify();
         }
-
     }
 
     @Override

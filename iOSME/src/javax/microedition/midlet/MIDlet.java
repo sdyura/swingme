@@ -3,7 +3,6 @@ package javax.microedition.midlet;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
 import javax.microedition.lcdui.Display;
-
 import apple.c.Globals;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSThread;
