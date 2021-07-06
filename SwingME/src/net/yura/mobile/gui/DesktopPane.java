@@ -143,6 +143,7 @@ public class DesktopPane extends Canvas implements Runnable {
     public boolean HIDDEN_MENU; // on old android and blackberry the menu and back are hardware buttons
     public boolean HIDDEN_BACK;
     public boolean GRID_MENU; // on old android
+    public boolean DEFAULT_NO_FOCUS;
 
     // object variables
     protected Midlet midlet;
@@ -199,6 +200,7 @@ public class DesktopPane extends Canvas implements Runnable {
         VERY_BIG_SCREEN = platform == Midlet.PLATFORM_ME4SE;
         MAX_CLOSE_BUTTONS = platform == Midlet.PLATFORM_ME4SE;
         IPHONE_SCROLL = platform != Midlet.PLATFORM_ME4SE;
+        DEFAULT_NO_FOCUS = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS;
 
         QWERTY_KAYPAD = platform == Midlet.PLATFORM_ME4SE || platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS || (platform == Midlet.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
 

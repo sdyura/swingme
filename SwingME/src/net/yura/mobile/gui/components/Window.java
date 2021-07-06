@@ -92,7 +92,7 @@ public class Window extends Panel {
 
                 // on android this call can return null even if there are components to focus
                 // as on android no components are focused by defualt
-                if (Midlet.getPlatform()!=Midlet.PLATFORM_ANDROID) {
+                if (!DesktopPane.getDesktopPane().DEFAULT_NO_FOCUS) {
                     breakOutAction(null,Canvas.DOWN,false,false);
                 }
             }
@@ -105,7 +105,7 @@ public class Window extends Panel {
          * @see java.awt.KeyboardFocusManager#clearGlobalFocusOwner() KeyboardFocusManager.clearGlobalFocusOwner
          */
         public void setNothingFocused() {
-            if (Midlet.getPlatform()==Midlet.PLATFORM_ANDROID) {
+            if (DesktopPane.getDesktopPane().DEFAULT_NO_FOCUS) {
                 // we have to use mostRecentFocusOwner here as the window may have lost focus by now
                 // as the button could have opened a new window, and focusOwner could be returning null
                 Component f = getMostRecentFocusOwner();
