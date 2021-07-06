@@ -1,5 +1,8 @@
 package android.graphics;
 
+import apple.coreimage.CIFilter;
+import apple.coreimage.CIVector;
+
 public class ColorMatrix {
     private final float[] mArray = new float[20];
 
@@ -177,4 +180,25 @@ public class ColorMatrix {
 
         return (int)value;
     }
+
+
+    public CIFilter toCIFilter() {
+
+        CIFilter filter = CIFilter.filterWithName("CIColorMatrix");
+        CIVector rVector = CIVector.vectorWithXYZW(mArray[0],mArray[1],mArray[2],mArray[3]);
+        CIVector gVector = CIVector.vectorWithXYZW(mArray[5],mArray[6],mArray[7],mArray[8]);
+        CIVector bVector = CIVector.vectorWithXYZW(mArray[10],mArray[11],mArray[12],mArray[13]);
+        CIVector aVector = CIVector.vectorWithXYZW(mArray[15],mArray[16],mArray[17],mArray[18]);
+        CIVector inputBiasVector = CIVector.vectorWithXYZW(mArray[4],mArray[9],mArray[14],mArray[19]);
+
+        filter.setDefaults();
+        filter.setValueForKey(rVector, "inputRVector");
+        filter.setValueForKey(gVector, "inputGVector");
+        filter.setValueForKey(bVector, "inputBVector");
+        filter.setValueForKey(aVector, "inputAVector");
+        filter.setValueForKey(inputBiasVector, "inputBiasVector");
+
+        return filter;
+    }
+
 }

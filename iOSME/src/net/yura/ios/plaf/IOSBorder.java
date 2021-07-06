@@ -25,20 +25,20 @@ public class IOSBorder extends EmptyBorder {
 
     @Override
     public void paintBorder(Component c, Graphics2D g, int width, int height) {
-        int tx = g.getGraphics().getTranslateX();
-        int ty = g.getGraphics().getTranslateY();
-
         int transform = g.getTransform();
-        boolean same = g.getGraphics().isCurrentContext();
-        CGContextRef context = g.getGraphics().getContext();
-
-        if (!same) UIKit.UIGraphicsPushContext(context);
 
         if (transform == Sprite.TRANS_NONE) {
-            CGRect rect = new CGRect(new CGPoint(tx - left, ty - top), new CGSize(width + left + right, height + top + bottom));
-            resizableImage.drawInRect(rect);
+            g.getGraphics().drawImage(resizableImage, - left, - top, width + left + right, height + top + bottom);
         }
         else {
+            int tx = g.getGraphics().getTranslateX();
+            int ty = g.getGraphics().getTranslateY();
+
+            boolean same = g.getGraphics().isCurrentContext();
+            CGContextRef context = g.getGraphics().getContext();
+
+            if (!same) UIKit.UIGraphicsPushContext(context);
+
             CGRect rect = new CGRect(new CGPoint( - left, - top), new CGSize(width + left + right, height + top + bottom));
             CGAffineTransform affineTransform = Graphics.getAffineTransform(transform);
 
@@ -49,8 +49,8 @@ public class IOSBorder extends EmptyBorder {
 
             CoreGraphics.CGContextConcatCTM(context, CoreGraphics.CGAffineTransformInvert(affineTransform));
             CoreGraphics.CGContextTranslateCTM(context, -tx, -ty);
-        }
 
-        if (!same) UIKit.UIGraphicsPopContext();
+            if (!same) UIKit.UIGraphicsPopContext();
+        }
     }
 }

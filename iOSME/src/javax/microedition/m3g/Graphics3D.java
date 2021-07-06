@@ -52,19 +52,7 @@ public final class Graphics3D {
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
         }
         else {
-            UIImage image = background.getImage().getImage().getUIImage();
-            CGContextRef context = targetGraphics.getContext();
-            int tx = targetGraphics.getTranslateX();
-            int ty = targetGraphics.getTranslateY();
-
-            CGRect imageRect = new CGRect(new CGPoint(tx+vpX, ty+vpY), new CGSize(vpW, vpH));
-
-            CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
-            boolean same = current.getPeer().equals(context.getPeer());
-
-            if (!same) UIKit.UIGraphicsPushContext(context);
-            image.drawInRect(imageRect);
-            if (!same) UIKit.UIGraphicsPopContext();
+            targetGraphics.drawImage(background.getImage().getImage().getUIImage(), vpX, vpY,vpW, vpH);
         }
     }
 

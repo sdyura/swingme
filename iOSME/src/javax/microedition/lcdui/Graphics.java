@@ -8,6 +8,7 @@ import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
+import apple.coreimage.CIFilter;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSString;
 import apple.uikit.UIBezierPath;
@@ -343,9 +344,9 @@ public class Graphics {
         drawString(new String(carr), x, y, anchor); // as we send to a public method we do not need to add tx and ty
     }
 
+    private CIFilter filter;
     public void setColorMatrix(ColorMatrix cm) {
-        //throw new UnsupportedOperationException();
-        //paint.setColorFilter( cm==null?null:new ColorMatrixColorFilter(cm) );
+        filter = cm == null ? null : cm.toCIFilter();
     }
 
     public void drawImage(Image image, int x, int y, int anchor) {
@@ -376,15 +377,24 @@ public class Graphics {
             ay = y - image.getHeight();
         }
 
-        CGRect imageRect = getDestRect(ax, ay, image.getWidth(), image.getHeight());
-
         // we get the image first, this may close a current bitmap context
         UIImage uiImageToDraw = image.getUIImage();
+        drawImage(uiImageToDraw, ax, ay, image.getWidth(), image.getHeight());
+    }
 
+    public void drawImage(UIImage image, int x, int y, int width, int height) {
+        CGRect imageRect = getDestRect(x, y, width, height);
         boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
-        uiImageToDraw.drawInRect(imageRect);
+
+        if (filter != null) {
+            Image.drawInRect(context, image, imageRect, filter);
+        }
+        else {
+            image.drawInRect(imageRect);
+        }
+
         if (!same) UIKit.UIGraphicsPopContext();
     }
 
@@ -482,16 +492,12 @@ public class Graphics {
         }
 */
 
-        // TODO if we dont need to crop, we can juse use
+        // TODO if we dont need to crop, we can just use
         // CGAffineTransform affineTransform = getAffineTransform(transform);
 
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
-        boolean same = isCurrentContext();
-
-        if (!same) UIKit.UIGraphicsPushContext(context);
-        transformed.drawInRect(getDestRect(anchorX, anchorY, destWidth, destHeight));
-        if (!same) UIKit.UIGraphicsPopContext();
+        drawImage(transformed, anchorX, anchorY, destWidth, destHeight);
     }
 
     /**
