@@ -25,6 +25,7 @@ import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.KeyEvent;
+import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.layout.BoxLayout;
 import net.yura.mobile.gui.layout.FlowLayout;
 import net.yura.mobile.gui.layout.GridBagConstraints;
@@ -228,7 +229,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         }
 
 
-        int space = dp.getWidth() - 12 - scroll.getBarThickness(); // padding
+        Border dialogInsets = getInsets();
+        int space = dp.getWidth() - 12 - scroll.getBarThickness() - dialogInsets.getLeft() - dialogInsets.getRight(); // padding
         if (dp.VERY_BIG_SCREEN) {
             icon.workoutPreferredSize();
             space = space - icon.getWidthWithBorder();
@@ -239,7 +241,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         if (txt.startsWith("<html>")) {
             TextPane tp = new TextPane();
             tp.setText(txt);
-            tp.setPreferredSize(space, -1);
+            Border tpInsets = tp.getInsets();
+            tp.setPreferredSize(space - tpInsets.getLeft() - tpInsets.getRight(), -1);
             return tp;
         }
 
@@ -257,7 +260,10 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         tmp2.setLineWrap(true);
         tmp2.setFocusable(false);
         tmp2.setText(txt);
-        tmp2.setPreferredSize( space, -1 );
+
+        Border taInsets = tmp2.getInsets();
+
+        tmp2.setPreferredSize(space - taInsets.getLeft() - taInsets.getRight(), -1 );
         return tmp2;
     }
 
