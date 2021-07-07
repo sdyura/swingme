@@ -9,7 +9,7 @@ import javax.microedition.media.MediaException;
 import apple.foundation.NSData;
 import apple.uikit.c.UIKit;
 
-public class iOSJpegEncoder implements MediaProcessor, ImageFormatControl {
+public class iOSImageEncoder implements MediaProcessor, ImageFormatControl {
 
     String format;
     Image image;
