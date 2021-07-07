@@ -7,24 +7,14 @@ import java.io.OutputStream;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
-import org.moe.natj.general.ptr.ConstIntPtr;
 import org.moe.natj.general.ptr.IntPtr;
-import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-import apple.corefoundation.opaque.CFDataRef;
 import apple.coregraphics.opaque.CGContextRef;
-import apple.coregraphics.opaque.CGDataProviderRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
-import apple.coreimage.CIContext;
-import apple.coreimage.CIFilter;
-import apple.coreimage.CIImage;
-import apple.coreimage.CIVector;
-import apple.coreimage.c.CoreImage;
 import apple.foundation.NSData;
-import apple.foundation.NSDictionary;
 import apple.uikit.UIImage;
 import apple.uikit.c.UIKit;
 import apple.coregraphics.c.CoreGraphics;
@@ -319,29 +309,6 @@ public class Image {
     }
 
     public static void filter(Image source, Image bm, ColorMatrix cm) {
-        Graphics dist = bm.getGraphics();
-        UIImage src = source.getUIImage();
-        drawInRect(dist.getContext(), src, new CGRect(CoreGraphics.CGPointZero(), src.size()), cm.toCIFilter());
-    }
-
-    public static void drawInRect(CGContextRef context, UIImage uiImageToDraw, CGRect inRect, CIFilter filter) {
-        filter.setValueForKey(CIImage.imageWithCGImage(uiImageToDraw.CGImage()), CoreImage.kCIInputImageKey());
-
-        CIImage output = filter.outputImage();
-        if (output == null) {
-            //uiImageToDraw.drawInRect(inRect);
-            //if (true) return;
-
-            throw new IllegalStateException("outputImage is null");
-        }
-
-        //CGImageRef cgImage = CIContext.alloc().init().createCGImageFromRect(output, output.extent());
-        //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
-
-        CIContext c = CIContext.contextWithCGContextOptions(context, null);
-        c.drawImageInRectFromRect(output, inRect, output.extent());
-
-        // remove the image from the filter
-        //filter.setNilValueForKey(CoreImage.kCIInputImageKey());
+        bm.getGraphics().drawInRect(source.getUIImage(), 0, 0, source.getWidth(), source.getHeight(), cm.toCIFilter());
     }
 }

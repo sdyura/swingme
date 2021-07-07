@@ -8,9 +8,13 @@ import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
+import apple.coreimage.CIContext;
 import apple.coreimage.CIFilter;
+import apple.coreimage.CIImage;
+import apple.coreimage.c.CoreImage;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSString;
+import apple.imageio.enums.CGImagePropertyOrientation;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.UIImage;
@@ -379,21 +383,59 @@ public class Graphics {
 
         // we get the image first, this may close a current bitmap context
         UIImage uiImageToDraw = image.getUIImage();
-        drawImage(uiImageToDraw, ax, ay, image.getWidth(), image.getHeight());
+        drawInRect(uiImageToDraw, ax, ay, image.getWidth(), image.getHeight());
     }
 
-    public void drawImage(UIImage image, int x, int y, int width, int height) {
-        CGRect imageRect = getDestRect(x, y, width, height);
+    public void drawInRect(UIImage image, int x, int y, int width, int height) {
+        if (filter != null) {
+            drawInRect(image, x, y, width, height, filter);
+        }
+        else {
+            boolean same = isCurrentContext();
+            if (!same) UIKit.UIGraphicsPushContext(context);
+            image.drawInRect(getDestRect(x, y, width, height));
+            if (!same) UIKit.UIGraphicsPopContext();
+        }
+    }
+
+    public void drawInRect(UIImage uiImageToDraw, int x, int y, int width, int height, CIFilter filter) {
+        CGRect inRect = getDestRect(x, y, width, height);
+
+        // uiImageToDraw.CIImage() does not seem to work here
+        filter.setValueForKey(CIImage.imageWithCGImage(uiImageToDraw.CGImage()), CoreImage.kCIInputImageKey());
+
+        CIImage output = filter.outputImage();
+        if (output == null) {
+            throw new IllegalStateException("outputImage is null");
+        }
+
+        // drawImageInRectFromRect defaults to drawing upside down, to avoid this we flip the image
+        // not sure whats difference between imageByApplyingOrientation and imageByApplyingCGOrientation
+        output = output.imageByApplyingOrientation(CGImagePropertyOrientation.DownMirrored);
+
+        //CGImageRef cgImage = CIContext.alloc().init().createCGImageFromRect(output, output.extent());
+        //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
+
+        CIContext c = CIContext.contextWithCGContextOptions(context, null);
+        c.drawImageInRectFromRect(output, inRect, output.extent());
+
+        // TODO remove the image from the filter, this does not work
+        //filter.setNilValueForKey(CoreImage.kCIInputImageKey());
+    }
+
+    public void drawInRect(UIImage uiImageToDraw, int x, int y, int width, int height, CGAffineTransform affineTransform) {
+        CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(width, height));
         boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
 
-        if (filter != null) {
-            Image.drawInRect(context, image, imageRect, filter);
-        }
-        else {
-            image.drawInRect(imageRect);
-        }
+        CoreGraphics.CGContextTranslateCTM(context, tx, ty);
+        CoreGraphics.CGContextConcatCTM(context, affineTransform);
+
+        uiImageToDraw.drawInRect(rect);
+
+        CoreGraphics.CGContextConcatCTM(context, CoreGraphics.CGAffineTransformInvert(affineTransform));
+        CoreGraphics.CGContextTranslateCTM(context, -tx, -ty);
 
         if (!same) UIKit.UIGraphicsPopContext();
     }
@@ -497,7 +539,7 @@ public class Graphics {
 
         UIImage transformed = src.getUIImage(xSrc, ySrc, width, height, transform);
 
-        drawImage(transformed, anchorX, anchorY, destWidth, destHeight);
+        drawInRect(transformed, anchorX, anchorY, destWidth, destHeight);
     }
 
     /**

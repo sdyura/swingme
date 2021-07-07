@@ -1,8 +1,12 @@
 package android.graphics;
 
+import java.util.Arrays;
 import apple.coreimage.CIFilter;
 import apple.coreimage.CIVector;
 
+/**
+ * class "borrowed" from AOSP
+ */
 public class ColorMatrix {
     private final float[] mArray = new float[20];
 
@@ -23,13 +27,9 @@ public class ColorMatrix {
     }
 
     public void reset() {
-        float[] a = this.mArray;
-
-        for(int i = 19; i > 0; --i) {
-            a[i] = 0.0F;
-        }
-
-        a[0] = a[6] = a[12] = a[18] = 1.0F;
+        final float[] a = mArray;
+        Arrays.fill(a, 0);
+        a[0] = a[6] = a[12] = a[18] = 1;
     }
 
     public void set(ColorMatrix src) {
@@ -159,28 +159,22 @@ public class ColorMatrix {
         m[12] = 0.0F;
     }
 
-    public int filterRGB(int x, int y, int rgb) {
-        int R = rgb >> 16 & 255;
-        int G = rgb >> 8 & 255;
-        int B = rgb >> 0 & 255;
-        int A = rgb >> 24 & 255;
-        int r = clamp(this.mArray[0] * (float)R + this.mArray[1] * (float)G + this.mArray[2] * (float)B + this.mArray[3] * (float)A + this.mArray[4]);
-        int g = clamp(this.mArray[5] * (float)R + this.mArray[6] * (float)G + this.mArray[7] * (float)B + this.mArray[8] * (float)A + this.mArray[9]);
-        int b = clamp(this.mArray[10] * (float)R + this.mArray[11] * (float)G + this.mArray[12] * (float)B + this.mArray[13] * (float)A + this.mArray[14]);
-        int a = clamp(this.mArray[15] * (float)R + this.mArray[16] * (float)G + this.mArray[17] * (float)B + this.mArray[18] * (float)A + this.mArray[19]);
-        return (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | (b & 255) << 0;
-    }
-
-    private static int clamp(float value) {
-        if(value < 0.0F) {
-            value = 0.0F;
-        } else if(value > 255.0F) {
-            value = 255.0F;
+    @Override
+    public boolean equals(Object obj) {
+        // if (obj == this) return true; -- NaN value would mean matrix != itself
+        if (!(obj instanceof ColorMatrix)) {
+            return false;
         }
 
-        return (int)value;
+        // we don't use Arrays.equals(), since that considers NaN == NaN
+        final float[] other = ((ColorMatrix) obj).mArray;
+        for (int i = 0; i < 20; i++) {
+            if (other[i] != mArray[i]) {
+                return false;
+            }
+        }
+        return true;
     }
-
 
     public CIFilter toCIFilter() {
 
@@ -199,5 +193,4 @@ public class ColorMatrix {
 
         return filter;
     }
-
 }

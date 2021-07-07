@@ -5,14 +5,7 @@ import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.components.Component;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.game.Sprite;
-import apple.coregraphics.c.CoreGraphics;
-import apple.coregraphics.opaque.CGContextRef;
-import apple.coregraphics.struct.CGAffineTransform;
-import apple.coregraphics.struct.CGPoint;
-import apple.coregraphics.struct.CGRect;
-import apple.coregraphics.struct.CGSize;
 import apple.uikit.UIImage;
-import apple.uikit.c.UIKit;
 
 public class IOSBorder extends EmptyBorder {
 
@@ -28,29 +21,10 @@ public class IOSBorder extends EmptyBorder {
         int transform = g.getTransform();
 
         if (transform == Sprite.TRANS_NONE) {
-            g.getGraphics().drawImage(resizableImage, - left, - top, width + left + right, height + top + bottom);
+            g.getGraphics().drawInRect(resizableImage, - left, - top, width + left + right, height + top + bottom);
         }
         else {
-            int tx = g.getGraphics().getTranslateX();
-            int ty = g.getGraphics().getTranslateY();
-
-            boolean same = g.getGraphics().isCurrentContext();
-            CGContextRef context = g.getGraphics().getContext();
-
-            if (!same) UIKit.UIGraphicsPushContext(context);
-
-            CGRect rect = new CGRect(new CGPoint( - left, - top), new CGSize(width + left + right, height + top + bottom));
-            CGAffineTransform affineTransform = Graphics.getAffineTransform(transform);
-
-            CoreGraphics.CGContextTranslateCTM(context, tx, ty);
-            CoreGraphics.CGContextConcatCTM(context, affineTransform);
-
-            resizableImage.drawInRect(rect);
-
-            CoreGraphics.CGContextConcatCTM(context, CoreGraphics.CGAffineTransformInvert(affineTransform));
-            CoreGraphics.CGContextTranslateCTM(context, -tx, -ty);
-
-            if (!same) UIKit.UIGraphicsPopContext();
+            g.getGraphics().drawInRect(resizableImage, - left, - top, width + left + right, height + top + bottom, Graphics.getAffineTransform(transform));
         }
     }
 }

@@ -3,12 +3,6 @@ package javax.microedition.m3g;
 import java.util.Hashtable;
 
 import javax.microedition.lcdui.Graphics;
-import apple.coregraphics.opaque.CGContextRef;
-import apple.coregraphics.struct.CGPoint;
-import apple.coregraphics.struct.CGRect;
-import apple.coregraphics.struct.CGSize;
-import apple.uikit.UIImage;
-import apple.uikit.c.UIKit;
 
 public final class Graphics3D {
 
@@ -52,7 +46,7 @@ public final class Graphics3D {
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
         }
         else {
-            targetGraphics.drawImage(background.getImage().getImage().getUIImage(), vpX, vpY,vpW, vpH);
+            targetGraphics.drawInRect(background.getImage().getImage().getUIImage(), vpX, vpY, vpW, vpH);
         }
     }
 
