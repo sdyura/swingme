@@ -1439,7 +1439,9 @@ public class DesktopPane extends Canvas implements Runnable {
                         pointerComponent.processMouseEvent(CANCEL, x, y, keypad);
                         pointerComponent = null;
 
-                        currentWindow.setNothingFocused();
+                        if (DEFAULT_NO_FOCUS) {
+                            currentWindow.setNothingFocused();
+                        }
                     }
                 }
 
@@ -1493,7 +1495,9 @@ public class DesktopPane extends Canvas implements Runnable {
 
                 if (type == RELEASED || type==CANCEL) {
 
-                    currentWindow.setNothingFocused();
+                    if (DEFAULT_NO_FOCUS) {
+                        currentWindow.setNothingFocused();
+                    }
 
                     pointerScrollPane = null;
                     pointerComponent = null;

@@ -100,18 +100,15 @@ public class Window extends Panel {
         }
 
         /**
-         * this is a internal method, do not call this
-         * on android it removes focus, other platforms it does nothing, as you can not have nothing focused on them
+         * this is a internal method, do not call this, as you can not have nothing focused on them
          * @see java.awt.KeyboardFocusManager#clearGlobalFocusOwner() KeyboardFocusManager.clearGlobalFocusOwner
          */
         public void setNothingFocused() {
-            if (DesktopPane.getDesktopPane().DEFAULT_NO_FOCUS) {
-                // we have to use mostRecentFocusOwner here as the window may have lost focus by now
-                // as the button could have opened a new window, and focusOwner could be returning null
-                Component f = getMostRecentFocusOwner();
-                if (f!=null && !(f instanceof TextComponent)) {
-                    setFocusedComponent(null);
-                }
+            // we have to use mostRecentFocusOwner here as the window may have lost focus by now
+            // as the button could have opened a new window, and focusOwner could be returning null
+            Component f = getMostRecentFocusOwner();
+            if (f != null && !(f instanceof TextComponent)) {
+                setFocusedComponent(null);
             }
         }
 
