@@ -13,6 +13,7 @@
 
     <style id="tooltip">
       <state>
+        <color type="FOREGROUND" value="#000000"/>
         <color type="BACKGROUND" value="#FFFFFF"/>
       </state>
     </style>
