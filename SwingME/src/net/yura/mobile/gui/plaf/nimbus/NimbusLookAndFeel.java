@@ -134,6 +134,8 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         Border title = new NimbusBorder(titleSettings);
         setUIDefault("TitleBar.border", title);
         setUIDefault("TitleBar.background", noColor);
+        setUIDefault("InternalFrameTitlePane.border", title);
+        setUIDefault("InternalFrameTitlePane.background", noColor);
 
         // MenuBar
         Vector menuSettings = new Vector();
