@@ -40,6 +40,7 @@ public class Image {
             throw new NullPointerException();
         }
         this.context = context;
+        CoreGraphics.CGContextRetain(context);
     }
 
     public static Image createImage(String resource) throws IOException {
@@ -218,6 +219,8 @@ public class Image {
         // load the current image into the context
         UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
         context = UIKit.UIGraphicsGetCurrentContext();
+        CoreGraphics.CGContextRetain(context);
+
         uiImage.drawAtPoint(CoreGraphics.CGPointZero());
     }
 
@@ -247,6 +250,7 @@ public class Image {
             }
 
             UIKit.UIGraphicsEndImageContext();
+            CoreGraphics.CGContextRelease(context);
             context = null;
         }
 
