@@ -30,6 +30,9 @@
         <imagePainter path="/iosmeimg/highlight.png" sourceInsets="12 10 11 10" paintCenter="false"/>
         <color type="BORDERFILL" value="#8f9dac"/>
       </state>
+      <state value="DISABLED">
+        <color type="FOREGROUND" value="#808080"/>
+      </state>
     </style>
     <bind style="button" key="Button"/>
 
