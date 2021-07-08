@@ -29,6 +29,7 @@ import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
+import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.StringUtil;
 import net.yura.mobile.io.kxml2.KXmlParser;
@@ -175,7 +176,15 @@ public class SynthLookAndFeel extends LookAndFeel {
 
                     if ("state".equals(name)) {
 
-                        int st = workOutState( parser.getAttributeValue(null, "value") );
+                        String stateValue = parser.getAttributeValue(null, "value");
+                        int st = workOutState(stateValue);
+
+                        // if ENABLED is specified, we want it to apply to all but disabled, so we add fallthrough disabled defaults
+                        if (stateValue != null && stateValue.indexOf("ENABLED") != -1) {
+                             newStyle.addBorder(insets == null ? Component.empty : insets, Style.DISABLED);
+                             newStyle.addForeground(Style.NO_COLOR, Style.DISABLED);
+                             newStyle.addBackground(Style.NO_COLOR, Style.DISABLED);
+                        }
 
                         // vars local to this state
                         int borderfill=Style.NO_COLOR;
