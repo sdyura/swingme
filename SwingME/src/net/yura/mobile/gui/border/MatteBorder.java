@@ -34,13 +34,17 @@ import net.yura.mobile.util.Properties;
  */
 public class MatteBorder extends EmptyBorder {
 
-    private Icon activeimage;
+    protected int color;
+    protected Icon tileIcon;
+
+    // for synth imagePainter
     private int imageTop;
     private int imageBottom;
     private int imageRight;
     private int imageLeft;
-    private boolean back;
-    private int color;
+
+    public boolean paintCenter;
+    public boolean opaque = true;
 
     /**
      * @param top the top inset of the border
@@ -65,8 +69,8 @@ public class MatteBorder extends EmptyBorder {
          */
         public MatteBorder(int top, int left, int bottom, int right, Icon tileIcon) {
               super(top,left,bottom,right);
-              activeimage = tileIcon;
-              back=true;
+              this.tileIcon = tileIcon;
+              paintCenter = true;
         }
 
 
@@ -204,15 +208,14 @@ public class MatteBorder extends EmptyBorder {
 
 	}
 
-        public boolean opaque=true;
         public MatteBorder(Icon i, int top, int left, int bottom, int right, int t, int l, int b, int r, boolean back, int color) {
             super(top,left,bottom,right);
-            activeimage = i;
+            tileIcon = i;
             imageTop=t;
             imageLeft=l;
             imageBottom=b;
             imageRight=r;
-            this.back=back;
+            this.paintCenter = back;
             this.color=color;
 
             //#mdebug debug
@@ -220,7 +223,6 @@ public class MatteBorder extends EmptyBorder {
                 Logger.debug("[WARN] MatteBorder created with filling background with tiled image set to true, this should be avoided unless a textured background is needed");
             }
             //#enddebug
-
         }
 
         /**
@@ -228,10 +230,8 @@ public class MatteBorder extends EmptyBorder {
          * @see javax.swing.border.MatteBorder#getTileIcon() MatteBorder.getTileIcon
          */
         public Icon getTileIcon() {
-            return activeimage;
+            return tileIcon;
         }
-
-
 
         /**
          * @param c
@@ -242,10 +242,10 @@ public class MatteBorder extends EmptyBorder {
          */
         public void paintBorder(Component c, Graphics2D g, int width,int height) {
 
-            if (activeimage==null) {
+            if (tileIcon ==null) {
                 // color can NOT be Style.NO_COLOR here
                 g.setColor(color);
-                if (back) {
+                if (paintCenter) {
                     g.fillRect(-left, -top, width+left+right, height+top+bottom);
                 }
                 else {
@@ -256,7 +256,7 @@ public class MatteBorder extends EmptyBorder {
                 }
             }
             // we will have a image, but its not loaded yet or we can not use it for some reason
-            else if (activeimage.getImage() == null) {
+            else if (tileIcon.getImage() == null) {
                 if (color!=Style.NO_COLOR) {
                     g.setColor(color);
                     g.fillRect(-left, -top, width+left+right, height+top+bottom);
@@ -264,15 +264,15 @@ public class MatteBorder extends EmptyBorder {
             }
             else {
 
-                int imageWidth=activeimage.getIconWidth();
-                int imageHeight=activeimage.getIconHeight();
+                int imageWidth = tileIcon.getIconWidth();
+                int imageHeight = tileIcon.getIconHeight();
 
                 int topDiff = imageTop-top;
                 int rightDiff= imageRight-right;
                 int leftDiff= imageLeft-left;
                 int bottomDiff= imageBottom-bottom;
 
-                Image image = activeimage.getImage();
+                Image image = tileIcon.getImage();
 
                 // on blackberry we can not draw a image of 0 width or 0 height, so we have to check
                 if (imageTop>0) {
@@ -304,14 +304,13 @@ public class MatteBorder extends EmptyBorder {
                 g.drawImage(image,imageWidth-imageRight,imageTop,imageRight,imageHeight-imageTop-imageBottom,
                         width-rightDiff,topDiff,imageRight,height-topDiff-bottomDiff); // right
 
-                if (!back && color==Style.NO_COLOR) {
+                if (!paintCenter && color == Style.NO_COLOR) {
 
                     // TODO matte tileing the border with the whole image
                     // check that if there is NO bckground that the Diff values are not negative
                     // as if they r negative we need to fill in those aras
                 }
-
-                else if (back) {
+                else if (paintCenter) {
 
                     int src_w = imageWidth-imageRight-imageLeft;
                     int src_h = imageHeight-imageTop-imageBottom;
@@ -326,14 +325,12 @@ public class MatteBorder extends EmptyBorder {
                         g.drawImage(image,imageLeft,imageTop,src_w,src_h,leftDiff,topDiff,dist_w,dist_h); // centre
                     }
                 }
-
                 else if (color!=Style.NO_COLOR) {
                     boolean fillsides = (imageHeight-imageTop-imageBottom) == 0;
                     boolean filltop = (imageWidth-imageRight-imageLeft) == 0;
                     g.setColor(color);
                     g.fillRect(fillsides?-left:leftDiff,filltop?-top:topDiff,width-(fillsides?-(left+right):leftDiff+rightDiff),height-(filltop?-(top+bottom):topDiff+bottomDiff));
                 }
-
                 //#mdebug info
                 else {
                     Logger.info("imagePainter has image but does not have anything to fill the area, this is prob bad");
@@ -351,12 +348,10 @@ public class MatteBorder extends EmptyBorder {
                 }
                 //#enddebug
             }
-
         }
 
-
     public boolean isBorderOpaque() {
-        return opaque && (back || (activeimage!=null && Graphics2D.isOpaque(color) ) );
+        return opaque && (paintCenter || (tileIcon !=null && Graphics2D.isOpaque(color) ) );
     }
 
     public void setColor(int c) {

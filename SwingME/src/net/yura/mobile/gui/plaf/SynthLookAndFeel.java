@@ -312,6 +312,13 @@ public class SynthLookAndFeel extends LookAndFeel {
                             }
                         }
 
+                        if (borderfill != Style.NO_COLOR && border == null) {
+                            Border sourceInsets = insets == null ? Component.empty : insets;
+                            border = new MatteBorder(sourceInsets.getTop(), sourceInsets.getLeft(), sourceInsets.getBottom(), sourceInsets.getRight(), borderfill);
+                            ((MatteBorder) border).paintCenter = true;
+                            ((MatteBorder) border).opaque = Graphics2D.isOpaque(borderfill);
+                            newStyle.addBorder(border, st);
+                        }
                     }
                     else if ("font".equals(name)) {
 
