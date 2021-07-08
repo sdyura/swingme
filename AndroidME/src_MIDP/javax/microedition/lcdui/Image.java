@@ -281,7 +281,7 @@ public class Image {
      * @see android.graphics.drawable.BitmapDrawable#updateLocalState(Resources)
      * @see android.graphics.drawable.Drawable#resolveDensity(Resources, int)
      */
-    static int getTargetDensity() {
+    public static int getTargetDensity() {
         // on API-29 this returns total rubbish, even on the emulator (display.dpi=480 display.stableDensity=320)
         //if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             //return DisplayMetrics.DENSITY_DEVICE_STABLE;

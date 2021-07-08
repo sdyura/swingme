@@ -14,9 +14,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with 'yura.net Swing ME'. If not, see <http://www.gnu.org/licenses/>.
  */
-
 package net.yura.android.plaf;
-
 
 import android.graphics.drawable.Drawable;
 import net.yura.mobile.gui.Graphics2D;

@@ -47,20 +47,22 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
     protected Icon getIcon(String path, int x, int y, int w, int h) {
         Image.ResourceInputStream resimg = Image.getResourceAsStream(path);
         if (resimg!=null) {
-            Drawable bmpd = resimg.getDrawable();
-            if (bmpd!=null) { // this should NEVER be null, but sometimes it is
+            Drawable bitmapDrawable = resimg.getDrawable();
+            if (bitmapDrawable!=null) { // this should NEVER be null, but sometimes it is
                 if (w!=0 && h !=0) {
                     // TODO maybe can be done better to not need a new bitmap
-                    Bitmap bmp = ((BitmapDrawable)bmpd).getBitmap();
-                    double density = bmp.getDensity();
-                    if (density == Bitmap.DENSITY_NONE) {
-                        density = AndroidMeActivity.DEFAULT_ACTIVITY.getResources().getDisplayMetrics().densityDpi;
+                    Bitmap bmp = ((BitmapDrawable)bitmapDrawable).getBitmap();
+                    int systemDensity = Image.getTargetDensity();
+                    int bitmapDensity = bmp.getDensity();
+                    if (bitmapDensity == Bitmap.DENSITY_NONE) {
+                        System.err.println("WARN no density for image " + path);
+                        bitmapDensity = DisplayMetrics.DENSITY_DEFAULT; // default to make numbers smaller, as less likely to cause a crash
                     }
-                    double scale = density / DisplayMetrics.DENSITY_DEFAULT;
-                    bmp = Bitmap.createBitmap(bmp, (int)(x*scale), (int)(y*scale), (int)(w*scale), (int)(h*scale) );
-                    bmpd = new BitmapDrawable( AndroidMeApp.getContext().getResources() ,bmp);
+                    double scale = (double) bitmapDensity / (double) systemDensity;
+                    bmp = Bitmap.createBitmap(bmp, (int) (x * scale), (int) (y * scale), (int) (w * scale), (int) (h * scale));
+                    bitmapDrawable = new BitmapDrawable(AndroidMeApp.getContext().getResources(), bmp);
                 }
-                return new AndroidIcon( bmpd );
+                return new AndroidIcon(bitmapDrawable);
             }
             else {
                 System.err.println("getDrawable returned null for "+path+" "+resimg);
