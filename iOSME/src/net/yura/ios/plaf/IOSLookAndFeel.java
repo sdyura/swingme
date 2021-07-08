@@ -1,11 +1,9 @@
 package net.yura.ios.plaf;
 
-import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
 import java.io.InputStream;
-import javax.microedition.lcdui.Image;
 import apple.uikit.UIImage;
 import apple.uikit.enums.UIImageResizingMode;
 import apple.uikit.struct.UIEdgeInsets;
@@ -28,6 +26,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         if (border instanceof MatteBorder) {
             MatteBorder ninePatch = (MatteBorder) border;
             UIImage orgImg = ninePatch.getTileIcon().getImage().getUIImage();
+            // TODO what if 'ninePatch.back' (draw center background) is false?
             int[] insets = ninePatch.getImageEdgeInsets();
             UIImage borderImg = orgImg.resizableImageWithCapInsetsResizingMode(new UIEdgeInsets(insets[0], insets[1], insets[2], insets[3]), UIImageResizingMode.Stretch);
             return new IOSBorder(borderImg, ninePatch.getTop(), ninePatch.getLeft(), ninePatch.getBottom(), ninePatch.getRight());

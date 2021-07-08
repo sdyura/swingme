@@ -45,7 +45,7 @@ public class Graphics {
     private int tx, ty;
     private int strokeWidth = 1, strokeStyle;
 
-    // Get clipBounds is slow, we keep a cache.
+    // we keep a cache.
     private CGRect clipBounds = new CGRect();
     private boolean dirtyClip = true;
 
@@ -127,6 +127,8 @@ public class Graphics {
 
     public void setStrokeStyle(int stroke) {
         this.strokeStyle = stroke;
+        // TODO CoreGraphics.CGContextSetStrokePattern(context, pattern, components);
+        // TODO CoreGraphics.CGContextSetLineDash(context, );
     }
 
     public int getStrokeStyle() {

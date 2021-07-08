@@ -176,6 +176,9 @@ public class ColorMatrix {
         return true;
     }
 
+    /**
+     * convert android ColorMatrix into iOS CIColorMatrix
+     */
     public CIFilter toCIFilter() {
 
         CIFilter filter = CIFilter.filterWithName("CIColorMatrix");
