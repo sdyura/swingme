@@ -30,6 +30,7 @@ import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.components.Component;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.StringUtil;
 import net.yura.mobile.io.kxml2.KXmlParser;
@@ -206,9 +207,14 @@ public class SynthLookAndFeel extends LookAndFeel {
 
                                     if (sourceInsets!=null) {
                                         String[] split = StringUtil.split(sourceInsets, ' ');
+
+                                        int t = XULLoader.adjustSizeToDensity(Integer.parseInt(split[0]));
+                                        int l = XULLoader.adjustSizeToDensity(Integer.parseInt(split[1]));
+                                        int b = XULLoader.adjustSizeToDensity(Integer.parseInt(split[2]));
+                                        int r = XULLoader.adjustSizeToDensity(Integer.parseInt(split[3]));
+
                                         border = getBorder(path, insets == null ? 0 : insets.getTop(), insets == null ? 0 : insets.getLeft(), insets == null ? 0 : insets.getBottom(), insets == null ? 0 : insets.getRight(),
-                                                Integer.parseInt(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2]), Integer.parseInt(split[3]),
-                                                "true".equals(paintCenter) || "Y".equals(paintCenter), borderfill);
+                                                t, l, b, r, "true".equals(paintCenter) || "Y".equals(paintCenter), borderfill);
                                         if (border != null) {
                                             if (border instanceof MatteBorder) {
                                                 ((MatteBorder)border).opaque = opaque;
@@ -319,7 +325,12 @@ public class SynthLookAndFeel extends LookAndFeel {
                                 String bottom = parser.getAttributeValue(null, "bottom");
                                 String right = parser.getAttributeValue(null, "right");
 
-                                insets = new EmptyBorder(Integer.parseInt(top), Integer.parseInt(left), Integer.parseInt(bottom), Integer.parseInt(right));
+                                int t = XULLoader.adjustSizeToDensity(Integer.parseInt(top));
+                                int l = XULLoader.adjustSizeToDensity(Integer.parseInt(left));
+                                int b = XULLoader.adjustSizeToDensity(Integer.parseInt(bottom));
+                                int r = XULLoader.adjustSizeToDensity(Integer.parseInt(right));
+
+                                insets = new EmptyBorder(t, l, b, r);
                                 newStyle.addBorder(insets, Style.ALL);
                         }
                         else if ("imageIcon".equals(name)) {
@@ -337,27 +348,29 @@ public class SynthLookAndFeel extends LookAndFeel {
                                 if (frameWidth!=null || frameHeight!=null) {
                                     Image img = createImage(path);
                                     if (img!=null) {
-                                        newImage = new Sprite(img, frameWidth==null?img.getWidth():Integer.parseInt(frameWidth), frameHeight==null?img.getHeight():Integer.parseInt(frameHeight));
+                                        int w = frameWidth == null ? img.getWidth() : XULLoader.adjustSizeToDensity(Integer.parseInt(frameWidth));
+                                        int h = frameHeight == null ? img.getHeight() : XULLoader.adjustSizeToDensity(Integer.parseInt(frameHeight));
+                                        newImage = new Sprite(img, w, h);
                                     }
                                 }
                                 else {
-                                    // TODO: the image may come back as xhdpi and have a higher resolution, but the x,y,w,h are not being scaled
-                                    newImage = getIcon( path,x==null?0:Integer.parseInt(x),y==null?0:Integer.parseInt(y),width==null?0:Integer.parseInt(width),height==null?0:Integer.parseInt(height) );
+                                    int xpos = x == null ? 0 : XULLoader.adjustSizeToDensity(Integer.parseInt(x));
+                                    int ypos = y == null ? 0 : XULLoader.adjustSizeToDensity(Integer.parseInt(y));
+                                    int w = width == null ? 0 : XULLoader.adjustSizeToDensity(Integer.parseInt(width));
+                                    int h = height == null ? 0 : XULLoader.adjustSizeToDensity(Integer.parseInt(height));
+
+                                    newImage = getIcon(path, xpos, ypos, w, h);
                                 }
                                 if (newImage!=null) {
-                                    params.put(id, newImage );
+                                    params.put(id, newImage);
                                 }
                         }
                         else if ("opaque".equals(name)) {
-
                                 String value = parser.getAttributeValue(null, "value");
-
                                 opaque = !"false".equals(value);
-
 				if (!opaque) { // if it is transparent!
 					newStyle.addBackground(Style.NO_COLOR, Style.ALL);
 				}
-
 			}
                         else {
                             //#debug warn
@@ -367,21 +380,19 @@ public class SynthLookAndFeel extends LookAndFeel {
                         // read end tag
                         parser.skipSubTree();
                     }
-
             }
 
             return newStyle;
-
         }
 
 
         private int workOutState(String value) {
-
             int result=Style.ALL;
 
             if (value==null) {
                 return result;
             }
+            // we handle ENABLED state by adding empty values to DISABLED state
 //            if (value.indexOf("ENABLED")!=-1) {
 //                result |= Style.ENABLED;
 //            }
@@ -396,7 +407,6 @@ public class SynthLookAndFeel extends LookAndFeel {
             }
 
             return result;
-
         }
 
         // TODO: support bitmap fonts
@@ -497,7 +507,6 @@ public class SynthLookAndFeel extends LookAndFeel {
                 }
 
                 return font;
-
         }
 
         public static int getFontName(String fontName) {

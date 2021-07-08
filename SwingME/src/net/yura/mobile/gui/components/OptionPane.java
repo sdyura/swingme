@@ -102,7 +102,6 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
      */
     public OptionPane() {
 
-
         for (int c=0;c<allWindows.size();c++) {
             if (((WeakReference)allWindows.elementAt(c)).get() == null) {
                 allWindows.removeElementAt(c);
@@ -111,8 +110,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         }
         allWindows.addElement(new WeakReference(this));
 
-
         setName("Dialog");
+        getTitlePane().setName("InternalFrameTitlePane"); // to differentiate from main window title bars, (same name as in Swing)
 
         setMaximizable(false);
 
