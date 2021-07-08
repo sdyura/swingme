@@ -55,7 +55,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
                     int systemDensity = Image.getTargetDensity();
                     int bitmapDensity = bmp.getDensity();
                     if (bitmapDensity == Bitmap.DENSITY_NONE) {
-                        System.err.println("WARN no density for image " + path);
+                        System.err.println("WARN no density for image " + path + " (" + bmp.getWidth() + "x" + bmp.getHeight() + ")");
                         bitmapDensity = DisplayMetrics.DENSITY_DEFAULT; // default to make numbers smaller, as less likely to cause a crash
                     }
                     double scale = (double) bitmapDensity / (double) systemDensity;
