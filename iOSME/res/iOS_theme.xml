@@ -143,18 +143,45 @@
     </style>
     <bind style="radioButton" key="RadioButton"/>
 
-
+    <style id="comboBox">
+        <insets top="2" left="2" bottom="2" right="23"/>
+        <state>
+            <imagePainter path="/iosmeimg/control_dropdown.png" sourceInsets="2 2 2 23" paintCenter="false"/>
+            <color type="FOREGROUND" value="#000000"/>
+        </state>
+        <state value="FOCUSED">
+            <imagePainter path="/iosmeimg/control_dropdown_focus.png" sourceInsets="2 2 2 23" paintCenter="false"/>
+            <color type="FOREGROUND" value="#000000"/>
+        </state>
+    </style>
+    <bind style="comboBox" key="ComboBox"/>
 
     <style id="scrollpane">
       <insets top="2" left="5" bottom="2" right="5"/>
         <state>
-            <imagePainter method="scrollBarThumbBackground" path="/iosmeimg/thumb.png" direction="vertical" sourceInsets="2 5 2 5" />
+            <imagePainter path="/iosmeimg/thumb.png" sourceInsets="2 5 2 5" />
         </state>
     </style>
     <bind style="scrollpane" type="region" key="ScrollBarThumb"/>
 
+    <style id="sliderTrack">
+        <insets top="6" left="0" bottom="5" right="0"/>
+        <state>
+            <imagePainter path="/iosmeimg/bar-background.png" sourceInsets="6 6 5 6" />
+        </state>
+    </style>
+    <bind style="sliderTrack" key="SliderTrack"/>
 
-
+    <style id="sliderThumb">
+        <insets top="13" left="12" bottom="13" right="13"/>
+        <state>
+            <imagePainter path="/iosmeimg/handle.png" sourceInsets="13 12 13 13" />
+        </state>
+        <state value="FOCUSED">
+            <imagePainter path="/iosmeimg/handle-hover.png" sourceInsets="13 12 13 13" />
+        </state>
+    </style>
+    <bind style="sliderThumb" key="SliderThumb"/>
 
     <style id="listRenderer">
       <insets top="3" left="3" bottom="3" right="3"/>

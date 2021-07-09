@@ -2,6 +2,7 @@ package net.yura.ios.plaf;
 
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
+import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
@@ -45,7 +46,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
             data.close();
         }
         catch (Exception ex) {
-            throw new IllegalStateException("can not find resource files for ios theme");
+            throw new IllegalStateException("can't find synth file 'iOS_theme.xml' for ios theme");
         }
 
         //UIImage info = UIImage.systemImageNamed("info"); // info.circle info.circle.fill
@@ -55,7 +56,9 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         //chevron.backward chevron.forward
 
         Style defaultStyle = getStyle("");
+
         Style checkBoxRenderer = new Style(defaultStyle);
+        // TODO not working checkBoxRenderer.addBorder(new EmptyBorder(20,10,20,10), Style.ALL);
 
         Icon folderIcon = getSystemImageInWhite("folder"); // folder.fill
         checkBoxRenderer.addProperty(folderIcon, "folderIcon", Style.ALL);
@@ -73,6 +76,10 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         checkBoxRenderer.addProperty(unknownIcon, "unknownIcon", Style.ALL);
 
         setStyleFor("CheckBoxRenderer", checkBoxRenderer);
+
+        Style menuItem = new Style(defaultStyle);
+        menuItem.addProperty(getSystemImageInWhite("chevron.right"), "arrow", Style.ALL);
+        setStyleFor("MenuItem", menuItem);
     }
 
     private static Icon getSystemImageInWhite(String name) {

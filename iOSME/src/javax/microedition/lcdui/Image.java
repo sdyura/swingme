@@ -260,7 +260,7 @@ public class Image {
     @Override
     protected void finalize() throws Throwable {
         if (context != null) {
-            System.out.println("WARN unused context in finalize");
+            System.out.println("WARN unused context in finalize " + this);
             CoreGraphics.CGContextRelease(context);
         }
         super.finalize();
