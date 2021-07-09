@@ -257,6 +257,15 @@ public class Image {
         return uiImage;
     }
 
+    @Override
+    protected void finalize() throws Throwable {
+        if (context != null) {
+            System.out.println("WARN unused context in finalize");
+            CoreGraphics.CGContextRelease(context);
+        }
+        super.finalize();
+    }
+
     public UIImage getUIImage(int xSrc, int ySrc, int width, int height, int transform) {
         UIImage start = getUIImage();
         double scale = start.scale();
