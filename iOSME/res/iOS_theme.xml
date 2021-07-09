@@ -144,13 +144,13 @@
     <bind style="radioButton" key="RadioButton"/>
 
     <style id="comboBox">
-        <insets top="2" left="2" bottom="2" right="23"/>
+        <insets top="2" left="2" bottom="2" right="30"/>
         <state>
-            <imagePainter path="/iosmeimg/control_dropdown.png" sourceInsets="2 2 2 23" paintCenter="false"/>
+            <imagePainter path="/iosmeimg/control_dropdown.png" sourceInsets="2 2 2 30" paintCenter="false"/>
             <color type="FOREGROUND" value="#000000"/>
         </state>
         <state value="FOCUSED">
-            <imagePainter path="/iosmeimg/control_dropdown_focus.png" sourceInsets="2 2 2 23" paintCenter="false"/>
+            <imagePainter path="/iosmeimg/control_dropdown_focus.png" sourceInsets="2 2 2 30" paintCenter="false"/>
             <color type="FOREGROUND" value="#000000"/>
         </state>
     </style>
