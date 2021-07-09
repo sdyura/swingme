@@ -382,8 +382,14 @@ public class Slider extends Component {
     protected void workoutMinimumSize() {
 
         Border track = getTrack();
-
         int thickness = (track != null) ? track.getTop() + track.getBottom() : 0;
+
+        Border thumb = getThumb();
+        // if we do have a track, but thumb is bigger, take size of thumb
+        if (thickness > 1 && (thumb.getTop() + thumb.getBottom()) > thickness) {
+            thickness = thumb.getTop() + thumb.getBottom();
+        }
+
         if (paintTicks) {
             thickness = thickness + tickSpace;
         }
@@ -519,15 +525,27 @@ public class Slider extends Component {
             }
         }
 
+        int thumbHeight = thumb == null ? 0 : thumb.getTop() + thumb.getBottom();
 
         // DRAW ARROWS
         //,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,
 
         if (track!=null) {
 
-            g.translate(x+track.getLeft(), y+track.getTop());
-            track.paintBorder(this, g, w-track.getLeft()-track.getRight(), h-track.getTop()-track.getBottom());
-            g.translate(-x-track.getLeft(), -y-track.getTop());
+            int trackHeight = track.getTop() + track.getBottom();
+
+            // if the thumb is bigger then the track, just draw track in the middle
+            if (thumbHeight > trackHeight) {
+                int offset = (h - trackHeight) / 2;
+                g.translate(x + track.getLeft(), y + track.getTop() + offset);
+                track.paintBorder(this, g, w - track.getLeft() - track.getRight(), 0);
+                g.translate(-x - track.getLeft(), -y - track.getTop() - offset);
+            }
+            else {
+                g.translate(x + track.getLeft(), y + track.getTop());
+                track.paintBorder(this, g, w - track.getLeft() - track.getRight(), h - trackHeight);
+                g.translate(-x - track.getLeft(), -y - track.getTop());
+            }
 /*
             int x1 = x + (w-trackTop.getIconWidth())/2;
             trackTop.paintIcon(this, g, x1, y);
@@ -546,11 +564,11 @@ public class Slider extends Component {
 
         if (thumb!=null) {
 
-            int y1 = y + (h-thumb.getTop()-thumb.getBottom())/2;
+            int y1 = y + (h-thumbHeight)/2;
 
             // this does the floating scrollbars
-            if (y1+thumb.getTop()+thumb.getBottom() > y+h) {
-                y1 = y+h -thumb.getTop()-thumb.getBottom();
+            if (y1+thumbHeight > y+h) {
+                y1 = y+h -thumbHeight;
             }
 
             g.translate(startX+thumb.getLeft(), y1+thumb.getTop());
