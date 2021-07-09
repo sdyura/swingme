@@ -1,9 +1,13 @@
 package net.yura.ios.plaf;
 
+import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.MatteBorder;
+import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
 import java.io.InputStream;
+import javax.microedition.lcdui.Image;
+import apple.uikit.UIColor;
 import apple.uikit.UIImage;
 import apple.uikit.enums.UIImageResizingMode;
 import apple.uikit.struct.UIEdgeInsets;
@@ -43,5 +47,37 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         catch (Exception ex) {
             throw new IllegalStateException("can not find resource files for ios theme");
         }
+
+        //UIImage info = UIImage.systemImageNamed("info"); // info.circle info.circle.fill
+        //UIImage questionmark = UIImage.systemImageNamed("questionmark"); // questionmark.circle questionmark.circle.fill
+        //UIImage exclamationmark = UIImage.systemImageNamed("exclamationmark"); // exclamationmark.circle exclamationmark.circle.fill
+
+        //chevron.backward chevron.forward
+
+        Style defaultStyle = getStyle("");
+        Style checkBoxRenderer = new Style(defaultStyle);
+
+        Icon folderIcon = getSystemImageInWhite("folder"); // folder.fill
+        checkBoxRenderer.addProperty(folderIcon, "folderIcon", Style.ALL);
+
+        Icon imageIcon = getSystemImageInWhite("photo"); // photo.fill
+        checkBoxRenderer.addProperty(imageIcon, "imageIcon", Style.ALL);
+
+        Icon soundIcon = getSystemImageInWhite("speaker"); // hifispeaker.fill speaker.fill
+        checkBoxRenderer.addProperty(soundIcon, "soundIcon", Style.ALL);
+
+        Icon videoIcon = getSystemImageInWhite("video"); // film.fill video.fill
+        checkBoxRenderer.addProperty(videoIcon, "videoIcon", Style.ALL);
+
+        Icon unknownIcon = getSystemImageInWhite("doc"); // doc.fill
+        checkBoxRenderer.addProperty(unknownIcon, "unknownIcon", Style.ALL);
+
+        setStyleFor("CheckBoxRenderer", checkBoxRenderer);
+    }
+
+    private static Icon getSystemImageInWhite(String name) {
+        UIImage image = UIImage.systemImageNamed(name);
+        image = image.imageWithTintColor(UIColor.whiteColor());
+        return new Icon(new Image(image));
     }
 }

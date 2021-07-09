@@ -29,7 +29,7 @@ public class Image {
     private UIImage uiImage;
     private CGContextRef context;
 
-    private Image(UIImage img) {
+    public Image(UIImage img) {
         if (img == null) {
             throw new NullPointerException();
         }
