@@ -78,7 +78,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         setStyleFor("CheckBoxRenderer", checkBoxRenderer);
 
         Style menuItem = new Style(defaultStyle);
-        menuItem.addProperty(getSystemImageInWhite("chevron.right"), "arrow", Style.ALL);
+        menuItem.addProperty(new Icon(new Image(UIImage.systemImageNamed("chevron.right"))), "arrow", Style.ALL);
         setStyleFor("MenuItem", menuItem);
     }
 

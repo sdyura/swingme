@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE synth SYSTEM "SynthME.dtd">
-
 <synth>
 
     <style id="global">
@@ -19,7 +18,6 @@
     </style>
     <bind style="tooltip" key="ToolTip"/>
 
-
     <style id="button">
       <insets top="5" left="5" bottom="5" right="5"/>
       <state>
@@ -28,7 +26,7 @@
         <color type="FOREGROUND" value="#000000"/>
       </state>
       <state value="FOCUSED">				<!-- top, left, bottom, right -->
-        <imagePainter path="/iosmeimg/highlight.png" sourceInsets="12 10 11 10" paintCenter="false"/>
+        <imagePainter path="/iosmeimg/button_focus.png" sourceInsets="12 10 11 10" paintCenter="false"/>
         <color type="BORDERFILL" value="#8f9dac"/>
       </state>
       <state value="DISABLED">
@@ -37,24 +35,21 @@
     </style>
     <bind style="button" key="Button"/>
 
-
     <style id="text">
       <insets top="3" left="6" bottom="3" right="6"/>
       <state value="ENABLED">
-        <imagePainter path="/iosmeimg/textbox2.png" sourceInsets="13 15 13 15" paintCenter="false"/>
+        <imagePainter path="/iosmeimg/textbox.png" sourceInsets="13 15 13 15" paintCenter="false"/>
         <color type="BORDERFILL" value="#d3dae4"/>
         <color type="FOREGROUND" value="#000000"/>
       </state>
       <state value="FOCUSED">				<!-- top, left, bottom, right -->
-        <imagePainter path="/iosmeimg/textbox.png" sourceInsets="13 15 13 15" paintCenter="false"/>
+        <imagePainter path="/iosmeimg/textbox_focus.png" sourceInsets="13 15 13 15" paintCenter="false"/>
         <color type="BORDERFILL" value="#ffffff"/>
         <color type="FOREGROUND" value="#000000"/>
       </state>
     </style>
     <bind style="text" key="TextField"/>
     <bind style="text" key="TextArea"/>
-
-
 
     <style id="window">
       <insets top="0" left="0" bottom="0" right="0"/>
@@ -65,16 +60,14 @@
     </style>
     <bind style="window" key="Frame"/>
 
-
     <style id="dialog">
-      <insets top="30" left="30" bottom="30" right="30"/>
+      <insets top="15" left="15" bottom="20" right="20"/>
       <state>
-        <imagePainter path="/iosmeimg/dialog.png" sourceInsets="30 30 30 30" paintCenter="true"/>
+        <imagePainter path="/iosmeimg/dialog.png" sourceInsets="40 80 25 85" paintCenter="true"/>
         <color type="FOREGROUND" value="#FFFFFF"/>
       </state>
     </style>
     <bind style="dialog" key="Dialog"/>
-
 
     <style id="dialogTitle">
         <state>
@@ -89,16 +82,6 @@
         </state>
     </style>
     <bind style="titleLabel" key="TitleBarLabel"/>
-
-    <style id="menu">
-        <state>
-            <color type="BACKGROUND" value="#000000"/>
-            <color type="FOREGROUND" value="#FFFFFF"/>
-        </state>
-    </style>
-    <bind style="menu" key="Menu"/>
-    <bind style="menu" key="Popup"/>
-    <bind style="menu" key="TitleBar"/>
 
     <style id="checkbox">
       <insets top="5" left="5" bottom="5" right="5"/>
@@ -120,7 +103,6 @@
       </state>
     </style>
     <bind style="checkbox" key="CheckBox"/>
-
 
     <style id="radioButton">
       <insets top="5" left="5" bottom="5" right="5"/>
@@ -148,10 +130,12 @@
         <state>
             <imagePainter path="/iosmeimg/control_dropdown.png" sourceInsets="2 2 2 30" paintCenter="false"/>
             <color type="FOREGROUND" value="#000000"/>
+            <color type="BORDERFILL" value="#ffffff"/>
         </state>
         <state value="FOCUSED">
             <imagePainter path="/iosmeimg/control_dropdown_focus.png" sourceInsets="2 2 2 30" paintCenter="false"/>
             <color type="FOREGROUND" value="#000000"/>
+            <color type="BORDERFILL" value="#ffffff"/>
         </state>
     </style>
     <bind style="comboBox" key="ComboBox"/>
@@ -183,27 +167,39 @@
     </style>
     <bind style="sliderThumb" key="SliderThumb"/>
 
+
+
+    <style id="titleBar">
+        <state>
+            <color type="BACKGROUND" value="#000000"/>
+            <color type="FOREGROUND" value="#FFFFFF"/>
+        </state>
+    </style>
+    <bind style="titleBar" key="TitleBar"/>
+
     <style id="listRenderer">
-      <insets top="3" left="3" bottom="3" right="3"/>
+      <insets top="0" left="0" bottom="1" right="0"/>
       <state>
         <imagePainter path="/iosmeimg/select_row.png" sourceInsets="0 0 1 0" paintCenter="false"/>
-        <color type="BORDERFILL" value="#FFFFFF"/>
+        <color type="BACKGROUND" value="#FFFFFF"/>
       </state>
       <state value="SELECTED">
-        <imagePainter path="/iosmeimg/select_row.png" sourceInsets="43 0 1 0" paintCenter="false"/>
+        <imagePainter path="/iosmeimg/select_row.png" sourceInsets="42 0 1 0" paintCenter="false"/>
         <color type="BORDERFILL" value="#3b78e6"/>
+        <color type="BACKGROUND" value="#00000000"/>
       </state>
     </style>
     <bind style="listRenderer" key="ListRenderer"/>
+    <bind style="listRenderer" key="ListRendererCollapsed"/>
+    <bind style="listRenderer" key="PopupListRenderer"/>
+    <bind style="listRenderer" key="MenuRenderer"/>
 
-
-    <style id="section">
-      <insets top="5" left="5" bottom="5" right="5"/>
+    <style id="list">
       <state>
-        <imagePainter path="/iosmeimg/section.png" sourceInsets="12 12 12 12" paintCenter="false"/>
-        <color type="BORDERFILL" value="#ffffff"/>
+        <color type="FOREGROUND" value="#000000"/>
       </state>
     </style>
-    <bind style="section" key="Section"/>
+    <bind style="list" key="List"/>
+    <bind style="list" key="MenuBar"/>
 
 </synth>
