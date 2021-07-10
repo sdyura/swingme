@@ -2,6 +2,8 @@ package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
 import net.yura.ios.CanvasView;
+import java.util.ArrayList;
+import java.util.List;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
@@ -123,6 +125,33 @@ public abstract class Canvas extends Displayable {
         return res;
     }
 
+    private final NSOperationQueue.Block_addOperationWithBlock backgroundRepaint = new NSOperationQueue.Block_addOperationWithBlock() {
+        @Override
+        public void call_addOperationWithBlock() {
+            synchronized (repaintsQueue) {
+                if (fullRepaint) {
+                    canvasView.setNeedsDisplay();
+                    fullRepaint = false;
+                }
+                else {
+                    for (CGRect rect : repaintsQueue) {
+                        canvasView.setNeedsDisplayInRect(rect);
+                    }
+
+                    //#mdebug debug
+                    if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
+                    //#enddebug
+                }
+                repaintsQueue.clear();
+            }
+        }
+    };
+
+    // we want to keep an internal java list of repaints, if we send every repaint into native queue
+    // the native queue will get clogged up with all the repaint calls and not do them on time.
+    private boolean fullRepaint;
+    private final List<CGRect> repaintsQueue = new ArrayList();
+
     public void repaint(int x, int y, int w, int h) {
         CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(w, h));
         // we can only ever call setNeedsDisplay from main thread or it does nothing
@@ -134,16 +163,17 @@ public abstract class Canvas extends Displayable {
             //#enddebug
         }
         else {
-            NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
-                @Override
-                public void call_addOperationWithBlock() {
-                    canvasView.setNeedsDisplayInRect(rect);
+            synchronized (repaintsQueue) {
+                if (fullRepaint) return;
 
-                    //#mdebug debug
-                    if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
-                    //#enddebug
+                if (repaintsQueue.isEmpty()) {
+                    repaintsQueue.add(rect);
+                    NSOperationQueue.mainQueue().addOperationWithBlock(backgroundRepaint);
                 }
-            });
+                else {
+                    repaintsQueue.add(rect);
+                }
+            }
         }
     }
 
@@ -154,12 +184,14 @@ public abstract class Canvas extends Displayable {
                 canvasView.setNeedsDisplay();
             }
             else {
-                NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
-                    @Override
-                    public void call_addOperationWithBlock() {
-                        canvasView.setNeedsDisplay();
+                synchronized (repaintsQueue) {
+                    if (fullRepaint) return;
+
+                    fullRepaint = true;
+                    if (repaintsQueue.isEmpty()) {
+                        NSOperationQueue.mainQueue().addOperationWithBlock(backgroundRepaint);
                     }
-                });
+                }
             }
         }
         else {

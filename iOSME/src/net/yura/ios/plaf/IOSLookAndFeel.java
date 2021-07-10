@@ -58,33 +58,66 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         Style defaultStyle = getStyle("");
 
         Style checkBoxRenderer = new Style(defaultStyle);
-        // TODO not working checkBoxRenderer.addBorder(new EmptyBorder(20,10,20,10), Style.ALL);
+        UIColor white = UIColor.whiteColor();
 
-        Icon folderIcon = getSystemImageInWhite("folder"); // folder.fill
-        checkBoxRenderer.addProperty(folderIcon, "folderIcon", Style.ALL);
+        Icon folderIcon = getSystemImage("folder", white); // folder.fill
+        if (folderIcon != null) checkBoxRenderer.addProperty(folderIcon, "folderIcon", Style.ALL);
 
-        Icon imageIcon = getSystemImageInWhite("photo"); // photo.fill
-        checkBoxRenderer.addProperty(imageIcon, "imageIcon", Style.ALL);
+        Icon imageIcon = getSystemImage("photo", white); // photo.fill
+        if (imageIcon != null) checkBoxRenderer.addProperty(imageIcon, "imageIcon", Style.ALL);
 
-        Icon soundIcon = getSystemImageInWhite("speaker"); // hifispeaker.fill speaker.fill
-        checkBoxRenderer.addProperty(soundIcon, "soundIcon", Style.ALL);
+        Icon soundIcon = getSystemImage("speaker", white); // hifispeaker.fill speaker.fill
+        if (soundIcon != null) checkBoxRenderer.addProperty(soundIcon, "soundIcon", Style.ALL);
 
-        Icon videoIcon = getSystemImageInWhite("video"); // film.fill video.fill
-        checkBoxRenderer.addProperty(videoIcon, "videoIcon", Style.ALL);
+        Icon videoIcon = getSystemImage("video", white); // film.fill video.fill
+        if (videoIcon != null) checkBoxRenderer.addProperty(videoIcon, "videoIcon", Style.ALL);
 
-        Icon unknownIcon = getSystemImageInWhite("doc"); // doc.fill
-        checkBoxRenderer.addProperty(unknownIcon, "unknownIcon", Style.ALL);
+        Icon unknownIcon = getSystemImage("doc", white); // doc.fill
+        if (unknownIcon != null) checkBoxRenderer.addProperty(unknownIcon, "unknownIcon", Style.ALL);
 
         setStyleFor("CheckBoxRenderer", checkBoxRenderer);
 
         Style menuItem = new Style(defaultStyle);
-        menuItem.addProperty(new Icon(new Image(UIImage.systemImageNamed("chevron.right"))), "arrow", Style.ALL);
+        Icon arrow = getSystemImage("chevron.right", null);
+        if (arrow != null) menuItem.addProperty(arrow, "arrow", Style.ALL);
         setStyleFor("MenuItem", menuItem);
+
+
+        Style spinner = new Style(defaultStyle);
+        spinner.addBorder(new EmptyBorder(0, 20, 0, 20), Style.ALL);
+        UIColor blue = UIColor.systemBlueColor();
+        UIColor gray = UIColor.systemGrayColor();
+        Icon iconLeft = getSystemImage("minus.square.fill", null);
+        Icon iconRight = getSystemImage("plus.square.fill", null);
+        if (iconLeft != null) spinner.addProperty(iconLeft, "iconLeft", Style.ALL);
+        if (iconRight != null) spinner.addProperty(iconRight, "iconRight", Style.ALL);
+        iconLeft = getSystemImage("minus.square.fill", blue);
+        iconRight = getSystemImage("plus.square.fill", blue);
+        if (iconLeft != null) spinner.addProperty(iconLeft, "iconLeft", Style.SELECTED);
+        if (iconRight != null) spinner.addProperty(iconRight, "iconRight", Style.SELECTED);
+        //spinner.addProperty(getSystemImage("minus.square.fill", gray), "iconLeft", Style.DISABLED);
+        //spinner.addProperty(getSystemImage("plus.square.fill", gray), "iconRight", Style.DISABLED);
+        setStyleFor("Spinner", spinner);
+
+
+
+
+        // TODO make sure list items are big enough to press with finger
+        // not working checkBoxRenderer.addBorder(new EmptyBorder(20,10,20,10), Style.ALL);
     }
 
-    private static Icon getSystemImageInWhite(String name) {
-        UIImage image = UIImage.systemImageNamed(name);
-        image = image.imageWithTintColor(UIColor.whiteColor());
+    private static Icon getSystemImage(String name, UIColor color) {
+        UIImage image;
+        try {
+            image = UIImage.systemImageNamed(name);
+        }
+        catch (Throwable th) {
+            System.out.println("can not find system image: " + name);
+            return null;
+        }
+        if (color != null) {
+            image = image.imageWithTintColor(color);
+        }
         return new Icon(new Image(image));
     }
 }
