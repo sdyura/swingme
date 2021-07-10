@@ -97,6 +97,7 @@
       </state>
       <state value="DISABLED">
         <property key="icon" value="check_off_disabled"/>
+        <color type="FOREGROUND" value="#7F7F7F"/>
       </state>
       <state value="DISABLED AND SELECTED">
         <property key="icon" value="check_on_disabled"/>
@@ -118,6 +119,7 @@
       </state>
       <state value="DISABLED">
         <property key="icon" value="radio_off_disabled"/>
+        <color type="FOREGROUND" value="#7F7F7F"/>
       </state>
       <state value="DISABLED AND SELECTED">
         <property key="icon" value="radio_on_disabled"/>
@@ -159,10 +161,10 @@
     <style id="sliderThumb">
         <insets top="13" left="12" bottom="13" right="13"/>
         <state>
-            <imagePainter path="/iosmeimg/handle.png" sourceInsets="13 12 13 13" />
+            <imagePainter path="/iosmeimg/handle.png" sourceInsets="13 12 13 12" />
         </state>
         <state value="FOCUSED">
-            <imagePainter path="/iosmeimg/handle-hover.png" sourceInsets="13 12 13 13" />
+            <imagePainter path="/iosmeimg/handle-hover.png" sourceInsets="13 12 13 12" />
         </state>
     </style>
     <bind style="sliderThumb" key="SliderThumb"/>
