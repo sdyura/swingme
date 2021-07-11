@@ -389,7 +389,9 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
 
         // --- Tooltip ---
         Style tooltipStyle = new Style(defaultStyle);
-        tooltipStyle.addBorder(getBorder(ctx, 0, android.R.drawable.toast_frame),Style.ALL);
+        Drawable toastFrame = getDrawable(ctx, 0, android.R.drawable.toast_frame);
+        tooltipStyle.addBorder(new AndroidBorder(toastFrame), Style.ALL);
+        tooltipStyle.addForeground(getTextColorFor(getColorAtCenter(toastFrame)), Style.ALL);
         setStyleFor("ToolTip", tooltipStyle);
 
 
@@ -514,24 +516,21 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         return null;
     }
 
-
     private Border getListDivider(Context ctx, int styleDef, int attr) {
         Drawable divider2 = getDrawable(ctx, styleDef, attr);
         int thickness2 = divider2.getIntrinsicHeight();
         Rect thicknessRect2 = new Rect(thickness2,thickness2,0,0);
         return new AndroidBorder(divider2, thicknessRect2);
-
     }
 
     private AndroidIcon createButtonIcon(Context ctx, int id) {
         return new AndroidIcon(getDrawable(ctx, id, android.R.attr.button));
     }
 
-
     private Border getBorder(Context ctx, int styleDef, int attr) {
-        Drawable  d0 = getDrawable(ctx, styleDef, attr);
-        if (d0 != null) {
-            return new AndroidBorder(d0);
+        Drawable drawable = getDrawable(ctx, styleDef, attr);
+        if (drawable != null) {
+            return new AndroidBorder(drawable);
         }
         return EMPTY_BORDER;
     }
@@ -539,13 +538,12 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
     // TODO not sure if this is needed, this is a quick hack to make menus usable
     // though a better solution is needed to make all menu items including radio buttons consistent in size
     private Border getBorder(Context ctx, int styleDef, int attr, Rect padding) {
-        Drawable  d0 = getDrawable(ctx, styleDef, attr);
-        if (d0 != null) {
-            return new AndroidBorder(d0, padding);
+        Drawable drawable = getDrawable(ctx, styleDef, attr);
+        if (drawable != null) {
+            return new AndroidBorder(drawable, padding);
         }
         return EMPTY_BORDER;
     }
-
 
     private static Drawable getDrawable(Context ctx, int defStyle, int defAttr) {
 
@@ -703,8 +701,6 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         return c;
     }
 
-
-
     public static int getTextColorFor(int c) {
 
             int r = Color.red(c);
@@ -717,7 +713,6 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
             else {
                     return Color.WHITE;
             }
-
     }
 
     @TargetApi(14)
@@ -732,5 +727,4 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         }
         catch (Throwable ignored) { }
     }
-
 }
