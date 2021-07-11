@@ -59,7 +59,22 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
                         bitmapDensity = DisplayMetrics.DENSITY_DEFAULT; // default to make numbers smaller, as less likely to cause a crash
                     }
                     double scale = (double) bitmapDensity / (double) systemDensity;
-                    bmp = Bitmap.createBitmap(bmp, (int) (x * scale), (int) (y * scale), (int) (w * scale), (int) (h * scale));
+
+                    int scaledX = (int) (x * scale);
+                    int scaledY = (int) (y * scale);
+                    int scaledW = (int) (w * scale);
+                    int scaledH = (int) (h * scale);
+
+                    // sometimes the rounding makes the values too big
+                    // we cant round down as then they will be too small (absolute width/height of images are rounded up by framework)
+                    if (scaledX + scaledW > bmp.getWidth()) {
+                        scaledX = bmp.getWidth() - scaledW;
+                    }
+                    if (scaledY + scaledH > bmp.getHeight()) {
+                        scaledY = bmp.getHeight() - scaledH;
+                    }
+
+                    bmp = Bitmap.createBitmap(bmp, scaledX, scaledY, scaledW, scaledH);
                     bitmapDrawable = new BitmapDrawable(AndroidMeApp.getContext().getResources(), bmp);
                 }
                 return new AndroidIcon(bitmapDrawable);
