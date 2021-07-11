@@ -130,7 +130,7 @@ public class Graphics2D {
 
                 //#mdebug warn
                 if (w <= 0 || h <= 0) {
-                    Logger.warn("trying to draw Region with width="+w+" height="+h);
+                    Logger.warn("trying to draw Region with width=" + w + " height=" + h + " " + src);
                     Logger.dumpStack();
                 }
                 //#enddebug

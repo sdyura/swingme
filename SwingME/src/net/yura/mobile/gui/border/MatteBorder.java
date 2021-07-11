@@ -120,10 +120,12 @@ public class MatteBorder extends EmptyBorder {
 //System.out.print("START");
 
             for (int c=0;c<length;c++) {
-                // can come back as very large positive or negative number
-                boolean nothing = insets[c] == 0;
+                // when nothing, can be 0x00000000 or have tiny alpha 0x01000000
+                // something can be negative number (0xff000000 or 0xbb000000) or positive (0x5f000000)
+                boolean nothing = insets[c] == 0 || (insets[c] >> 24 & 0xFF) < 10; // check alpha is less then 10
 
 //System.out.print(nothing ? " " : "#");
+//System.out.print(insets[c]);
 
                 if (nothing && result[1]==0) {
                     result[0] = c+1;
@@ -133,7 +135,7 @@ public class MatteBorder extends EmptyBorder {
                 }
             }
 
-//System.out.println("END");
+//System.out.println("END " + result[0] + "-" + result[1]);
         }
 
         /**

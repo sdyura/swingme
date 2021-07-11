@@ -248,7 +248,7 @@ public class Menu extends Button {
 
         private boolean isTopLevelMenu() {
             Component parent1 = getParent();
-            // return true if we are NOT in a mneubar, or if the menubar is horizontal
+            // return true if we are NOT in a menubar, or if the menubar is horizontal
             return !(parent1 instanceof MenuBar) || ((MenuBar)parent1).getLayoutOrientation() == List.HORIZONTAL;
         }
 
