@@ -18,9 +18,7 @@
 package net.yura.mobile.gui.components;
 
 import java.util.Vector;
-
 import javax.microedition.lcdui.Graphics;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
@@ -99,9 +97,9 @@ public class ComboBox extends Button implements ActionListener{
 
                     }
 
-                    width = count + padding*2 + ((nonSelectedImage == null)?getFont().getHeight():nonSelectedImage.getIconWidth());
+                    // if there are no icons set, the border must be handling the icon
+                    width = count + padding*2 + ((nonSelectedImage == null) ? 0 : nonSelectedImage.getIconWidth());
                     height = hi + padding*2;
-
 		}
                 else {
                     // in case we are empty then use the normal size
