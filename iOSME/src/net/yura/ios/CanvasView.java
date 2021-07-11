@@ -36,7 +36,6 @@ public class CanvasView extends UIView {
 
     private Canvas canvas;
     private Graphics graphics = new Graphics();
-    private double width, height;
 
     public void setCanvas(Canvas canvas) {
         this.canvas = canvas;
@@ -57,19 +56,9 @@ public class CanvasView extends UIView {
         CGSize size = bounds.size();
 
         // Check for size changes...
-        if (width != size.width() || height != size.height()) {
-
+        if (canvas.getWidth() != size.width() || canvas.getHeight() != size.height()) {
             // Notify Canvas clients
-            try {
-                canvas.fireSizeChanged(canvas.getWidth(), canvas.getHeight());
-            }
-            catch (Throwable e) {
-                //Logger.warn(null, e);
-                e.printStackTrace(); // TODO
-            }
-
-            width = size.width();
-            height = size.height();
+            canvas.fireSizeChanged(size.width(), size.height());
         }
 
         graphics.setContext(UIKit.UIGraphicsGetCurrentContext());

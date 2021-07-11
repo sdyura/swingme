@@ -1,17 +1,17 @@
 package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
-
 import java.lang.reflect.Method;
 import java.util.Vector;
 import javax.microedition.midlet.MIDlet;
-
 import apple.uikit.UIView;
 
 public abstract class Displayable {
 	protected CommandListener commandListener;
 	private Vector<Command> commands = new Vector<Command>();
 	private Display currentDisplay;
+
+	private double width, height;
 
 	public void addCommand(Command command) {
 		boolean added = false;
@@ -47,18 +47,28 @@ public abstract class Displayable {
 		this.commandListener = commandListener;
 	}
 
-	public int getWidth() {
-		UIView view = this.getView();
-		int w = (view == null) ? 0 : (int)view.frame().size().width();
+	public final void fireSizeChanged(double w, double h) {
+		width = w;
+		height = h;
+		try {
+			sizeChanged((int)w, (int)h);
+		}
+		catch (Throwable e) {
+			//Logger.warn(null, e);
+			e.printStackTrace(); // TODO
+		}
+	}
 
-		return w;//(w <= 0) ? AndroidMeActivity.DEFAULT_ACTIVITY.getScreenWidth() : w;
+	protected void sizeChanged(int w, int h) {
+
+	}
+
+	public int getWidth() {
+		return (int) width;
 	}
 
 	public int getHeight() {
-		UIView view = this.getView();
-		int h = (view == null) ? 0 : (int)view.frame().size().height();
-
-                return h;//(h <= 0) ? AndroidMeActivity.DEFAULT_ACTIVITY.getScreenHeight() : h;
+		return (int) height;
 	}
 
 	public Display getCurrentDisplay() {

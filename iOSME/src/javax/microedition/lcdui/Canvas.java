@@ -37,8 +37,6 @@ public abstract class Canvas extends Displayable {
     public static final int KEY_STAR = 42;
     public static final int KEY_POUND = 35;
 
-    private int usedWidth,usedHeight;
-
     CanvasView canvasView;
 
     protected Canvas() {
@@ -295,14 +293,6 @@ public abstract class Canvas extends Displayable {
     // Multi-touch. Not available in MIDP
     public void multitouchEvent(int[] type, int[] x, int[] y) {
 
-    }
-
-    protected void sizeChanged(int w, int h) {
-
-    }
-
-    public final void fireSizeChanged(int w, int h) {
-        sizeChanged(w, h);
     }
 
     @Override
