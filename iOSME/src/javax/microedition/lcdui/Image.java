@@ -196,7 +196,7 @@ public class Image {
         return (int) bytesPerRow / 4;
     }
 
-    public Graphics getGraphics() {
+    public synchronized Graphics getGraphics() {
         if (!isMutable()) {
             throw new IllegalStateException("Image is immutable");
         }
@@ -210,7 +210,12 @@ public class Image {
         return displayGraphics;
     }
 
-    private void loadImageIntoGraphicsContext() {
+    /**
+     * all methods that move the bitmap between states of UIImage and CGContextRef must be syncronised or
+     * somehow prevented from being called at the same time as that would lead to possible images being created
+     * from the context as the same time as the context is being created for background threads to access img data
+     */
+    private synchronized void loadImageIntoGraphicsContext() {
         // the image has already been loaded into the context, do nothing
         if (context != null) {
             return;
@@ -224,7 +229,7 @@ public class Image {
         uiImage.drawAtPoint(CoreGraphics.CGPointZero());
     }
 
-    public UIImage getUIImage() {
+    public synchronized UIImage getUIImage() {
         // if we have a context open we need to close it
         if (context != null) {
 
@@ -278,7 +283,7 @@ public class Image {
         else {
             transformed = UIImage.imageWithCGImageScaleOrientation(cropped, scale, Graphics.getUIImageOrientation(transform));
         }
-        CoreGraphics.CGImageRelease(cropped);
+        CoreGraphics.CGImageRelease(cropped); // TODO not sure if needed as we neveer called Retain
 
         if (transformed.scale() != scale || (transformed.size().width() != width && transformed.size().width() != height)) {
             throw new IllegalStateException("scale is not correct " + transformed.scale() +"="+ start.scale() +" "+ transformed.size().width() +"="+ width +" "+ transformed.size().height() +"="+ height);
