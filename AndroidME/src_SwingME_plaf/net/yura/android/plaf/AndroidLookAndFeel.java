@@ -723,7 +723,6 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
             
             // API-14
             dp.HIDDEN_MENU = ViewConfiguration.get( AndroidMeActivity.DEFAULT_ACTIVITY ).hasPermanentMenuKey();
-            dp.GRID_MENU = dp.HIDDEN_MENU;
         }
         catch (Throwable ignored) { }
     }
