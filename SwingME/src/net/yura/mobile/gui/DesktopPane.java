@@ -142,7 +142,6 @@ public class DesktopPane extends Canvas implements Runnable {
     public boolean USE_SOFT_KEY_CLEAR; // Nokia S40 does not have a dedicated delete key
     public boolean HIDDEN_MENU; // on old android and blackberry the menu and back are hardware buttons
     public boolean HIDDEN_BACK;
-    public boolean GRID_MENU; // on old android
     public boolean DEFAULT_NO_FOCUS;
 
     // object variables
@@ -205,7 +204,6 @@ public class DesktopPane extends Canvas implements Runnable {
         QWERTY_KAYPAD = platform == Midlet.PLATFORM_ME4SE || platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS || (platform == Midlet.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
 
         USE_SOFT_KEY_CLEAR = platform == Midlet.PLATFORM_NOKIA_S40;
-        GRID_MENU = platform == Midlet.PLATFORM_ANDROID;
 
         desktop = this;
 

@@ -312,41 +312,6 @@ public class MenuBar extends List implements ActionListener {
         return (owner != null && owner.isFrameMenuBar() );
     }
 
-    protected Component getComponentFor(int i,int offset) {
-
-        Component c = super.getComponentFor(i, offset);
-
-        if (getDesktopPane().GRID_MENU && firstMenu()) {
-
-            final int size = getSize();
-
-            final int topRowCols = size % cols; // items in the top row!
-            final int h = (getHeight()+getDividerHeight())/((size/cols)+(topRowCols==0?0:1));
-
-            final int ypos,mycols;
-
-            if (i<topRowCols) {
-                ypos = 0;
-                mycols = topRowCols;
-            }
-            else {
-                int x = i-topRowCols;
-                i = x%cols; // i is now being defined as meaning the current col that i am on in thie row!!!
-                mycols = cols;
-                ypos = h*(x/cols)+(topRowCols==0?0:h);
-            }
-
-            final int w = (getWidth() + getDividerWidth()) /mycols;
-
-            final int widthMinusDiv = (i==(mycols-1)) ? (getWidth() - w*i) : (w - getDividerWidth() );
-            final int heightMinusDiv = h - getDividerHeight();
-
-            c.setBounds(w*i, ypos, widthMinusDiv, heightMinusDiv);
-        }
-
-        return c;
-    }
-
     protected void workoutMinimumSize() {
 
         DesktopPane dp = getDesktopPane();
@@ -371,81 +336,7 @@ public class MenuBar extends List implements ActionListener {
                                    // as it has not layed out the panel yet, as we are only in the workoutMinimumSize stage at this time
         }
 
-        if (dp.GRID_MENU) {
-
-            int size = getSize();
-            ListCellRenderer renderer = getCellRenderer();
-
-            int w=0,h=0; // max width and height
-
-            boolean icon =false;
-            for(int i = 0; i < size; i++){
-                Object item = getElementAt(i);
-                if (item instanceof Button) {
-                    Button button = ((Button)item);
-
-                    // hack to change position of icons on buttons
-                    if ( firstMenu() ) {
-                        button.setHorizontalAlignment(Graphics.HCENTER);
-                        button.setVerticalAlignment(Graphics.VCENTER);
-                        button.setHorizontalTextPosition(Graphics.HCENTER);
-                        button.setVerticalTextPosition(Graphics.BOTTOM);
-                    }
-
-                    // this means the icon makes this item extra tall, so we will not need to
-                    // TODO the default android icons are very tall and so stretch this to be very tall even though they are positioned to the side of the text
-                    if (button.getIcon()!=null ) { // && (button.getVerticalTextPosition() == Graphics.TOP || button.getVerticalTextPosition() == Graphics.BOTTOM )) {
-                        icon = true;
-                    }
-                }
-
-                Component c = renderer.getListCellRendererComponent(this, item, i, false, false);
-                c.workoutPreferredSize();
-
-                if (w < c.getWidthWithBorder()) {
-                    w = c.getWidthWithBorder();
-                }
-                if (h < c.getHeightWithBorder()) {
-                    h = c.getHeightWithBorder();
-                }
-            }
-
-            if (!icon) { // if we have no icons, we need extra height for fat fingers
-                h = h + h/2;
-            }
-            if (w<h) { // if the width is too small we want to make it wider
-                w = h;
-            }
-
-            // we should NEVER set a size to 0, so instead we use -1
-            setFixedCellHeight(h==0?-1:h);
-            setFixedCellWidth(w==0?-1:w);
-
-            if (firstMenu()) {
-
-                getWindow().setName("AndroidMenu");
-                setLayoutOrientation( -1 );
-
-                int in = 0;
-                for (Component p=this;p!=null;p=p.getParent()) {
-                    in = p.getInsets().getRight() + p.getInsets().getLeft();
-                }
-                width = dp.getWidth() -in;
-
-                cols = Math.max(Math.min( (width+getDividerWidth()) / (w+getDividerWidth() ),size),1); // TODO very long buttons will be truncated, is this ok?
-
-                int rows = ((size / cols)+( (size%cols==0) ?0:1));
-
-                cols = size/rows + ( (size%rows==0) ?0:1); // this is to not have a HUGE top row but if possible split the total cells into a nice grid
-
-                height = (h*rows) + ((rows-1)*getDividerHeight());
-
-                return;
-            }
-        }
-
         super.workoutMinimumSize();
-
     }
 
     protected void paintDividers(Graphics2D g) {
@@ -455,35 +346,6 @@ public class MenuBar extends List implements ActionListener {
         if (size==0) return;
 
         int rows=size;
-
-        if (getDesktopPane().GRID_MENU && firstMenu()) {
-            int topRowCols = size % cols; // items in the top row!
-            rows = ((size/cols)+(topRowCols==0?0:1));
-
-            if (verticalDivider!=null) {
-                int topRowHeight = 0;
-                if (topRowCols>0) {
-                    topRowHeight = getHeight()/rows;
-                    int w = (getWidth()+getDividerWidth())/topRowCols;
-                    for (int c=1;c<topRowCols;c++) {
-                        int x = c*w;
-                        int y = verticalDivider.getLeft();
-                        g.translate(x, y);
-                        verticalDivider.paintBorder(this, g, 0, topRowHeight);
-                        g.translate(-x, -y);
-                    }
-                }
-
-                int w = (getWidth()+getDividerWidth())/cols;
-                for (int c=1;c<cols;c++) {
-                    int x = c*w;
-                    int y = topRowHeight + verticalDivider.getLeft();
-                    g.translate(x, y);
-                    verticalDivider.paintBorder(this, g, 0, getHeight()-topRowHeight);
-                    g.translate(-x, -y);
-                }
-            }
-        }
 
         if (divider!=null) {
             int h = (getHeight()+getDividerHeight())/rows;
@@ -511,5 +373,4 @@ public class MenuBar extends List implements ActionListener {
         divider = (Border) theme.getProperty("divider", Style.ALL);
         verticalDivider = (Border) theme.getProperty("verticalDivider", Style.ALL);
     }
-
 }
