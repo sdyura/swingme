@@ -60,6 +60,10 @@ public class Image {
 
         if (img != null) {
 
+            if (img.size().width() % 1 != 0 || img.size().height() % 1 != 0) {
+                System.out.println("WARN strange image size " + resource + " " + UIKit.NSStringFromCGSize(img.size()));
+            }
+
             if (resource.endsWith(".9.png") && img.scale() != 1.0) {
                 img = grow9patch(img);
                 if (img.scale() == 3.0) {
