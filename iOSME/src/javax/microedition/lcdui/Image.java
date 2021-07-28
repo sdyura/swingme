@@ -259,6 +259,8 @@ public class Image {
 
         // we must have used a image to draw, we need to clear it before we draw again to this context
         if (uiImage != null) {
+            //System.out.println("release image " + CoreFoundation.CFGetRetainCount(uiImage.CGImage()));
+            CoreGraphics.CGImageRelease(uiImage.CGImage());
             releaseUIImage();
         }
 
@@ -353,8 +355,6 @@ public class Image {
     }
 
     private void releaseUIImage() {
-        //System.out.println("TODO need to release image " + uiImage);
-        //uiImage.CGImage().free();
         uiImage = null;
     }
 
