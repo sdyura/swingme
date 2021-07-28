@@ -1,5 +1,6 @@
 package android.graphics;
 
+import org.moe.natj.objc.ObjCRuntime;
 import java.util.Arrays;
 import apple.coreimage.CIFilter;
 import apple.coreimage.CIVector;
@@ -181,6 +182,8 @@ public class ColorMatrix {
      */
     public CIFilter toCIFilter() {
 
+        long pool = ObjCRuntime.createAutoreleasePool();
+
         CIFilter filter = CIFilter.filterWithName("CIColorMatrix");
         CIVector rVector = CIVector.vectorWithXYZW(mArray[0], mArray[1], mArray[2], mArray[3]);
         CIVector gVector = CIVector.vectorWithXYZW(mArray[5], mArray[6], mArray[7], mArray[8]);
@@ -193,6 +196,9 @@ public class ColorMatrix {
         filter.setValueForKey(bVector, "inputBVector");
         filter.setValueForKey(aVector, "inputAVector");
         filter.setValueForKey(inputBiasVector, "inputBiasVector");
+
+        // clear all autorelease referances and only keep java ones
+        ObjCRuntime.releaseAutoreleasePool(pool);
 
         return filter;
     }
