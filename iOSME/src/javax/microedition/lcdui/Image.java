@@ -9,6 +9,9 @@ import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.IntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
+import org.moe.natj.objc.ObjCRuntime;
+import apple.corefoundation.c.CoreFoundation;
+import apple.coregraphics.enums.CGInterpolationQuality;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGPoint;
@@ -56,6 +59,14 @@ public class Image {
         img = UIImage.imageNamed("Graphics" + resource);
 
         if (img != null) {
+
+            if (resource.endsWith(".9.png") && img.scale() != 1.0) {
+                img = grow9patch(img);
+                if (img.scale() == 3.0) {
+                    img = grow9patch(img);
+                }
+            }
+
             return new Image(img);
         }
 
@@ -85,6 +96,40 @@ public class Image {
         Image image = createImage(in);
         in.close();
         return image;
+    }
+
+    private static UIImage grow9patch(UIImage img) {
+        double scale = img.scale();
+        double extraPointsNeeded = 1.0 / scale;
+        UIKit.UIGraphicsBeginImageContextWithOptions(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), false, scale);
+
+        // draw center image
+        img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
+        // draw top
+        drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
+        // draw bottom
+        drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
+        // draw left
+        drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
+        // draw right
+        drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
+
+        img = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+        UIKit.UIGraphicsEndImageContext();
+        return img;
+    }
+
+    private static void drawRegion(UIImage img, double xSrc, double ySrc, double width, double height, double xDst, double yDst) {
+            CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
+
+            CGRect oldClip = CoreGraphics.CGContextGetClipBoundingBox(context);
+            CGRect clip = new CGRect(new CGPoint(xDst, yDst), new CGSize(width, height));
+            CoreGraphics.CGContextClipToRect(context, clip);
+
+            img.drawAtPoint(new CGPoint(xDst - xSrc, yDst - ySrc));
+
+            CoreGraphics.CGContextResetClip(context);
+            CoreGraphics.CGContextClipToRect(context, oldClip);
     }
 
     public static Image createImage(InputStream stream) throws IOException {
@@ -206,7 +251,11 @@ public class Image {
         displayGraphics.setColor(0xFF000000);
 
         // we set image to null, so that when we go to get the image next, we will get it out of the image context
-        uiImage = null;
+
+        if (uiImage != null) {
+            uiImage = null;
+        }
+
         return displayGraphics;
     }
 
@@ -225,6 +274,9 @@ public class Image {
         UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
         context = UIKit.UIGraphicsGetCurrentContext();
         CoreGraphics.CGContextRetain(context);
+
+        // this is needed for 9-patches to load correctly
+        CoreGraphics.CGContextSetInterpolationQuality(context, CGInterpolationQuality.None);
 
         uiImage.drawAtPoint(CoreGraphics.CGPointZero());
     }
@@ -265,7 +317,7 @@ public class Image {
     @Override
     protected void finalize() throws Throwable {
         if (context != null) {
-            System.out.println("WARN unused context in finalize " + this);
+            System.out.println("WARN unused context in finalize " + CoreFoundation.CFGetRetainCount(context) + " " + this);
             CoreGraphics.CGContextRelease(context);
         }
         super.finalize();
