@@ -29,16 +29,22 @@ import libcore.io.Streams;
  */
 public class Image {
 
+    private final boolean mutable;
+
     private UIImage uiImage;
     private CGContextRef context;
 
     public Image(UIImage img) {
+        mutable = false;
+
         if (img == null) {
             throw new NullPointerException();
         }
         this.uiImage = img;
     }
     private Image(CGContextRef context) {
+        mutable = true;
+
         if (context == null) {
             throw new NullPointerException();
         }
@@ -216,11 +222,12 @@ public class Image {
 
     @Override
     public String toString() {
-        return "Image{" + uiImage + " " + context + "}";
+        return "Image{mutable=" + mutable + " " + uiImage + " " + context + "}";
     }
 
     public boolean isMutable() {
-        return uiImage == null || uiImage.scale() == 1.0;
+        //return uiImage == null || uiImage.scale() == 1.0;
+        return mutable;
     }
 
     public int getWidth() {
@@ -250,16 +257,13 @@ public class Image {
             throw new IllegalStateException("Image is immutable");
         }
 
-        loadImageIntoGraphicsContext();
-        Graphics displayGraphics = new Graphics(context);
-        displayGraphics.setColor(0xFF000000);
-
-        // we set image to null, so that when we go to get the image next, we will get it out of the image context
-
+        // we must have used a image to draw, we need to clear it before we draw again to this context
         if (uiImage != null) {
-            uiImage = null;
+            releaseUIImage();
         }
 
+        Graphics displayGraphics = new Graphics(context);
+        displayGraphics.setColor(0xFF000000);
         return displayGraphics;
     }
 
@@ -286,6 +290,30 @@ public class Image {
     }
 
     public synchronized UIImage getUIImage() {
+
+        // if image is imutable, we must have used the context just to get data, its safe to get rid of the context then.
+        if (!mutable && context != null) {
+            releaseCGContext();
+        }
+
+        if (uiImage != null) {
+            return uiImage;
+        }
+
+        /*
+         * Note that in some cases the copy will actually follow "copy-on-write"
+         * semantics, so that the actual physical copy of the bits will only occur
+         * if the underlying data in the bitmap context is modified. As a
+         * consequence, you may wish to use the resulting image and release it
+         * before performing more drawing into the bitmap context; in this way, the
+         * actual physical copy of the data may be avoided.
+         */
+        CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
+
+        uiImage = UIImage.imageWithCGImage(cgImageRef);
+        return uiImage;
+
+/*
         // if we have a context open we need to close it
         if (context != null) {
 
@@ -316,13 +344,27 @@ public class Image {
         }
 
         return uiImage;
+*/
+    }
+
+    private void releaseCGContext() {
+        context.free();
+        context = null;
+    }
+
+    private void releaseUIImage() {
+        //System.out.println("TODO need to release image " + uiImage);
+        //uiImage.CGImage().free();
+        uiImage = null;
     }
 
     @Override
     protected void finalize() throws Throwable {
         if (context != null) {
-            System.out.println("WARN unused context in finalize " + CoreFoundation.CFGetRetainCount(context) + " " + this);
-            CoreGraphics.CGContextRelease(context);
+            releaseCGContext();
+        }
+        if (uiImage != null) {
+            releaseUIImage();
         }
         super.finalize();
     }
