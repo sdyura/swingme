@@ -10,7 +10,10 @@ import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.IntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import apple.corefoundation.c.CoreFoundation;
+import apple.coregraphics.enums.CGImageAlphaInfo;
+import apple.coregraphics.enums.CGImageByteOrderInfo;
 import apple.coregraphics.enums.CGInterpolationQuality;
+import apple.coregraphics.opaque.CGColorSpaceRef;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGPoint;
@@ -48,11 +51,6 @@ public class Image {
             throw new NullPointerException();
         }
         this.context = context;
-
-        // this is almost never needed, but if this context is created on a background thread
-        // and that thread finishes, then the context is released, even if we still hold it here.
-        // background loading threads are used in the SwingME FileChooser
-        CoreGraphics.CGContextRetain(context);
     }
 
     public static Image createImage(String resource) throws IOException {
@@ -184,8 +182,24 @@ public class Image {
     }
 
     public static Image createImage(int width, int height) {
-        UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
-        CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
+        // this works fine in ALMOST all situations, but sadly not in all
+        // this creates a Context thats tied to the current thread, if the thread finishes, the context is gone?!?!
+        // if we add an extra retain, we will not know how many times to release it, as that depends on if the thread that created it is still alive
+        // and we do not want to keep track of the thread that created the context in here
+        // another option would be to thread-switch all new context creation to the main thread
+        // background loading threads are used in the SwingME FileChooser
+        //UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
+        //CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
+
+        // we try and create a Context as close as we can to using UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
+        CGColorSpaceRef space = CoreGraphics.CGColorSpaceCreateDeviceRGB();
+        // min bytesPerRow is "width * (CoreGraphics.CGColorSpaceGetNumberOfComponents(space) + 1)" passing a value of 0 causes the value to be calculated automatically
+        CGContextRef context = CoreGraphics.CGBitmapContextCreate(null, width, height, 8, 0, space, CGImageByteOrderInfo.Order32Little | CGImageAlphaInfo.PremultipliedFirst);
+        CoreGraphics.CGColorSpaceRelease(space);
+        CoreGraphics.CGContextTranslateCTM(context, 0, height);
+        CoreGraphics.CGContextScaleCTM(context, 1.0, -1.0);
+
+        //System.out.println("BitmapContext2 BitsPerPixel=" +CoreGraphics.CGBitmapContextGetBitsPerPixel(context) + " BitsPerComponent=" +CoreGraphics.CGBitmapContextGetBitsPerComponent(context) + " BytesPerRow=" +CoreGraphics.CGBitmapContextGetBytesPerRow(context) + " AlphaInfo=" +CoreGraphics.CGBitmapContextGetAlphaInfo(context) + " BitmapInfo=" +CoreGraphics.CGBitmapContextGetBitmapInfo(context));
 
         // MIDP: All pixels should be white
         Graphics g = new Graphics(context);
@@ -297,12 +311,6 @@ public class Image {
     }
 
     private void releaseCGContext() {
-        if (mutable) {
-            // we hold an extra retain for mutable images in case they are created in a background thread,
-            // as iOS releases all context that belong to a backgound thread if that thread finishes.
-            // background loading threads are used in the SwingME FileChooser
-            CoreGraphics.CGContextRelease(context);
-        }
 
         CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
         if (current == null || !current.getPeer().equals(context.getPeer())) {
