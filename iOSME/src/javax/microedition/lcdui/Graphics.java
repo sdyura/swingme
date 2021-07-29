@@ -272,6 +272,7 @@ public class Graphics {
         if (font == null) {
             font = Font.getDefaultFont();
         }
+        // TODO i think this is not being used, as we always set the font on the NSString object anyway
         CoreGraphics.CGContextSetFont(context, ObjCRuntime.cast(font.font, CGFontRef.class));
         this.font = font;
     }

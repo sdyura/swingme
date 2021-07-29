@@ -9,7 +9,6 @@ import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.IntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-import org.moe.natj.objc.ObjCRuntime;
 import apple.corefoundation.c.CoreFoundation;
 import apple.coregraphics.enums.CGInterpolationQuality;
 import apple.coregraphics.opaque.CGContextRef;
@@ -54,66 +53,58 @@ public class Image {
 
     public static Image createImage(String resource) throws IOException {
 
-        long pool = ObjCRuntime.createAutoreleasePool();
-        try {
+        // try load any image that may be in a group
+        UIImage img = UIImage.imageNamed(resource.startsWith("/") ? resource.substring(1) : resource);
+        if (img != null) {
+            return new Image(img);
+        }
 
-            // try load any image that may be in a group
-            UIImage img = UIImage.imageNamed(resource.startsWith("/") ? resource.substring(1) : resource);
-            if (img != null) {
-                return new Image(img);
+        // for images that are copied during build step, they are in a folder not a group, so we need to have a folder name
+        // https://stackoverflow.com/questions/11499925/uiimage-imagenamed-does-not-find-image-within-blue-referenced-xcode-folder
+        img = UIImage.imageNamed("Graphics" + resource);
+
+        if (img != null) {
+
+            if (img.size().width() % 1 != 0 || img.size().height() % 1 != 0) {
+                System.out.println("WARN strange image size " + resource + " " + UIKit.NSStringFromCGSize(img.size()));
             }
 
-            // for images that are copied during build step, they are in a folder not a group, so we need to have a folder name
-            // https://stackoverflow.com/questions/11499925/uiimage-imagenamed-does-not-find-image-within-blue-referenced-xcode-folder
-            img = UIImage.imageNamed("Graphics" + resource);
-
-            if (img != null) {
-
-                if (img.size().width() % 1 != 0 || img.size().height() % 1 != 0) {
-                    System.out.println("WARN strange image size " + resource + " " + UIKit.NSStringFromCGSize(img.size()));
-                }
-
-                if (resource.endsWith(".9.png") && img.scale() != 1.0) {
+            if (resource.endsWith(".9.png") && img.scale() != 1.0) {
+                img = grow9patch(img);
+                if (img.scale() == 3.0) {
                     img = grow9patch(img);
-                    if (img.scale() == 3.0) {
-                        img = grow9patch(img);
-                    }
                 }
-
-                return new Image(img);
             }
+
+            return new Image(img);
+        }
 
 /* can do this with newer versions of java
-            URL url = Image.class.getResource(resource);
-            if (url != null) {
-                try {
-                    Path path = Paths.get(url.toURI());
-                    byte[] bytes = Files.readAllBytes(path);
+        URL url = Image.class.getResource(resource);
+        if (url != null) {
+            try {
+                Path path = Paths.get(url.toURI());
+                byte[] bytes = Files.readAllBytes(path);
 
-                    // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
-                    BytePtr ptr = PtrFactory.newByteArray(bytes);
-                    NSData data = NSData.dataWithBytesLength( ptr, bytes.length );
-                    UIImage image = UIImage.imageWithData( data );
-                    return new Image(image);
-                }
-                catch (Exception ex) {
-                    throw new IOException(ex);
-                }
+                // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
+                BytePtr ptr = PtrFactory.newByteArray(bytes);
+                NSData data = NSData.dataWithBytesLength( ptr, bytes.length );
+                UIImage image = UIImage.imageWithData( data );
+                return new Image(image);
             }
+            catch (Exception ex) {
+                throw new IOException(ex);
+            }
+        }
 */
 
-            InputStream in = Image.class.getResourceAsStream(resource);
-            if (in == null) {
-                throw new IOException("can not find: " + resource);
-            }
-            Image image = createImage(in);
-            in.close();
-            return image;
-
+        InputStream in = Image.class.getResourceAsStream(resource);
+        if (in == null) {
+            throw new IOException("can not find: " + resource);
         }
-        finally {
-            ObjCRuntime.releaseAutoreleasePool(pool);
-        }
+        Image image = createImage(in);
+        in.close();
+        return image;
     }
 
     private static UIImage grow9patch(UIImage img) {
@@ -163,27 +154,20 @@ public class Image {
 
     public static Image createImage(byte[] imgData, int offset, int length) {
 
-        long pool = ObjCRuntime.createAutoreleasePool();
-        try {
-
-            // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
-            BytePtr ptr;
-            if (offset == 0 && length == imgData.length) {
-                ptr = PtrFactory.newByteArray(imgData);
-            } else {
-                ptr = PtrFactory.newByteArray(length);
-                ptr.copyFrom(imgData, offset, 0, length);
-            }
-            NSData data = NSData.dataWithBytesLength(ptr, length);
-            UIImage image = UIImage.imageWithData(data);
-            if (image == null) {
-                throw new IllegalArgumentException("failed to make image from " + imgData + " " + offset + " " + length);
-            }
-            return new Image(image);
+        // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
+        BytePtr ptr;
+        if (offset == 0 && length == imgData.length) {
+            ptr = PtrFactory.newByteArray(imgData);
+        } else {
+            ptr = PtrFactory.newByteArray(length);
+            ptr.copyFrom(imgData, offset, 0, length);
         }
-        finally {
-            ObjCRuntime.releaseAutoreleasePool(pool);
+        NSData data = NSData.dataWithBytesLength(ptr, length);
+        UIImage image = UIImage.imageWithData(data);
+        if (image == null) {
+            throw new IllegalArgumentException("failed to make image from " + imgData + " " + offset + " " + length);
         }
+        return new Image(image);
     }
 
     public static Image createImage(Image image, int x, int y, int width, int height, int transform) {
@@ -292,9 +276,7 @@ public class Image {
          */
         CGImageRef cgImageRef = CoreGraphics.CGBitmapContextCreateImage(context);
 
-        long pool = ObjCRuntime.createAutoreleasePool();
         uiImage = UIImage.imageWithCGImage(cgImageRef);
-        ObjCRuntime.releaseAutoreleasePool(pool);
 
         CoreGraphics.CGImageRelease(cgImageRef);
         return uiImage;
@@ -306,7 +288,6 @@ public class Image {
         CGRect srcRect = new CGRect(new CGPoint(scale * xSrc, scale * ySrc), new CGSize(scale * width, scale * height));
         CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(start.CGImage(), srcRect);
 
-        long pool = ObjCRuntime.createAutoreleasePool();
         UIImage transformed;
         if (transform == Sprite.TRANS_NONE && scale == 1.0) {
             transformed = UIImage.imageWithCGImage(cropped);
@@ -314,7 +295,6 @@ public class Image {
         else {
             transformed = UIImage.imageWithCGImageScaleOrientation(cropped, scale, Graphics.getUIImageOrientation(transform));
         }
-        ObjCRuntime.releaseAutoreleasePool(pool);
 
         CoreGraphics.CGImageRelease(cropped); // TODO not sure if needed as we neveer called Retain
 
@@ -336,7 +316,7 @@ public class Image {
     }
 
     private void releaseUIImage() {
-        // as we always created UIImages inside pools, only java holds the referances to the objects
+        // as we always created UIImages from java, only java holds the referances to the objects
         // so when we release them in java (through GC), they will also get released in iOS
         // https://www.noisyfox.io/natj-memory-management.html
         uiImage = null;
