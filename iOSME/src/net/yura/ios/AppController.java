@@ -82,6 +82,8 @@ public class AppController extends UIViewController {
     public void viewWillAppear(boolean animated) {
         super.viewWillAppear(animated);
 
+        navigationController().setNavigationBarHidden(true);
+
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
         Displayable displayable = display.getCurrent();
         if (displayable instanceof Canvas) {
@@ -99,5 +101,14 @@ public class AppController extends UIViewController {
         }
 
         super.viewDidDisappear(animated);
+    }
+
+    @Override
+    public void didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning();
+
+        System.gc();
+        Thread.yield();
+        System.gc();
     }
 }

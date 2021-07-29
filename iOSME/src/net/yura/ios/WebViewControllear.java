@@ -1,0 +1,69 @@
+package net.yura.ios;
+
+import org.moe.natj.general.Pointer;
+import apple.foundation.NSBundle;
+import apple.foundation.NSURL;
+import apple.uikit.UIScreen;
+import apple.uikit.UIViewController;
+import apple.webkit.WKWebView;
+import apple.webkit.protocol.WKUIDelegate;
+
+public class WebViewControllear extends UIViewController implements WKUIDelegate {
+
+    public static final String PROTOCOL_ASSET = "file:///android_asset/";
+
+    private WKWebView myWebView;
+    private String url;
+
+    public static native WebViewControllear alloc();
+
+    @Override
+    public native WebViewControllear init();
+
+    protected WebViewControllear(Pointer peer) {
+        super(peer);
+    }
+
+    public void setURL(String url) {
+        this.url = url;
+    }
+
+    @Override
+    public void viewDidLoad() {
+        super.viewDidLoad();
+
+        myWebView = WKWebView.alloc().initWithFrame(UIScreen.mainScreen().bounds());
+        myWebView.setUIDelegate(this);
+        view().addSubview(myWebView);
+
+        openURL(url);
+    }
+
+    @Override
+    public void viewWillAppear(boolean animated) {
+        super.viewWillAppear(animated);
+
+        navigationController().setNavigationBarHidden(false);
+    }
+
+    private void openURL(String url) {
+
+        if (url.startsWith(PROTOCOL_ASSET)) {
+            int dot = url.lastIndexOf('.');
+            int slash = url.lastIndexOf('/');
+            String ext = url.substring(dot + 1);
+            String name = url.substring(slash + 1, dot);
+            String path = url.substring(PROTOCOL_ASSET.length(), slash);
+
+            NSBundle mainBundle = NSBundle.mainBundle();
+
+            NSURL htmlFileUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
+            myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
+        }
+
+
+        //let documentDirUrl = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+        //let indexFileUrl = documentDirUrl.appendingPathComponent("index.html")
+        //webView.loadFileURL(indexFileUrl, allowingReadAccessTo: documentDirUrl)
+    }
+}

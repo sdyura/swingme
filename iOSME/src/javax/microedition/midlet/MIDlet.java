@@ -1,5 +1,6 @@
 package javax.microedition.midlet;
 
+import net.yura.ios.WebViewControllear;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
 import javax.microedition.lcdui.Display;
@@ -9,6 +10,7 @@ import apple.foundation.NSThread;
 import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
 import apple.uikit.UIApplication;
+import apple.uikit.UINavigationController;
 
 public abstract class MIDlet {
 
@@ -142,9 +144,14 @@ public abstract class MIDlet {
             	// eg (with the brackets and everything else past the = URL encoded): geo://lat,long?q=lat,long(description)
             	// TODO open map
             }
-            else if (url.startsWith("file:///android_asset/")) {
-                throw new UnsupportedOperationException();
-                // TODO open html page
+            else if (url.startsWith(WebViewControllear.PROTOCOL_ASSET)) {
+
+                WebViewControllear webViewControllear = WebViewControllear.alloc().init();
+                webViewControllear.setURL(url);
+
+                UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
+                //presentViewControllerAnimatedCompletion
+                rootViewController.pushViewControllerAnimated(webViewControllear, true);
             }
             //else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
             //    throw new UnsupportedOperationException();

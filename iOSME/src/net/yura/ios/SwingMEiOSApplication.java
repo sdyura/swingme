@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
 import org.moe.natj.general.ptr.BytePtr;
@@ -69,14 +70,15 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     public boolean applicationDidFinishLaunchingWithOptions(UIApplication application, NSDictionary launchOptions) {
         UIViewController vc = AppController.alloc().init();
 
-        // TODO do we need this? will this be used to open an internal browser?
         UINavigationController navigationController = UINavigationController.alloc().init();
-        navigationController.setNavigationBarHidden(true);
         navigationController.initWithRootViewController(vc);
 
         UIScreen screen = UIScreen.mainScreen();
         window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
+
+        // will force gc each time the app is put into background
+        GCUtil.register();
 
         // setup and launch swingme app
         setupSystemProperties();
