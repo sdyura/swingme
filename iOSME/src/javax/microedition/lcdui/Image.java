@@ -48,7 +48,6 @@ public class Image {
             throw new NullPointerException();
         }
         this.context = context;
-        CoreGraphics.CGContextRetain(context);
     }
 
     public static Image createImage(String resource) throws IOException {
@@ -198,24 +197,6 @@ public class Image {
         return img;
     }
 
-    public void setRGB(int[] rgbData, int offset, int srcScanLength, int width, int height, boolean processAlpha) {
-        Graphics g = getGraphics();
-        int distScanLength = getIntsPerRow();
-
-        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
-        for (int y = 0; y < height; y++) {
-            if (processAlpha) {
-                intPtr.copyFrom(rgbData, offset+ y * srcScanLength, y * distScanLength, width);
-            }
-            else {
-                // TODO this could be better
-                for (int x = 0; x < width; x++) {
-                    intPtr.setValue(y * distScanLength + x, rgbData[offset + y * srcScanLength + x] | 0xFF000000);
-                }
-            }
-        }
-    }
-
     public boolean isMutable() {
         //return uiImage == null || uiImage.scale() == 1.0;
         return mutable;
@@ -311,7 +292,14 @@ public class Image {
     }
 
     private void releaseCGContext() {
-        CoreGraphics.CGContextRelease(context);
+        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+        if (current == null || !current.getPeer().equals(context.getPeer())) {
+            UIKit.UIGraphicsPushContext(context);
+
+        }
+        UIKit.UIGraphicsEndImageContext(); // this seems to do the same as CGContextRelease, maybe it does something more
+        // has the same effect on memory, and causes a crash if we call CGContextRelease after UIGraphicsEndImageContext
+        //CoreGraphics.CGContextRelease(context);
         context = null;
     }
 
@@ -362,7 +350,6 @@ public class Image {
                 // load the current image into the context
                 UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
                 context = UIKit.UIGraphicsGetCurrentContext();
-                CoreGraphics.CGContextRetain(context);
 
                 // this is needed for 9-patches to load correctly
                 CoreGraphics.CGContextSetInterpolationQuality(context, CGInterpolationQuality.None);
@@ -378,6 +365,24 @@ public class Image {
         IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(context).getIntPtr();
         for (int c = 0; c < height; c++) {
             intPtr.copyTo((y+c) * srcScanLenght + x, rgb, offset + c * distScanLength, width);
+        }
+    }
+
+    public void setRGB(int[] rgbData, int offset, int srcScanLength, int width, int height, boolean processAlpha) {
+        Graphics g = getGraphics();
+        int distScanLength = getIntsPerRow();
+
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
+        for (int y = 0; y < height; y++) {
+            if (processAlpha) {
+                intPtr.copyFrom(rgbData, offset+ y * srcScanLength, y * distScanLength, width);
+            }
+            else {
+                // TODO this could be better
+                for (int x = 0; x < width; x++) {
+                    intPtr.setValue(y * distScanLength + x, rgbData[offset + y * srcScanLength + x] | 0xFF000000);
+                }
+            }
         }
     }
 
