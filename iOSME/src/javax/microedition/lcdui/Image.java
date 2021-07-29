@@ -10,8 +10,8 @@ import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.IntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import apple.corefoundation.c.CoreFoundation;
+import apple.coregraphics.enums.CGBitmapInfo;
 import apple.coregraphics.enums.CGImageAlphaInfo;
-import apple.coregraphics.enums.CGImageByteOrderInfo;
 import apple.coregraphics.enums.CGInterpolationQuality;
 import apple.coregraphics.opaque.CGColorSpaceRef;
 import apple.coregraphics.opaque.CGContextRef;
@@ -20,6 +20,9 @@ import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
 import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSData;
+import apple.uikit.UIGraphicsImageRenderer;
+import apple.uikit.UIGraphicsImageRendererContext;
+import apple.uikit.UIGraphicsImageRendererFormat;
 import apple.uikit.UIImage;
 import apple.uikit.c.UIKit;
 import apple.coregraphics.c.CoreGraphics;
@@ -109,25 +112,37 @@ public class Image {
         return image;
     }
 
-    private static UIImage grow9patch(UIImage img) {
+    private static UIImage grow9patch(final UIImage img) {
         double scale = img.scale();
         double extraPointsNeeded = 1.0 / scale;
-        UIKit.UIGraphicsBeginImageContextWithOptions(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), false, scale);
 
-        // draw center image
-        img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
-        // draw top
-        drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
-        // draw bottom
-        drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
-        // draw left
-        drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
-        // draw right
-        drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
+        // old API
+        //UIKit.UIGraphicsBeginImageContextWithOptions(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), false, scale);
+        //...
+        //img = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+        //UIKit.UIGraphicsEndImageContext();
+        //return img;
 
-        img = UIKit.UIGraphicsGetImageFromCurrentImageContext();
-        UIKit.UIGraphicsEndImageContext();
-        return img;
+        // use new high level API instead
+        UIGraphicsImageRendererFormat format = UIGraphicsImageRendererFormat.alloc().init();
+        format.setScale(scale);
+        format.setOpaque(false);
+        UIGraphicsImageRenderer render = UIGraphicsImageRenderer.alloc().initWithSizeFormat(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), format);
+        return render.imageWithActions(new UIGraphicsImageRenderer.Block_imageWithActions() {
+            @Override
+            public void call_imageWithActions(UIGraphicsImageRendererContext rendererContext) {
+                // draw center image
+                img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
+                // draw top
+                drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
+                // draw bottom
+                drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
+                // draw left
+                drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
+                // draw right
+                drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
+            }
+        });
     }
 
     private static void drawRegion(UIImage img, double xSrc, double ySrc, double width, double height, double xDst, double yDst) {
@@ -194,7 +209,7 @@ public class Image {
         // we try and create a Context as close as we can to using UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
         CGColorSpaceRef space = CoreGraphics.CGColorSpaceCreateDeviceRGB();
         // min bytesPerRow is "width * (CoreGraphics.CGColorSpaceGetNumberOfComponents(space) + 1)" passing a value of 0 causes the value to be calculated automatically
-        CGContextRef context = CoreGraphics.CGBitmapContextCreate(null, width, height, 8, 0, space, CGImageByteOrderInfo.Order32Little | CGImageAlphaInfo.PremultipliedFirst);
+        CGContextRef context = CoreGraphics.CGBitmapContextCreate(null, width, height, 8, 0, space, CGBitmapInfo.ByteOrder32Little | CGImageAlphaInfo.PremultipliedFirst);
         CoreGraphics.CGColorSpaceRelease(space);
         CoreGraphics.CGContextTranslateCTM(context, 0, height);
         CoreGraphics.CGContextScaleCTM(context, 1.0, -1.0);
@@ -296,7 +311,7 @@ public class Image {
             transformed = UIImage.imageWithCGImageScaleOrientation(cropped, scale, Graphics.getUIImageOrientation(transform));
         }
 
-        CoreGraphics.CGImageRelease(cropped); // TODO not sure if needed as we neveer called Retain
+        CoreGraphics.CGImageRelease(cropped);
 
         if (transformed.scale() != scale || (transformed.size().width() != width && transformed.size().width() != height)) {
             throw new IllegalStateException("scale is not correct " + transformed.scale() +"="+ start.scale() +" "+ transformed.size().width() +"="+ width +" "+ transformed.size().height() +"="+ height);
@@ -311,7 +326,6 @@ public class Image {
     }
 
     private void releaseCGContext() {
-
         CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
         if (current == null || !current.getPeer().equals(context.getPeer())) {
             UIKit.UIGraphicsPushContext(context);
