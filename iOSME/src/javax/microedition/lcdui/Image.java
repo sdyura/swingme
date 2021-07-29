@@ -48,6 +48,11 @@ public class Image {
             throw new NullPointerException();
         }
         this.context = context;
+
+        // this is almost never needed, but if this context is created on a background thread
+        // and that thread finishes, then the context is released, even if we still hold it here.
+        // background loading threads are used in the SwingME FileChooser
+        CoreGraphics.CGContextRetain(context);
     }
 
     public static Image createImage(String resource) throws IOException {
@@ -292,6 +297,13 @@ public class Image {
     }
 
     private void releaseCGContext() {
+        if (mutable) {
+            // we hold an extra retain for mutable images in case they are created in a background thread,
+            // as iOS releases all context that belong to a backgound thread if that thread finishes.
+            // background loading threads are used in the SwingME FileChooser
+            CoreGraphics.CGContextRelease(context);
+        }
+
         CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
         if (current == null || !current.getPeer().equals(context.getPeer())) {
             UIKit.UIGraphicsPushContext(context);
