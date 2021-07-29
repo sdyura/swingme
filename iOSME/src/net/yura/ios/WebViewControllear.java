@@ -5,10 +5,12 @@ import apple.foundation.NSBundle;
 import apple.foundation.NSURL;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
+import apple.webkit.WKNavigation;
 import apple.webkit.WKWebView;
+import apple.webkit.protocol.WKNavigationDelegate;
 import apple.webkit.protocol.WKUIDelegate;
 
-public class WebViewControllear extends UIViewController implements WKUIDelegate {
+public class WebViewControllear extends UIViewController implements WKUIDelegate, WKNavigationDelegate {
 
     public static final String PROTOCOL_ASSET = "file:///android_asset/";
 
@@ -34,6 +36,7 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
 
         myWebView = WKWebView.alloc().initWithFrame(UIScreen.mainScreen().bounds());
         myWebView.setUIDelegate(this);
+        myWebView.setNavigationDelegate(this);
         view().addSubview(myWebView);
 
         openURL(url);
@@ -65,5 +68,10 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
         //let documentDirUrl = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
         //let indexFileUrl = documentDirUrl.appendingPathComponent("index.html")
         //webView.loadFileURL(indexFileUrl, allowingReadAccessTo: documentDirUrl)
+    }
+
+    @Override
+    public void webViewDidFinishNavigation(WKWebView webView, WKNavigation navigation) {
+        setTitle(myWebView.title());
     }
 }
