@@ -422,8 +422,8 @@ public class Graphics {
         CIContext c = CIContext.contextWithCGContextOptions(context, null);
         c.drawImageInRectFromRect(output, inRect, output.extent());
 
-        // TODO remove the image from the filter, this does not work
-        //filter.setNilValueForKey(CoreImage.kCIInputImageKey());
+        // for strange reason filter.setNilValueForKey(CoreImage.kCIInputImageKey()); does not work, but this does
+        filter.setValueForKey(null, CoreImage.kCIInputImageKey());
     }
 
     public void drawInRect(UIImage uiImageToDraw, int x, int y, int width, int height, CGAffineTransform affineTransform) {
