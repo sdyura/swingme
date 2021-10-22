@@ -127,6 +127,8 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             System.setProperty("debug", "true");
         }
 
+        System.setProperty("display.scale", String.valueOf(UIScreen.mainScreen().scale()));
+
         System.out.println("Running app from " + mainBundle.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
