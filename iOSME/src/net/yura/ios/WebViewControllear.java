@@ -56,11 +56,22 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
             int slash = url.lastIndexOf('/');
             String ext = url.substring(dot + 1);
             String name = url.substring(slash + 1, dot);
-            String path = url.substring(PROTOCOL_ASSET.length(), slash);
 
             NSBundle mainBundle = NSBundle.mainBundle();
+            NSURL htmlFileUrl;
 
-            NSURL htmlFileUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
+            if (slash > PROTOCOL_ASSET.length()) {
+                String path = url.substring(PROTOCOL_ASSET.length(), slash);
+                htmlFileUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
+            }
+            else {
+                htmlFileUrl = mainBundle.URLForResourceWithExtension(name, ext);
+            }
+
+            if (htmlFileUrl == null) {
+                throw new IllegalArgumentException("can not find resource for " + url);
+            }
+
             myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
         }
 
