@@ -52,6 +52,7 @@ public abstract class Canvas extends Displayable {
         switch (keyCode) {
             case -5:
             case -10:
+            case '\n':
                 res = Canvas.FIRE;
                 break;
             case -1:
