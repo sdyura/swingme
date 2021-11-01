@@ -39,6 +39,9 @@ public class AppController extends UIViewController {
         return UIStatusBarStyle.BlackOpaque;
     }
 
+    /**
+     * @see CanvasView
+     */
     public void setRendererView(UIView renderer) {
         this.renderer = renderer;
         view().addSubview(renderer);

@@ -7,11 +7,31 @@ import javax.microedition.midlet.MIDlet;
 import apple.uikit.UIView;
 
 public abstract class Displayable {
+
 	protected CommandListener commandListener;
 	private Vector<Command> commands = new Vector<Command>();
-	private Display currentDisplay;
 
 	private double width, height;
+	private String title;
+
+	public abstract void initDisplayable(AppController controller);
+
+	public abstract UIView getView();
+
+	public boolean isShown() {
+		return Display.getDisplay(MIDlet.DEFAULT_MIDLET).getCurrent() == this;
+	}
+
+	public void setTitle(String object) {
+		title = object;
+
+		// TODO set app title
+		throw new UnsupportedOperationException();
+	}
+
+	public String getTitle() {
+		return title;
+	}
 
 	public void addCommand(Command command) {
 		boolean added = false;
@@ -69,52 +89,5 @@ public abstract class Displayable {
 
 	public int getHeight() {
 		return (int) height;
-	}
-
-	public Display getCurrentDisplay() {
-		return currentDisplay;
-	}
-
-	public void setCurrentDisplay(Display currentDisplay) {
-		this.currentDisplay = currentDisplay;
-	}
-
-	public abstract void initDisplayable(AppController controller);
-
-	public abstract UIView getView();
-
-
-	public boolean isShown() {
-		throw new UnsupportedOperationException();
-	    //return AndroidMeActivity.DEFAULT_ACTIVITY != null && Display.getDisplay(AndroidMeApp.getMIDlet()).getCurrent() == this;
-	}
-        private String title;
-	public void setTitle(String object) {
-	    title = object;
-
-		throw new UnsupportedOperationException();
-		/*
-	    if (isShown()) {
-	        AndroidMeApp.getIntance().invokeLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            AndroidMeActivity.DEFAULT_ACTIVITY.setTitle(title);
-
-                            if (invalidateOptionsMenu!=null) {
-                                invalidateOptionsMenu.invoke( AndroidMeActivity.DEFAULT_ACTIVITY, (Object[])null);
-                            }
-                        }
-                        catch (Throwable ex) {
-                            //#debug debug
-                            ex.printStackTrace();
-                        }
-                    }
-                });
-	    }
-	    */
-	}
-	public String getTitle() {
-	    return title;
 	}
 }

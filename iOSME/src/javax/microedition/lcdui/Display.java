@@ -4,6 +4,8 @@ import net.yura.ios.AppController;
 import org.moe.natj.objc.SEL;
 import java.util.Hashtable;
 import javax.microedition.midlet.MIDlet;
+import apple.audiotoolbox.c.AudioToolbox;
+import apple.audiotoolbox.enums.Enums;
 import apple.foundation.NSOperationQueue;
 import apple.uikit.UIApplication;
 
@@ -36,8 +38,7 @@ public class Display {
     private AppController appController;
 
     private Displayable current;
-    //TODO: Create accessor
-    public Displayable hiddenDisplay;
+
     private MIDlet midlet;
 
     private Display(MIDlet midlet) {
@@ -108,76 +109,21 @@ public class Display {
 
         // Hide Keyboard, any time a new Displayable is set
         if (!(newCurrent instanceof TextBox) && current instanceof Canvas) {
-            //((Canvas) current).hideSoftKeyboard();
+            ((Canvas) current).canvasView.resignFirstResponder();
         }
 
-        //if (activity == null) {
-        //    hiddenDisplay = newCurrent;
-        //    return;
-        //}
-        hiddenDisplay = null;
-
         if (newCurrent != current) {
-
-            newCurrent.setCurrentDisplay(Display.this);
 
             if (appController != null) {
                 newCurrent.initDisplayable(appController);
             }
 
+            // TextBox is special... we don't really have any UI
+            if (newCurrent instanceof TextBox) {
+                return;
+            }
+
             current = newCurrent;
-            /*
-            AndroidMeApp.getIntance().invokeAndWait(new Runnable() {
-                public void run() {
-
-                    // TextBox is special... we don't really have any UI
-                    if (newCurrent instanceof TextBox) {
-                        newCurrent.initDisplayable(null);
-                        return;
-                    }
-
-                    Displayable old = current;
-                    current = newCurrent;
-
-                    if (old != null) {
-                        old.setCurrentDisplay(null);
-                    }
-
-                    newCurrent.setCurrentDisplay(Display.this);
-                    newCurrent.initDisplayable(Display.this.midlet);
-
-                    View view = newCurrent.getView();
-                    if (view != null) {
-                        activity.setContentView(view);
-                        view.requestFocus();
-
-                        // YURA tiny optimization, so we do not need to draw any background bitmaps!
-                        view.getRootView().setBackgroundDrawable(null);
-                    }
-                    else {
-                        throw new RuntimeException("view is null");
-                    }
-                }
-            });
-
-            // Wait for the view to be set...
-            //YURA: remove this AndroidMeApp.getIntance().invokeAndWait(new Thread());
-            */
-        }
-    }
-
-    /**
-     * clean up if Activity is destroyed
-     */
-    public void killUI() {
-        if (current!=null) {
-            //View view = current.getView();
-            //Object parent = view.getParent();
-            //if (parent instanceof ViewGroup) {
-            //    ((ViewGroup)parent).removeView(view);
-            //}
-            hiddenDisplay = current;
-            current=null;
         }
     }
 
@@ -207,21 +153,20 @@ public class Display {
      * @return true if the vibrator can be controlled by the application and this display is in the foreground, false otherwise
      */
     public boolean vibrate(int duration) {
-        // TODO vibrate
+        // TODO take duration into account
+        AudioToolbox.AudioServicesPlaySystemSound(Enums.kSystemSoundID_Vibrate);
         return true;
     }
 
     public void flashBacklight(int duration) {
-        // TODO Auto-generated method stub
+        // TODO make this do something
     }
 
     public int numAlphaLevels() {
-        // TODO Auto-generated method stub
-        return 255;
+        return 256;
     }
 
     public int numColors() {
-        // TODO Auto-generated method stub
-        return 0x00FFFFFF;
+        return 16_777_216;
     }
 }
