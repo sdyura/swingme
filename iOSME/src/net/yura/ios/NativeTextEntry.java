@@ -5,7 +5,6 @@ import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.TextComponent;
 import javax.microedition.lcdui.TextBox;
 import javax.microedition.lcdui.TextField;
-
 import apple.uikit.enums.UIKeyboardType;
 import apple.uikit.enums.UITextAutocapitalizationType;
 

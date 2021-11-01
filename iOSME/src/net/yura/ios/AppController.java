@@ -1,17 +1,24 @@
 package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
+import org.moe.natj.objc.SEL;
+import org.moe.natj.objc.ann.Selector;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
 import apple.foundation.NSArray;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSNotification;
+import apple.foundation.NSNotificationCenter;
+import apple.foundation.NSValue;
 import apple.uikit.NSLayoutConstraint;
 import apple.uikit.UIColor;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
+import apple.uikit.c.UIKit;
 import apple.uikit.enums.UIStatusBarStyle;
+import apple.uikit.struct.UIEdgeInsets;
 
 public class AppController extends UIViewController {
 
@@ -30,8 +37,30 @@ public class AppController extends UIViewController {
     public void viewDidLoad() {
         super.viewDidLoad();
 
+        NSNotificationCenter notificationCenter = NSNotificationCenter.defaultCenter();
+        notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillShow:"), UIKit.UIKeyboardWillShowNotification(), null);
+        notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillHide:"), UIKit.UIKeyboardWillHideNotification(), null);
+        notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillChange:"), UIKit.UIKeyboardWillChangeFrameNotification(), null);
+
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
         display.setController(this);
+    }
+
+    @Selector("keyboardWillShow:")
+    public void keyboardWillShow(NSNotification notification) {
+        double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
+        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, keyboardHeight, 0));
+    }
+
+    @Selector("keyboardWillHide:")
+    public void keyboardWillHide(NSNotification notification) {
+        setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
+    }
+
+    @Selector("keyboardWillChange:")
+    public void keyboardWillChange(NSNotification notification) {
+        double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
+        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, keyboardHeight, 0));
     }
 
     @Override
