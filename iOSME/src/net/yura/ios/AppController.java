@@ -13,6 +13,7 @@ import apple.foundation.NSNotification;
 import apple.foundation.NSNotificationCenter;
 import apple.foundation.NSValue;
 import apple.uikit.NSLayoutConstraint;
+import apple.uikit.UIApplication;
 import apple.uikit.UIColor;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
@@ -48,8 +49,7 @@ public class AppController extends UIViewController {
 
     @Selector("keyboardWillShow:")
     public void keyboardWillShow(NSNotification notification) {
-        double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
-        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, keyboardHeight, 0));
+        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, getAdditionalSafeAreaBottom(notification), 0));
     }
 
     @Selector("keyboardWillHide:")
@@ -59,8 +59,13 @@ public class AppController extends UIViewController {
 
     @Selector("keyboardWillChange:")
     public void keyboardWillChange(NSNotification notification) {
+        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, getAdditionalSafeAreaBottom(notification), 0));
+    }
+
+    private double getAdditionalSafeAreaBottom(NSNotification notification) {
         double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
-        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, keyboardHeight, 0));
+        double bottomPadding = UIApplication.sharedApplication().keyWindow().safeAreaInsets().bottom();
+        return keyboardHeight - bottomPadding;
     }
 
     @Override
