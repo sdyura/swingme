@@ -5,6 +5,7 @@ import apple.foundation.NSBundle;
 import apple.foundation.NSURL;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
+import apple.uikit.enums.UIViewAutoresizing;
 import apple.webkit.WKNavigation;
 import apple.webkit.WKWebView;
 import apple.webkit.protocol.WKNavigationDelegate;
@@ -37,6 +38,10 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
         myWebView = WKWebView.alloc().initWithFrame(UIScreen.mainScreen().bounds());
         myWebView.setUIDelegate(this);
         myWebView.setNavigationDelegate(this);
+
+        // support screen rotation
+        myWebView.setAutoresizingMask(UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight);
+
         view().addSubview(myWebView);
 
         openURL(url);
