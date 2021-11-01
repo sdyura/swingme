@@ -1,9 +1,11 @@
 package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
+import org.moe.natj.objc.SEL;
 import java.util.Hashtable;
 import javax.microedition.midlet.MIDlet;
 import apple.foundation.NSOperationQueue;
+import apple.uikit.UIApplication;
 
 public class Display {
 
@@ -99,8 +101,9 @@ public class Display {
     public void setCurrent(final Displayable newCurrent) {
 
         if (newCurrent == null) {
-            // TODO hide app, then return
-            throw new UnsupportedOperationException();
+            // https://stackoverflow.com/questions/5360846/suspend-the-application
+            UIApplication.sharedApplication().performSelector(new SEL("suspend"));
+            return;
         }
 
         // Hide Keyboard, any time a new Displayable is set
