@@ -1,6 +1,8 @@
 package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
+import net.yura.ios.CanvasView;
+import javax.microedition.midlet.MIDlet;
 import apple.uikit.UIView;
 
 public class TextBox extends Screen {
@@ -33,13 +35,16 @@ public class TextBox extends Screen {
     }
 
     /**
-     * this is called so start the text entry by AndroidME
+     * this is called so start the text entry by
+     * @see net.yura.ios.NativeTextEntry
      */
     @Override
     public void initDisplayable(AppController midlet) {
 
-        throw new UnsupportedOperationException();
+        Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
+        CanvasView canvas = ((Canvas) display.getCurrent()).canvasView;
 
+        canvas.openTextEntry();
     }
 
     public int getMaxSize() {

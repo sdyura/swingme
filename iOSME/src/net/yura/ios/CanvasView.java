@@ -1,5 +1,9 @@
 package net.yura.ios;
 
+import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.KeyEvent;
+import net.yura.mobile.gui.components.TextComponent;
+import net.yura.mobile.gui.components.Window;
 import org.moe.natj.general.Pointer;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
@@ -15,8 +19,9 @@ import apple.uikit.UITouch;
 import apple.uikit.UIView;
 import apple.uikit.c.UIKit;
 import apple.uikit.enums.UIViewContentMode;
+import apple.uikit.protocol.UIKeyInput;
 
-public class CanvasView extends UIView {
+public class CanvasView extends UIView implements UIKeyInput {
 
     public static native CanvasView alloc();
 
@@ -147,83 +152,38 @@ public class CanvasView extends UIView {
         canvas.firePointerReleased((int) point.x(), (int) point.y());
     }
 
-/*
-        @Override
-        public boolean onKeyDown(int keyCode, KeyEvent event) {
+    private TextComponent textField;
 
-            int keyCount = event.getRepeatCount();
+    public void openTextEntry() {
+        Window window = DesktopPane.getDesktopPane().getSelectedFrame();
+        textField = (TextComponent)window.getFocusOwner();
+        becomeFirstResponder();
+    }
 
-            if ( isKeyHandled(keyCode) ) {
-                this.restartKeyboardInput = true;
+    public void closeTextEntry() {
+        textField = null;
+        resignFirstResponder();
+    }
 
-                if (keyCode == KeyEvent.KEYCODE_MENU) {
-                    keyMenuCount = keyCount;
-                    if (keyMenuCount == 1) {
-                        toggleNativeTextInput();
-                    }
-                }
-                else if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    keyBackCount = keyCount;
-                    if (keyCount == 1) {
-                        // kill the application on a "long back key" press
-                        // TODO: Should show some native Android UI for confirmation
-                        AndroidMeApp.getMIDlet().notifyDestroyed();
-                    }
-                }
-                else {
-                    int meKeyCode = getKeyCode(event);
-                    if (keyCount == 0) {
-                        keyPressed(meKeyCode);
-                    } else {
-                        keyRepeated(meKeyCode);
-                    }
-                }
-                return true;
-            }
-            else if (keyCode == KeyEvent.KEYCODE_MENU && keyCount == 0) {
-                // HACK: Work around for issue:
-                // http://code.google.com/p/android/issues/detail?id=11833
-                //#debug debug
-                Log.d("YURA", "[AndroidMeActivity] onMenuKeyDown");
-                if (menu!=null) {
-                    menu.close();
-                }
-            }
+    @Override
+    public boolean canBecomeFirstResponder() {
+        return textField != null;
+    }
 
-            return super.onKeyDown(keyCode, event);
+    @Override
+    public boolean hasText() {
+        return !"".equals(textField.getText());
+    }
+
+    @Override
+    public void deleteBackward() {
+        canvas.fireKeyPressedReleased(KeyEvent.KEY_CLEAR);
+    }
+
+    @Override
+    public void insertText(String text) {
+        for (int c = 0; c < text.length(); c++) {
+            canvas.fireKeyPressedReleased(text.charAt(c));
         }
-
-        @Override
-        public boolean onKeyUp(int keyCode, KeyEvent event) {
-
-            if ( isKeyHandled(keyCode) ) {
-                this.restartKeyboardInput = true;
-
-                int meKeyCode = getKeyCode(event);
-                if (keyCode == KeyEvent.KEYCODE_MENU) {
-                    if (keyMenuCount == 0) {
-                        // Simulate a press on menu
-                        keyPressed(meKeyCode);
-                        keyReleased(meKeyCode);
-                    }
-                    keyMenuCount = -1;
-                }
-                else if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    if (keyBackCount == 0) {
-                        // Simulate a press on menu
-                        keyPressed(meKeyCode);
-                        keyReleased(meKeyCode);
-                    }
-                    keyBackCount = -1;
-                }
-                else {
-                    keyReleased(meKeyCode);
-                }
-
-                return true;
-            }
-
-            return super.onKeyUp(keyCode, event);
-        }
-*/
+    }
 }

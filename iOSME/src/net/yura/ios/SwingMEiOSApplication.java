@@ -82,6 +82,9 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         // setup and launch swingme app
         setupSystemProperties();
+
+        NativeTextEntry.init();
+
         NSBundle mainBundle = NSBundle.mainBundle();
         String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
         if (mainClass == null) {

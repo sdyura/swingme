@@ -197,6 +197,11 @@ public abstract class Canvas extends Displayable {
         }
     }
 
+    public void fireKeyPressedReleased(int code) {
+        keyPressed(code);
+        keyReleased(code);
+    }
+
     protected void keyPressed(int keyCode) {
     }
 

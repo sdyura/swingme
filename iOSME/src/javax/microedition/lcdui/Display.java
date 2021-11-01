@@ -109,7 +109,7 @@ public class Display {
 
         // Hide Keyboard, any time a new Displayable is set
         if (!(newCurrent instanceof TextBox) && current instanceof Canvas) {
-            ((Canvas) current).canvasView.resignFirstResponder();
+            ((Canvas) current).canvasView.closeTextEntry();
         }
 
         if (newCurrent != current) {

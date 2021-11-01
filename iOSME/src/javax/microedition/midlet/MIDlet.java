@@ -11,6 +11,7 @@ import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
+import apple.uikit.UIPasteboard;
 
 public abstract class MIDlet {
 
@@ -103,25 +104,23 @@ public abstract class MIDlet {
                 throw new UnsupportedOperationException();
             }
             else if (url.equals("clipboard://get")) {
-/*
-            	Object obj = clipboardManager.getText();
-            	if (obj==null) {
+                UIPasteboard clipboard = UIPasteboard.generalPasteboard();
+                String text = clipboard.string();
+
+            	if (text == null) {
             		System.clearProperty("clipboard.text");
             	}
             	else {
-            		System.setProperty("clipboard.text", obj.toString()); // so far we only support Strings
+            		System.setProperty("clipboard.text", text); // so far we only support Strings
             	}
-*/
-                throw new UnsupportedOperationException();
             }
             else if (url.startsWith("clipboard://put/")) {
-/*
-            	String text = url.substring( "clipboard://put/".length() );
+                UIPasteboard clipboard = UIPasteboard.generalPasteboard();
+            	String text = url.substring("clipboard://put/".length());
+
             	if (!"".equals(text)) {
-            		clipboardManager.setText( text );
+                    clipboard.setString(text);
             	}
-*/
-                throw new UnsupportedOperationException();
             }
             else if (url.equals("wakelock://true")) {
                 callOnMainThread(new Runnable() {
