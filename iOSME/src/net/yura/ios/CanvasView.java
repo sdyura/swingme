@@ -186,4 +186,14 @@ public class CanvasView extends UIView implements UIKeyInput {
             canvas.fireKeyPressedReleased(text.charAt(c));
         }
     }
+
+    @Override
+    public long keyboardType() {
+        return NativeTextEntry.keyboardTypeFor(textField.getConstraints());
+    }
+
+    @Override
+    public long autocapitalizationType() {
+        return NativeTextEntry.autocapitalizationTypeFor(textField.getConstraints());
+    }
 }
