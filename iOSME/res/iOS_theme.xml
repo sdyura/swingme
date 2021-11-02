@@ -51,14 +51,22 @@
     <bind style="text" key="TextField"/>
     <bind style="text" key="TextArea"/>
 
-    <style id="window">
+    <style id="frame">
       <insets top="0" left="0" bottom="0" right="0"/>
       <state>
           <color type="BACKGROUND" value="#F2F2F7"/>
           <color type="FOREGROUND" value="#52425c"/>
       </state>
     </style>
-    <bind style="window" key="Frame"/>
+    <bind style="frame" key="Frame"/>
+
+    <style id="window">
+        <state>
+            <color id="dim_color" value="#AA000000"/>
+            <property key="dim" value="dim_color"/>
+        </state>
+    </style>
+    <bind style="window" key="Window"/>
 
     <style id="dialog">
       <insets top="15" left="15" bottom="20" right="20"/>

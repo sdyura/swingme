@@ -280,7 +280,7 @@ public class Sprite extends Layer {
     public void setFrame(int frame) {
         int l = (sequence == null)? rows*cols : sequence.length;
         if (frame < 0 || frame >= l) {
-            throw new IndexOutOfBoundsException();
+            throw new IndexOutOfBoundsException(frame + " is >= " + l);
         }
         this.frame = frame;
     }
