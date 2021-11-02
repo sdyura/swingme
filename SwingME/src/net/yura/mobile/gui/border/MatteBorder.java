@@ -125,7 +125,7 @@ public class MatteBorder extends EmptyBorder {
                 boolean nothing = insets[c] == 0 || (insets[c] >> 24 & 0xFF) < 10; // check alpha is less then 10
 
 //System.out.print(nothing ? " " : "#");
-//System.out.print(insets[c]);
+//System.out.print(Integer.toHexString(insets[c]));
 
                 if (nothing && result[1]==0) {
                     result[0] = c+1;

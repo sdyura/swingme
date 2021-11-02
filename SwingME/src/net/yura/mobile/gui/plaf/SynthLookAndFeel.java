@@ -55,6 +55,8 @@ public class SynthLookAndFeel extends LookAndFeel {
     protected Border getBorder(String path) {
         Image in = createImage(path);
         if (in != null) { // failed to find image
+
+//            System.out.println("LOADING.... " + path);
             return MatteBorder.load9png( in ); // load 9 pacth
         }
         return null;

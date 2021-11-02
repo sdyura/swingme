@@ -37,6 +37,7 @@ import net.yura.mobile.gui.components.ScrollPane;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.ToolTip;
 import net.yura.mobile.gui.components.Window;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.LookAndFeel;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.logging.Logger;
@@ -144,11 +145,15 @@ public class DesktopPane extends Canvas implements Runnable {
     public boolean HIDDEN_BACK;
     public boolean DEFAULT_NO_FOCUS;
 
+    public int inaccuracy;
+    public int minimumTouchTarget;
+    public int defaultSpace; // the padding between components
+    private int menuHeight; // (soft key area) comes from the renderer, so depends on the theme
+
     // object variables
     protected Midlet midlet;
     private LookAndFeel theme;
-    public int defaultSpace;
-    private int menuHeight;
+
     final private Vector windows = new Vector();
     final private Object uiLock = windows;
     //private Window currentWindow;
@@ -168,14 +173,13 @@ public class DesktopPane extends Canvas implements Runnable {
     private Component nextAnimatedComponent;
     private Image splash;
     private int background;
-    private Object fade;
+    private Object fade; // can be color or icon
     private boolean paintdone;
     private boolean fullrepaint;
     private boolean killflag;
     private boolean wideScreen;
     private boolean sideSoftKeys;
     private byte[] message;
-    public int inaccuracy;
 
     // this is the currently focused component in the whole system
     // each window also has its own focused component
@@ -244,7 +248,6 @@ public class DesktopPane extends Canvas implements Runnable {
         UIManager.put("pasteText", "Paste");
         UIManager.put("deleteText", "Delete");
         UIManager.put("selectAllText", "Select All");
-
     }
 
     public final void run() {
@@ -385,12 +388,13 @@ public class DesktopPane extends Canvas implements Runnable {
         clear2.addBackground(Style.NO_COLOR, Style.ALL);
         theme.setStyleFor("TabScroll", clear2);
 
-        // TODO this should be combined with the XULLoader#adjustSizeToDensity method
+        // padding is related to screen size, and NOT the density
         if (defaultSpace == 0) {
             int maxSize = Math.max(getWidth(), getHeight());
             defaultSpace = (maxSize <= 128) ? 3 : (maxSize <= 208) ? 5 : 7;
         }
 
+        minimumTouchTarget = (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) ? XULLoader.adjustSizeToDensity(44) : 0;
 
         // this is only needed for if SOFT_KEYS is true,
         // but we may wish to set it to true after we set the look and feel
@@ -425,7 +429,6 @@ public class DesktopPane extends Canvas implements Runnable {
         }
 
         fade = getDefaultTheme(dummy).getProperty("dim", Style.ALL);
-
     }
 
     /**

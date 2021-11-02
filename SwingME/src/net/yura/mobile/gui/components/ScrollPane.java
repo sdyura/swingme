@@ -71,6 +71,7 @@ public class ScrollPane extends Panel implements Runnable {
 
         slider = new Slider();
         slider.setName("ScrollBar");
+        slider.setFocusable(false);
 
         setMode(m);
     }

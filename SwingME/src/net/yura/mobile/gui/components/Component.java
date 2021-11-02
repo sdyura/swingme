@@ -584,6 +584,17 @@ public abstract class Component {
             workoutMinimumSize();
         //}
 
+        if ((getCurrentState() & Style.DISABLED) == 0) {
+            int minimumTouchTarget = getDesktopPane().minimumTouchTarget;
+            Border insets = getInsets();
+            if (getWidthWithBorder() < minimumTouchTarget) {
+                width = minimumTouchTarget - insets.getLeft() - insets.getRight();
+            }
+            if (getHeightWithBorder() < minimumTouchTarget) {
+                height = minimumTouchTarget - insets.getTop() - insets.getBottom();
+            }
+        }
+
         if (preferredWidth!=-1) {
             width = preferredWidth;
         }
