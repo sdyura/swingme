@@ -41,7 +41,11 @@ public class ProgressBar extends Component {
      */
     public ProgressBar() {
             focusable = false;
-            loaded = 100;
+
+            // set the default value to 100, but only if it has not been already set by the theme (super constructor -> updateUI)
+            if (loaded == 0) {
+                loaded = 100;
+            }
     }
 
     public ProgressBar(Sprite sp) {

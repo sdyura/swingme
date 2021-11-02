@@ -291,7 +291,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
     private void startFileLoadingThread() {
         this.files.removeAllElements();
-        new Thread(this).start();
+        new Thread(this, "File-Chooser").start();
     }
 
     private void startImageLoadingThread(SelectableFile file) {
@@ -408,7 +408,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
       }
       catch(Throwable t) {
             //#debug warn
-            Logger.warn("faital error in FileChooser thread", t);
+            Logger.warn("fatal error in FileChooser thread", t);
       }
     }
 
