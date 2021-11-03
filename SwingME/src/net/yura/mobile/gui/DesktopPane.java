@@ -197,8 +197,8 @@ public class DesktopPane extends Canvas implements Runnable {
         int platform = Midlet.getPlatform();
 
         SOFT_KEYS = platform != Midlet.PLATFORM_ME4SE && platform != Midlet.PLATFORM_ANDROID && platform != Midlet.PLATFORM_IOS && platform != Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_MENU = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_BACK = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_BLACKBERRY;
+        HIDDEN_MENU = platform == Midlet.PLATFORM_BLACKBERRY;
+        HIDDEN_BACK = platform == Midlet.PLATFORM_BLACKBERRY;
 
         VERY_BIG_SCREEN = platform == Midlet.PLATFORM_ME4SE;
         MAX_CLOSE_BUTTONS = platform == Midlet.PLATFORM_ME4SE;

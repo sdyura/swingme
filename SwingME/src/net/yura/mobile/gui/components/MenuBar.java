@@ -314,14 +314,12 @@ public class MenuBar extends List implements ActionListener {
 
     protected void workoutMinimumSize() {
 
-        DesktopPane dp = getDesktopPane();
-
         // in softkey mode if the bar is at the bottom of a window
         // we do not want it getting focus when we click on it
         // unless we have something focusable in it, but thats rare
         // TODO, if we mix focuable AND softkeys, this will make the
         // menu bar draw over the top of the softkeys, should not.
-        if (dp.SOFT_KEYS && isFrameMenuBar() ) {
+        if (isFrameMenuBar()) {
             boolean focus=false;
             int size = getSize();
             for(int i = 0; i < size; i++){
