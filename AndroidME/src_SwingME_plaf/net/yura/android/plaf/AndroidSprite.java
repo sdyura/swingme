@@ -2,19 +2,46 @@ package net.yura.android.plaf;
 
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.game.Sprite;
-
+import android.graphics.drawable.Animatable;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RotateDrawable;
 
-public class AndroidSprite extends Sprite {
+public class AndroidSprite extends Sprite implements Drawable.Callback {
 
     Drawable spin;
+    Runnable runnable;
     int frame;
 
     public AndroidSprite(Drawable d, int w, int h) {
         super(w > 1 ? w : d.getIntrinsicWidth(), h > 1 ? h : d.getIntrinsicHeight());
         spin = d;
+
+        if (spin instanceof Animatable) {
+            // we call this to get the runnable through the Drawable.Callback interface methods
+            spin.setCallback(this);
+            ((Animatable) spin).start();
+            ((Animatable) spin).stop();
+        }
+        if (spin instanceof Runnable) {
+            runnable = (Runnable)spin;
+        }
+    }
+
+    // this is called by run
+    @Override
+    public void invalidateDrawable(Drawable who) {
+    }
+
+    // this is called by nextframe (that is called by start AND run)
+    @Override
+    public void scheduleDrawable(Drawable who, Runnable what, long when) {
+        runnable = what;
+    }
+
+    // this is called by stop AND run
+    @Override
+    public void unscheduleDrawable(Drawable who, Runnable what) {
     }
 
     @Override
@@ -24,21 +51,22 @@ public class AndroidSprite extends Sprite {
         if (spin instanceof AnimationDrawable) {
             draw = ((AnimationDrawable)spin).getFrame(frame);
         }
-//      else if (spin.getClass().getName().equals("android.graphics.drawable.AnimatedRotateDrawable")) {
-//          int totalFrame = getFrameSequenceLength();
-//          canvas.rotate((frame*360)/totalFrame, x+width/2, y+height/2);
-//          draw = spin;
-//      }
-        else if (spin instanceof Runnable) {
-            draw = spin;
-        }
         else if (spin instanceof RotateDrawable) {
             spin.setLevel( frame*10000/getFrameSequenceLength() );
             draw = spin;
         }
+        else if (spin instanceof Runnable || spin instanceof Animatable) {
+            draw = spin;
+        }
+        // for now, we don't need this hack
+//      else if ("android.graphics.drawable.AnimatedRotateDrawable".equals(spin.getClass().getName())) {
+//          int totalFrame = getFrameSequenceLength();
+//          canvas.rotate((frame*360)/totalFrame, x+width/2, y+height/2);
+//          draw = spin;
+//      }
         else {
             draw = spin;
-            System.out.println("DO NOT KNOW HOW TO DRAW "+spin);
+            System.out.println("DO NOT KNOW HOW TO DRAW " + spin);
         }
 
         android.graphics.Canvas canvas = g.getCanvas();
@@ -56,15 +84,20 @@ public class AndroidSprite extends Sprite {
         if (spin instanceof AnimationDrawable) {
             return ((AnimationDrawable)spin).getNumberOfFrames();
         }
-//      if (spin.getClass().getName().equals("android.graphics.drawable.AnimatedRotateDrawable")) {
-//          return 12;
-//      }
         if (spin instanceof Runnable) {
             return 12; // Android default implementation value.
         }
         if (spin instanceof RotateDrawable) {
             return 12; // a guess, this is used by the SE Xperia X10 Android 1.6 by the inverted spinner
         }
+        if (spin instanceof Animatable) {
+            return 12; // the default for android.graphics.drawable.AnimatedRotateDrawable
+        }
+        if ("android.graphics.drawable.AnimatedRotateDrawable".equals(spin.getClass().getName())) {
+            return 12; // they have changed the interface this class uses so many times that we should really just check the class
+        }
+
+        System.out.println("DO NOT KNOW HOW TO getFrameSequenceLength "+spin);
         return 1; // we do not know how to animate this, so it only has 1 frame
     }
 
@@ -78,7 +111,7 @@ public class AndroidSprite extends Sprite {
             // HACK 1: android.graphics.drawable.AnimatedRotateDrawable class implements
             // Runnable. Calling run() will make it rotate one position. We are
             // ignoring the requesting frame, but that is OK for a spinner.
-            if (spin instanceof Runnable) {
+            if (runnable != null) {
 
                 // HACK 2: The same Sprite is shared between animations, and the "newFrame"
                 // sequence of each of animation is independent, we need to somehow respond
@@ -93,12 +126,12 @@ public class AndroidSprite extends Sprite {
                 if (newFrame == nextFrame || (now - lastSetFrameTime) > 100) {
                     frame = newFrame;
 
-                    ((Runnable) spin).run();
+                    runnable.run();
                     lastSetFrameTime = now;
                 }
             }
             else {
-        	frame = newFrame;
+                frame = newFrame;
             }
         }
     }
