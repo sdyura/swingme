@@ -3,6 +3,7 @@ package net.yura.android.plaf;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.Config;
@@ -715,15 +716,49 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
             }
     }
 
-    @TargetApi(14)
-    static void sortoutMenu() {
+    private static void sortoutMenu() {
+        DesktopPane dp = DesktopPane.getDesktopPane();
+
+        // first we set to the default used by OLD android phones, then we will override with modern API calls
+        dp.HIDDEN_BACK = true;
         try {
-            DesktopPane dp = DesktopPane.getDesktopPane();
-            dp.HIDDEN_BACK = !"BlackBerry".equals(Build.BRAND);
-            
-            // API-14
-            dp.HIDDEN_MENU = ViewConfiguration.get( AndroidMeActivity.DEFAULT_ACTIVITY ).hasPermanentMenuKey();
+            if ("BlackBerry".equals(Build.BRAND)) {
+                dp.HIDDEN_BACK = false;
+            }
+            if (isEdgeToEdgeEnabled(AndroidMeActivity.DEFAULT_ACTIVITY) == 2) {
+                dp.HIDDEN_BACK = false;
+            }
         }
-        catch (Throwable ignored) { }
+        catch (Throwable error) {
+            error.printStackTrace(System.out);
+        }
+
+        dp.HIDDEN_MENU = true;
+        try {
+            // API-14
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+                dp.HIDDEN_MENU = ViewConfiguration.get(AndroidMeActivity.DEFAULT_ACTIVITY).hasPermanentMenuKey();
+            }
+        }
+        catch (Throwable error) {
+            error.printStackTrace(System.out);
+        }
+    }
+
+    /**
+     * from: https://stackoverflow.com/questions/56689210/how-to-detect-full-screen-gesture-mode-in-android-10/60733427#60733427
+     * aparently this does not always work, but so far its the best we got
+     *
+     *     0 : Navigation is displaying with 3 buttons
+     *     1 : Navigation is displaying with 2 button(Android P navigation mode)
+     *     2 : Full screen gesture(Gesture on android Q)
+     */
+    private static int isEdgeToEdgeEnabled(Context context) {
+        Resources resources = context.getResources();
+        int resourceId = resources.getIdentifier("config_navBarInteractionMode", "integer", "android");
+        if (resourceId > 0) {
+            return resources.getInteger(resourceId);
+        }
+        return 0;
     }
 }
