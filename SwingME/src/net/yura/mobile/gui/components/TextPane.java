@@ -338,7 +338,7 @@ public class TextPane extends Component {
     public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
         super.processMouseEvent(type, x, y, keys);
 
-        if (type == DesktopPane.PRESSED && actionListener != null && isFocusOwner()) {
+        if (type == DesktopPane.PRESSED && isFocusOwner()) {
             for (int i = 0; i < lineFragments.size(); i++) {
                 LineFragment frag = (LineFragment) lineFragments.elementAt(i);
                 if (x >= frag.x && x <= frag.x + frag.w &&
@@ -379,7 +379,9 @@ public class TextPane extends Component {
                 repaint();
             }
 
-            actionListener.actionPerformed(style.getAction());
+            if (actionListener != null) {
+                actionListener.actionPerformed(style.getAction());
+            }
             return true;
         }
 
