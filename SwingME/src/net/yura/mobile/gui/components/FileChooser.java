@@ -154,8 +154,15 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
             fileTable.setRowHeight( thumbSize + 5 ); // some padding
         }
         else {
-            thumbSize = thumbOptionRenderer.getFont().getHeight();
-            fileList.setFixedCellHeight( thumbSize + 6 ); // some padding
+            int extraPadding = 6; // some padding
+            int rowHeight = thumbOptionRenderer.getFont().getHeight() + extraPadding;
+
+            if (rowHeight < getDesktopPane().minimumTouchTarget) {
+                rowHeight = getDesktopPane().minimumTouchTarget;
+            }
+
+            thumbSize = rowHeight - extraPadding;
+            fileList.setFixedCellHeight(rowHeight);
         }
     }
     private void calcHardImages() {
