@@ -52,6 +52,7 @@ public class MenuItemRenderer extends Component implements ListCellRenderer {
     }
 
     protected void workoutMinimumSize() {
+        component.setBorder(getBorder()); // we do not draw the border of the actual item, but its needed to work out the size
         component.workoutPreferredSize();
         width = component.getWidth();
         height = component.getHeight();
