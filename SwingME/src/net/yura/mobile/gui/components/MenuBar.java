@@ -275,7 +275,6 @@ public class MenuBar extends List implements ActionListener {
         paintDividers(g);
     }
 
-    @Override
     protected Component getComponentFor(int i, int offset) {
         Component component = super.getComponentFor(i, offset);
 
