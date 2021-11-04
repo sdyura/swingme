@@ -110,8 +110,20 @@ public class MenuBar extends List implements ActionListener {
     }
 
     void autoMnemonic() {
-        if (getSize()>0 && getElementAt(0) instanceof Menu && ((Button)getElementAt(0)).getMnemonic()==0) {
-            ((Button)getElementAt(0)).setMnemonic(KeyEvent.KEY_MENU);
+        Menu foundMenu = null;
+        for (int c = 0; c < getSize(); c++) {
+            Object visibleItem = getElementAt(c);
+            if (visibleItem instanceof Menu) {
+                if (foundMenu != null) {
+                    // there are more then 1 menu, will not auto mnemonic
+                    return;
+                }
+                foundMenu = (Menu)visibleItem;
+            }
+        }
+
+        if (foundMenu != null && foundMenu.getMnemonic() == 0) {
+            foundMenu.setMnemonic(KeyEvent.KEY_MENU);
         }
     }
 
