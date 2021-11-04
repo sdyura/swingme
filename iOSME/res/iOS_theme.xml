@@ -206,6 +206,8 @@
     <bind style="listRenderer" key="ListRendererCollapsed"/>
     <bind style="listRenderer" key="PopupListRenderer"/>
     <bind style="listRenderer" key="MenuRenderer"/>
+    <bind style="listRenderer" key="CheckBoxRenderer"/>
+
 
     <style id="list">
       <state>
