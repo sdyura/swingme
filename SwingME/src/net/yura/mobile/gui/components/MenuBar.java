@@ -18,10 +18,8 @@
 package net.yura.mobile.gui.components;
 
 import java.util.Vector;
-
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
@@ -95,10 +93,20 @@ public class MenuBar extends List implements ActionListener {
 
         // hack to make menu items have left alignment
         if (button instanceof Button && button.getName().equals("Button")){
-            ((Button)button).setName("MenuItem");
+            button.setName("MenuItem");
             ((Button)button).setHorizontalAlignment(Graphics.LEFT);
         }
+    }
 
+    /**
+     * @see javax.swing.Box#createHorizontalGlue()
+     * @see javax.swing.Box#createVerticalGlue()
+     */
+    public void addGlue() {
+        Label glue = new Label();
+        // we do not have maximum size property on components, so we just need to give it a unique identifier
+        glue.setName("Glue");
+        add(glue);
     }
 
     void autoMnemonic() {
@@ -265,6 +273,25 @@ public class MenuBar extends List implements ActionListener {
         g.translate(-off, 0);
 
         paintDividers(g);
+    }
+
+    @Override
+    protected Component getComponentFor(int i, int offset) {
+        Component component = super.getComponentFor(i, offset);
+
+        if ("Glue".equals(component.getName())) {
+            int sizeComponentsAfterGlue = 0;
+            for(int c = (i + 1); c < getSize(); c++){
+                Component comp = super.getComponentFor(c, offset); // offset can be anything here as we are not using it
+                sizeComponentsAfterGlue = sizeComponentsAfterGlue + ((getLayoutOrientation() == HORIZONTAL) ? comp.getWidthWithBorder() : comp.getHeightWithBorder());
+            }
+            component.setSize(
+                     (getLayoutOrientation() == HORIZONTAL) ? (getWidth() - offset - sizeComponentsAfterGlue) : component.getWidth(),
+                     (getLayoutOrientation() == VERTICAL) ? (getHeight() - offset - sizeComponentsAfterGlue) : component.getHeight()
+            );
+        }
+
+        return component;
     }
 
     private boolean isFrameMenuBar() {

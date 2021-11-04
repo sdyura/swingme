@@ -124,8 +124,17 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         setMenuBar(bar);
         // we need to add it to the window before we add the buttons so they get
         // auto softkey assigned
-        bar.add(popupMenu);
-        bar.add(close);
+
+        if (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+            bar.add(close);
+            bar.addGlue();
+            bar.add(popupMenu);
+        }
+        else {
+            bar.add(popupMenu);
+            bar.addGlue();
+            bar.add(close);
+        }
 
         files = new Vector(0);
         lastFewImages = new Vector();
