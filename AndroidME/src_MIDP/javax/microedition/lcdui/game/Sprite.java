@@ -79,6 +79,10 @@ public class Sprite extends Layer {
         this(img, img.getWidth(), img.getHeight());
     }
 
+    /**
+     * - coming from synth (20 * 2.625) = 52.5 rounded up by XULLoader.adjustSizeToDensity to 53
+     * - coming from code (160 * 2.625)/8 = 52.5 but is not rounded up so comes in as 52
+     */
     public Sprite(Image img, int frameWidth, int frameHeight) {
         // initial state is visible, positioned at 0, 0
         // with a bound rectangle the same as the frame
@@ -88,23 +92,41 @@ public class Sprite extends Layer {
         final int w = img.getWidth();
         final int h = img.getHeight();
         
-        if ( w % frameWidth != 0 || h % frameHeight != 0) {
+        if (w % frameWidth != 0 || h % frameHeight != 0) {
             // we cant throw an error here as android auto-resize of images means sizes can be slightly off
             // this happens on 1080x1920: 420dpi
             System.out.println("WARN Sprite Size w="+w+" h="+h+" frameWidth="+frameWidth+" frameHeight="+frameHeight);
         }
         this.img = img;
+
+        // frameWidth & frameWidth are rounded up as so are sizes for images android loads
+        // but they can end up bigger in the strip direction
+        // (160 * 2.625) / (20 * 2.625) = 8
+        // 420 / 52.5 = 8
+        // BUT 420 / 53 = 7.924...
+
         cols = w / frameWidth;
         rows = h / frameHeight;
+
+        // the collision rectangle
         collX = collY = 0;
         collWidth = frameWidth;
         collHeight = frameHeight;
+
+        // we used to also check: frameWidth * cols != w || frameHeight * rows != h
+        // but sometimes this is impossible to be right, as (160 * 2.625) = 420 and   20 * 8 = 160   BUT   52.5 * 8 = 420
+        // there is no correct integer value of frameWidth that could satisfy 8 cols and image width of 420
+        // so instead we make sure our values are within range and wont crash during painting
+        // 53 * 8 = 424, this is outside the (160 * 2.625) = 420 width and will crash when painting
+        if (frameWidth * cols > w || frameHeight * rows > h) {
+            throw new IllegalArgumentException("Frame Too Big for Image! fw=" + frameWidth + " fh=" + frameHeight +" w=" + w + " h=" + h);
+        }
 
         if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && AndroidMeApp.targetSdkVersion >= Build.VERSION_CODES.P) {
             int rawWidth = img.getBitmap().getWidth();
             int rawHeight = img.getBitmap().getHeight();
             // check those devide exactly into cols and rows
-            if (rawWidth % cols != 0 || rawHeight % rows != 0 || w / cols != frameWidth || h / rows != frameHeight) {
+            if (rawWidth % cols != 0 || rawHeight % rows != 0) {
                 throw new IllegalArgumentException("w=" + w + " h=" + h + " fw=" + frameWidth + " fh=" + frameHeight);
             }
         }
