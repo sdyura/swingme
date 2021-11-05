@@ -107,6 +107,8 @@ public class CanvasView extends UIView implements UIKeyInput {
             c++;
         }
 
+        //System.out.println("fireMultitouchEvent " + Arrays.toString(types) + " " + Arrays.toString(xs) + " " + Arrays.toString(ys));
+
         canvas.multitouchEvent(types, xs, ys);
     }
 
@@ -115,8 +117,10 @@ public class CanvasView extends UIView implements UIKeyInput {
         super.touchesBeganWithEvent(touches, event);
 
         UITouch touch = touches.anyObject();
+        touches = event.allTouches(); // this gives us ALL current touches, even ones that are not involved in this current event, (fingers that are being still)
         CGPoint point = touch.locationInView(this);
 
+        //System.out.println("firePointerPressed(1) " + (int) point.x() + " " + (int) point.y());
         canvas.firePointerPressed((int) point.x(), (int) point.y());
 
         if (touches.count() > 1) {
@@ -129,8 +133,10 @@ public class CanvasView extends UIView implements UIKeyInput {
         super.touchesMovedWithEvent(touches, event);
 
         UITouch touch = touches.anyObject();
+        touches = event.allTouches();
         CGPoint point = touch.locationInView(this);
 
+        //System.out.println("firePointerDragged(0) " + (int) point.x() + " " + (int) point.y());
         canvas.firePointerDragged((int)point.x(), (int)point.y());
 
         if (touches.count() > 1) {
@@ -143,12 +149,14 @@ public class CanvasView extends UIView implements UIKeyInput {
         super.touchesEndedWithEvent(touches, event);
 
         UITouch touch = touches.anyObject();
+        touches = event.allTouches();
         CGPoint point = touch.locationInView(this);
 
         if (touches.count() > 1) {
             fireMultitouchEvent(touches, POINTER_RELEASED);
         }
 
+        //System.out.println("firePointerReleased(2) " + (int) point.x() + " " + (int) point.y());
         canvas.firePointerReleased((int) point.x(), (int) point.y());
     }
 
