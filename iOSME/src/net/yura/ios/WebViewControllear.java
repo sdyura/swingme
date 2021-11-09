@@ -2,6 +2,7 @@ package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
 import apple.foundation.NSBundle;
+import apple.foundation.NSError;
 import apple.foundation.NSURL;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
@@ -103,6 +104,24 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
 
     @Override
     public void webViewDidFinishNavigation(WKWebView webView, WKNavigation navigation) {
-        setTitle(myWebView.title());
+        String title = myWebView.title();
+
+        if (!"".equals(title)) {
+            setTitle(title);
+        }
+        else {
+            // for some unknown reason the normal method does not work on iPhone mini, so we just JS method instead.
+            myWebView.evaluateJavaScriptCompletionHandler("document.title", new WKWebView.Block_evaluateJavaScriptCompletionHandler() {
+                @Override
+                public void call_evaluateJavaScriptCompletionHandler(Object title, NSError error) {
+                    if (error == null) {
+                        setTitle(String.valueOf(title));
+                    }
+                    else {
+                        System.err.println("Error getting title: " + error);
+                    }
+                }
+            });
+        }
     }
 }
