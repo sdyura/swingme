@@ -10,7 +10,6 @@ import org.moe.natj.objc.ann.Selector;
 import java.io.UnsupportedEncodingException;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
-import apple.coregraphics.struct.CGRect;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSDictionary;
@@ -27,6 +26,7 @@ import apple.uikit.UIWebView;
 import apple.uikit.UIWindow;
 import apple.uikit.c.UIKit;
 import apple.uikit.protocol.UIApplicationDelegate;
+import libcore.io.Libcore;
 
 @RegisterOnStartup
 public class SwingMEiOSApplication extends NSObject implements UIApplicationDelegate {
@@ -117,15 +117,25 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
         System.setProperty("http.agent", userAgent);
 
-        String model = UIDevice.currentDevice().name();
-        String osVersion = NSProcessInfo.processInfo().operatingSystemVersionString();
+        //UIDevice device = UIDevice.currentDevice();
+        // this is the name the user gives to the device
+        //String name = device.name(); // e.g "Yura's iPhone"
+        //String model = device.model(); // this will just return "iPhone"
+
+        NSProcessInfo processInfo = NSProcessInfo.processInfo();
+
+        String model = Libcore.os.uname().machine; // iPhone13,1
+        if ("x86_64".equals(model)) {
+            model = processInfo.environment().get("SIMULATOR_MODEL_IDENTIFIER");
+        }
+
+        String osVersion = processInfo.operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
-
-        NSDictionary<String, String> environment = NSProcessInfo.processInfo().environment();
+        NSDictionary<String, String> environment = processInfo.environment();
         String environmentDebug = environment.get("DEBUG");
 
-        NSArray<String> arguments = NSProcessInfo.processInfo().arguments();
+        NSArray<String> arguments = processInfo.arguments();
         if (arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) {
             System.setProperty("debug", "true");
         }
