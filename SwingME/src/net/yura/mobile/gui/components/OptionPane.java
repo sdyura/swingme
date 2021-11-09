@@ -237,7 +237,7 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
 
 
         String txt = String.valueOf(object);
-        if (txt.startsWith("<html>")) {
+        if (txt.startsWith("<html>") || txt.indexOf('\n') >= 0) {
             TextPane tp = new TextPane();
             tp.setText(txt);
             Border tpInsets = tp.getInsets();
