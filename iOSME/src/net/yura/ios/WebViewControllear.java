@@ -7,7 +7,11 @@ import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
 import apple.uikit.enums.UIViewAutoresizing;
 import apple.webkit.WKNavigation;
+import apple.webkit.WKUserContentController;
+import apple.webkit.WKUserScript;
 import apple.webkit.WKWebView;
+import apple.webkit.WKWebViewConfiguration;
+import apple.webkit.enums.WKUserScriptInjectionTime;
 import apple.webkit.protocol.WKNavigationDelegate;
 import apple.webkit.protocol.WKUIDelegate;
 
@@ -35,7 +39,18 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
     public void viewDidLoad() {
         super.viewDidLoad();
 
-        myWebView = WKWebView.alloc().initWithFrame(UIScreen.mainScreen().bounds());
+        // this UserScript is needed as otherwise the font is teeny tiny when the page opens, and zooming only causes side scrolling.
+        // https://stackoverflow.com/questions/26295277/wkwebview-equivalent-for-uiwebviews-scalespagetofit
+        String jScript = "var meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); meta.setAttribute('content', 'width=device-width'); document.getElementsByTagName('head')[0].appendChild(meta);";
+        WKUserScript wkUScript = WKUserScript.alloc().initWithSourceInjectionTimeForMainFrameOnly(jScript, WKUserScriptInjectionTime.End, true);
+
+        WKUserContentController wkUController = WKUserContentController.alloc().init();
+        wkUController.addUserScript(wkUScript);
+
+        WKWebViewConfiguration wkWebConfig = WKWebViewConfiguration.alloc().init();
+        wkWebConfig.setUserContentController(wkUController);
+
+        myWebView = WKWebView.alloc().initWithFrameConfiguration(UIScreen.mainScreen().bounds(), wkWebConfig);
         myWebView.setUIDelegate(this);
         myWebView.setNavigationDelegate(this);
 
