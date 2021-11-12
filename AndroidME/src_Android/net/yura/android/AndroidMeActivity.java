@@ -416,4 +416,19 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         	Logger.warn("error with config change " + newConfig, th);
         }
     }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        MIDlet myMain = AndroidMeApp.getMIDlet();
+        if (myMain != null) {
+            try {
+                myMain.saveState();
+            }
+            catch (Exception ex) {
+                Logger.warn("save state error", ex);
+            }
+        }
+    }
 }

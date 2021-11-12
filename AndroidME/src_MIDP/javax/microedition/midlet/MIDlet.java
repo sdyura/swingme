@@ -64,6 +64,15 @@ public abstract class MIDlet {
 
     protected abstract void destroyApp(boolean unconditional) throws MIDletStateChangeException;
 
+    // To be overload by children
+    public void onResult(int requestCode, int resultCode, Object result) {
+
+    }
+
+    public void saveState() {
+
+    }
+
     public final void notifyDestroyed() {
         AndroidMeActivity.DEFAULT_ACTIVITY.finish();
 
@@ -530,11 +539,6 @@ public abstract class MIDlet {
 
            System.setProperty("NETWORKSIGNAL", "" + asu);
        }
-    }
-
-    // To be overload by children
-    public void onResult(int requestCode, int resultCode, Object result) {
-
     }
 
     private void hideSoftKeyboard() {
