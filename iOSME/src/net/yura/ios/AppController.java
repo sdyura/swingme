@@ -8,6 +8,7 @@ import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
 import apple.foundation.NSArray;
+import apple.foundation.NSCoder;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSNotification;
 import apple.foundation.NSNotificationCenter;
@@ -147,5 +148,22 @@ public class AppController extends UIViewController {
         System.gc();
         Thread.yield();
         System.gc();
+    }
+
+    @Override
+    public void encodeRestorableStateWithCoder(NSCoder coder) {
+        super.encodeRestorableStateWithCoder(coder);
+
+        System.out.println("[SwingMEiOS] saveState");
+
+        MIDlet midlet = MIDlet.DEFAULT_MIDLET;
+        if (midlet != null) {
+            try {
+                midlet.saveState();
+            }
+            catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
     }
 }

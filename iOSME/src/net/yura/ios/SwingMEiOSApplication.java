@@ -12,13 +12,13 @@ import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
+import apple.foundation.NSCoder;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
 import apple.foundation.enums.NSSearchPathDomainMask;
 import apple.uikit.UIApplication;
-import apple.uikit.UIDevice;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
@@ -72,6 +72,10 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         UINavigationController navigationController = UINavigationController.alloc().init();
         navigationController.initWithRootViewController(vc);
+
+        // need to give names so the encodeRestorableStateWithCoder gets called
+        vc.setRestorationIdentifier("SwingMEAppController");
+        navigationController.setRestorationIdentifier("SwingMENavigationController");
 
         UIScreen screen = UIScreen.mainScreen();
         window = UIWindow.alloc().initWithFrame(screen.bounds());
@@ -168,5 +172,30 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     @Override
     public UIWindow window() {
         return window;
+    }
+
+    @Override
+    public void applicationWillResignActive(UIApplication application) {
+        System.out.println("[SwingMEiOS] pauseApp");
+
+        MIDlet midlet = MIDlet.DEFAULT_MIDLET;
+        if (midlet != null) {
+            try {
+                midlet.doPauseApp();
+            }
+            catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public boolean applicationShouldSaveSecureApplicationState(UIApplication application, NSCoder coder) {
+        return true;
+    }
+
+    @Override
+    public boolean applicationShouldRestoreSecureApplicationState(UIApplication application, NSCoder coder) {
+        return true;
     }
 }

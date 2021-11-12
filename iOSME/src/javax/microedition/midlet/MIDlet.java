@@ -30,18 +30,26 @@ public abstract class MIDlet {
     private static String platformLastUrl;
     private static long platformLastTime;
 
-
     private Properties applicationProperties = DEFAULT_APPLICATION_PROPERTIES;
 
     protected MIDlet() {
         DEFAULT_MIDLET = this;
     }
 
+    protected abstract void startApp() throws MIDletStateChangeException;
+
+    protected abstract void pauseApp();
+
     protected abstract void destroyApp(boolean unconditional) throws MIDletStateChangeException;
 
-    protected abstract void pauseApp() throws MIDletStateChangeException;
+    // To be overload by children
+    public void onResult(int requestCode, int resultCode, Object result) {
 
-    protected abstract void startApp() throws MIDletStateChangeException;
+    }
+
+    public void saveState() {
+
+    }
 
     public final void notifyDestroyed() {
         Globals.exit(0);
@@ -60,16 +68,16 @@ public abstract class MIDlet {
         }.start();
     }
 
-    public final void doDestroyApp(boolean unconditional) throws MIDletStateChangeException {
-        this.destroyApp(unconditional);
-    }
-
     public final void doStartApp() throws MIDletStateChangeException {
         this.startApp();
     }
 
-    public final void doPauseApp() throws MIDletStateChangeException {
+    public final void doPauseApp() {
         this.pauseApp();
+    }
+
+    public final void doDestroyApp(boolean unconditional) throws MIDletStateChangeException {
+        this.destroyApp(unconditional);
     }
 
     public boolean platformRequest(String url) throws ConnectionNotFoundException {
@@ -189,10 +197,5 @@ public abstract class MIDlet {
 
     public int checkPermission(String string) {
         return 0;
-    }
-
-    // To be overload by children
-    public void onResult(int requestCode, int resultCode, Object result) {
-
     }
 }
