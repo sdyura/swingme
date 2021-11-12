@@ -34,6 +34,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 public abstract class MIDlet {
+
     public static final String PROTOCOL_HTTP = "http://";
     public static final String PROTOCOL_HTTPS = "https://";
     public static final String PROTOCOL_SMS = "sms:";
@@ -57,12 +58,11 @@ public abstract class MIDlet {
         PhoneListener.init();
     }
 
-    protected abstract void destroyApp(boolean unconditional)
-            throws MIDletStateChangeException;
-
-    protected abstract void pauseApp() throws MIDletStateChangeException;
-
     protected abstract void startApp() throws MIDletStateChangeException;
+
+    protected abstract void pauseApp();
+
+    protected abstract void destroyApp(boolean unconditional) throws MIDletStateChangeException;
 
     public final void notifyDestroyed() {
         AndroidMeActivity.DEFAULT_ACTIVITY.finish();
@@ -80,17 +80,16 @@ public abstract class MIDlet {
         }.start();
     }
 
-    public final void doDestroyApp(boolean unconditional)
-            throws MIDletStateChangeException {
-        this.destroyApp(unconditional);
-    }
-
     public final void doStartApp() throws MIDletStateChangeException {
         this.startApp();
     }
 
-    public final void doPauseApp() throws MIDletStateChangeException {
+    public final void doPauseApp() {
         this.pauseApp();
+    }
+
+    public final void doDestroyApp(boolean unconditional) throws MIDletStateChangeException {
+        this.destroyApp(unconditional);
     }
 
     /**

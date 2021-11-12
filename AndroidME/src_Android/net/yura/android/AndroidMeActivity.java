@@ -153,6 +153,16 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
                 Logger.warn("exception in WakeLock release", ex);
             }
         }
+
+        MIDlet midlet = AndroidMeApp.getMIDlet();
+        if (midlet != null) {
+            try {
+                midlet.doPauseApp();
+            }
+            catch (Exception ex) {
+                Logger.warn("exception in pauseApp", ex);
+            }
+        }
     }
 
     public boolean isForeground() {
