@@ -31,7 +31,7 @@ public class iOSImageEncoder implements MediaProcessor, ImageFormatControl {
 
         try {
             // TODO there must be a better way to do this
-            byte[] bytes = data.bytes().getBytePtr().toByteArray((int)data.length());
+            byte[] bytes = iOSUtil.toBytes(data);
             out.write(bytes);
         }
         catch (Exception ex) {

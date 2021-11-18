@@ -1,36 +1,42 @@
 package javax.microedition.midlet;
 
+import net.yura.ios.iOSNotifications;
 import net.yura.ios.WebViewControllear;
-import java.util.Properties;
+import net.yura.mobile.util.Url;
+import java.util.Map;
 import javax.microedition.io.ConnectionNotFoundException;
 import javax.microedition.lcdui.Display;
 import apple.c.Globals;
-import apple.foundation.NSOperationQueue;
+import apple.foundation.NSBundle;
 import apple.foundation.NSThread;
 import apple.foundation.NSURL;
-import apple.foundation.NSURLComponents;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIPasteboard;
+import apple.uikit.enums.UIApplicationState;
 
 public abstract class MIDlet {
 
+    // standard protocols
     public static final String PROTOCOL_HTTP = "http://";
     public static final String PROTOCOL_HTTPS = "https://";
     public static final String PROTOCOL_SMS = "sms:";
     public static final String PROTOCOL_PHONE = "tel:";
     public static final String PROTOCOL_EMAIL = "email:";
+
+    // swingme features
     public static final String PROTOCOL_NOTIFY = "notify:";
+    public static final String PROTOCOL_CLIPBOARD = "clipboard:";
+    public static final String PROTOCOL_WAKELOCK = "wakelock:";
+
+    // native ios
     public static final String PROTOCOL_NATIVE = "native:";
-    public static final String PROTOCOL_NATIVE_NO_RESULT = "nativeNoResult:";
+    public static final String PROTOCOL_NATIVE_FOR_RESULT = "nativeForResult:";
 
     public static MIDlet DEFAULT_MIDLET;
-    public static Properties DEFAULT_APPLICATION_PROPERTIES;
 
     private static String platformLastUrl;
     private static long platformLastTime;
-
-    private Properties applicationProperties = DEFAULT_APPLICATION_PROPERTIES;
 
     protected MIDlet() {
         DEFAULT_MIDLET = this;
@@ -47,9 +53,18 @@ public abstract class MIDlet {
 
     }
 
+    /**
+     * kind of almost the same as pauseApp but is NOT called when the user quits the app themselves
+     * TODO maybe could be removed one day and functionality merged with pauseApp
+     * @see #pauseApp()
+     */
     public void saveState() {
 
     }
+
+    // not part of J2ME, there is no J2ME way of doing this
+    public void pushNotificationsToken(String token) { }
+    public void openNotification(Map params) { }
 
     public final void notifyDestroyed() {
         Globals.exit(0);
@@ -80,6 +95,9 @@ public abstract class MIDlet {
         this.destroyApp(unconditional);
     }
 
+    /**
+     * @return true if the MIDlet suite MUST first exit before the content can be fetched. (always FALSE)
+     */
     public boolean platformRequest(String url) throws ConnectionNotFoundException {
 
         try {
@@ -87,31 +105,32 @@ public abstract class MIDlet {
             //NSURLComponents nsurlComponents = NSURLComponents.componentsWithString(url);
 
             boolean isProtoNative = url.startsWith(PROTOCOL_NATIVE);
-            boolean isProtoNativeNoRes = url.startsWith(PROTOCOL_NATIVE_NO_RESULT);
+            boolean isProtoNativeForRes = url.startsWith(PROTOCOL_NATIVE_FOR_RESULT);
 
-            if (isProtoNative || isProtoNativeNoRes) {
+            if (isProtoNative || isProtoNativeForRes) {
 
                 // TODO launch native stuff
                 throw new UnsupportedOperationException();
             }
+            else if (url.startsWith(PROTOCOL_NOTIFY + "//requestAuthorization")) {
+                iOSNotifications.requestNotificationAuthorization();
+            }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
-                // there is a bug on android older versions so we use our Url to decode.
-//                Map<String, String> options = Url.toHashtable(content.getQuery());
-//                String title = options.remove("title");
-//                String num = options.remove("num");
-//                String message = options.remove("message");
-//                String icon = options.remove("icon");
-//                String onlyBackground = options.remove("onlyBackground");
-                // TODO showNotification(title, num, message, icon, onlyBackground, options);
-                throw new UnsupportedOperationException();
+                Map<String, String> options = Url.toHashtable(nsUrl.query());
+                String title = options.remove("title");
+                String num = options.remove("num");
+                String message = options.remove("message");
+                String icon = options.remove("icon"); // iOS does not allow other icons, so we ignore this param
+                String onlyBackgroundString = options.remove("onlyBackground");
+
+                boolean onlyBackground = onlyBackgroundString == null ? false : Boolean.parseBoolean(onlyBackgroundString);
+                int number = num == null ? 0 : Integer.parseInt(num);
+
+                if (!onlyBackground || UIApplication.sharedApplication().applicationState() != UIApplicationState.Active) {
+                    iOSNotifications.showNotification(title, message, number, options);
+                }
             }
-            else if (url.startsWith("toast://show")) {
-                // there is a bug on android older versions so we use our Url to decode. 
-                //Url myurl = new Url( url );
-                // TODO showToast(myurl.getQueryParameter("message"),"SHORT".equals(myurl.getQueryParameter("duration"))?Toast.LENGTH_SHORT:Toast.LENGTH_LONG);
-                throw new UnsupportedOperationException();
-            }
-            else if (url.equals("clipboard://get")) {
+            else if (url.equals(PROTOCOL_CLIPBOARD + "//get")) {
                 UIPasteboard clipboard = UIPasteboard.generalPasteboard();
                 String text = clipboard.string();
 
@@ -122,7 +141,7 @@ public abstract class MIDlet {
             		System.setProperty("clipboard.text", text); // so far we only support Strings
             	}
             }
-            else if (url.startsWith("clipboard://put/")) {
+            else if (url.startsWith(PROTOCOL_CLIPBOARD + "//put/")) {
                 UIPasteboard clipboard = UIPasteboard.generalPasteboard();
             	String text = url.substring("clipboard://put/".length());
 
@@ -130,7 +149,7 @@ public abstract class MIDlet {
                     clipboard.setString(text);
             	}
             }
-            else if (url.equals("wakelock://true")) {
+            else if (url.equals(PROTOCOL_WAKELOCK + "//true")) {
                 callOnMainThread(new Runnable() {
                     @Override
                     public void run() {
@@ -138,18 +157,13 @@ public abstract class MIDlet {
                     }
                 });
             }
-            else if (url.equals("wakelock://false")) {
+            else if (url.equals(PROTOCOL_WAKELOCK + "//false")) {
                 callOnMainThread(new Runnable() {
                     @Override
                     public void run() {
                         UIApplication.sharedApplication().setIdleTimerDisabled(false);
                     }
                 });
-            }
-            else if (url.startsWith("geo:")) {
-                throw new UnsupportedOperationException();
-            	// eg (with the brackets and everything else past the = URL encoded): geo://lat,long?q=lat,long(description)
-            	// TODO open map
             }
             else if (url.startsWith(WebViewControllear.PROTOCOL_ASSET)) {
 
@@ -192,9 +206,13 @@ public abstract class MIDlet {
     }
 
     public String getAppProperty(String key) {
-        return this.applicationProperties.getProperty(key);
+        NSBundle mainBundle = NSBundle.mainBundle();
+        return (String)mainBundle.objectForInfoDictionaryKey(key);
     }
 
+    /**
+     * @return 0 if the permission is denied; 1 if the permission is allowed; -1 if the status is unknown
+     */
     public int checkPermission(String string) {
         return 0;
     }

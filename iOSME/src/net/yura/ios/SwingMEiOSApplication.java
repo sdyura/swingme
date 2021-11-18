@@ -13,7 +13,9 @@ import apple.NSObject;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSCoder;
+import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSError;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
@@ -87,6 +89,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         // setup and launch swingme app
         setupSystemProperties();
 
+        iOSNotifications.init();
         NativeTextEntry.init();
 
         NSBundle mainBundle = NSBundle.mainBundle();
@@ -197,5 +200,17 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     @Override
     public boolean applicationShouldRestoreSecureApplicationState(UIApplication application, NSCoder coder) {
         return true;
+    }
+
+    @Override
+    public void applicationDidRegisterForRemoteNotificationsWithDeviceToken(UIApplication application, NSData deviceToken) {
+        byte[] bytes = iOSUtil.toBytes(deviceToken);
+        String tokenString = IntegralToString.bytesToHexString(bytes, true);
+        MIDlet.DEFAULT_MIDLET.pushNotificationsToken(tokenString);
+    }
+
+    @Override
+    public void applicationDidFailToRegisterForRemoteNotificationsWithError(UIApplication application, NSError error) {
+        System.err.println("applicationDidFailToRegisterForRemoteNotificationsWithError " + error);
     }
 }
