@@ -40,9 +40,11 @@ public abstract class MIDlet {
     public static final String PROTOCOL_SMS = "sms:";
     public static final String PROTOCOL_PHONE = "tel:";
     public static final String PROTOCOL_EMAIL = "email:";
+
     public static final String PROTOCOL_NOTIFY = "notify:";
-    public static final String PROTOCOL_NATIVE = "native:";
-    public static final String PROTOCOL_NATIVE_NO_RESULT = "nativeNoResult:";
+
+    public static final String PROTOCOL_NATIVE = "nativeNoResult:";
+    public static final String PROTOCOL_NATIVE_FOR_RESULT = "native:";
 
     public static MIDlet DEFAULT_MIDLET;
     public static Properties DEFAULT_APPLICATION_PROPERTIES;
@@ -69,6 +71,11 @@ public abstract class MIDlet {
 
     }
 
+    /**
+     * kind of almost the same as pauseApp but is NOT called when the user quits the app themselves
+     * TODO maybe could be removed one day and functionality merged with pauseApp
+     * @see #pauseApp()
+     */
     public void saveState() {
 
     }
@@ -109,12 +116,12 @@ public abstract class MIDlet {
         try {
             final Uri content = Uri.parse(url);
             boolean isProtoNative = url.startsWith(PROTOCOL_NATIVE);
-            boolean isProtoNativeNoRes = url.startsWith(PROTOCOL_NATIVE_NO_RESULT);
+            boolean isProtoNativeForResult = url.startsWith(PROTOCOL_NATIVE_FOR_RESULT);
             Activity activity = AndroidMeActivity.DEFAULT_ACTIVITY;
 
-            if (isProtoNative || isProtoNativeNoRes) {
+            if (isProtoNative || isProtoNativeForResult) {
 
-                if (isProtoNative) {
+                if (isProtoNativeForResult) {
                     hideSoftKeyboard();
                 }
 
@@ -146,10 +153,10 @@ public abstract class MIDlet {
                     int reqCode = reqStr == null ? 0 : Integer.parseInt(reqStr);
 
                     if (isProtoNative) {
-                        activity.startActivityForResult(i, reqCode);
+                        activity.startActivity(i);
                     }
                     else {
-                        activity.startActivity(i);
+                        activity.startActivityForResult(i, reqCode);
                     }
                 }
             }
@@ -163,49 +170,6 @@ public abstract class MIDlet {
                 String onlyBackground = options.remove("onlyBackground");
                 showNotification(title, num, message, icon, onlyBackground, options);
             }
-            else if (url.startsWith("toast://show")) {
-                // there is a bug on android older versions so we use our Url to decode. 
-                Url myurl = new Url( url );
-                showToast(myurl.getQueryParameter("message"),"SHORT".equals(myurl.getQueryParameter("duration"))?Toast.LENGTH_SHORT:Toast.LENGTH_LONG);
-            }
-
-
-            else if (url.startsWith("grasshopper")) {
-                try {
-                    String params = url.substring(url.indexOf('?')+1);
-                    String[] s1 = params.split("\\&");
-                    String appName="Unknown android app",appVersion="Unknown version",locale="";
-                    for (int c=0;c<s1.length;c++) {
-                        String[] s2 = s1[c].split("\\=");
-                        if ("name".equals(s2[0])) {
-                            appName = s2[1];
-                        }
-                        else if ("version".equals(s2[0])) {
-                            appVersion = s2[1];
-                        }
-                        else if ("locale".equals(s2[0])) {
-                            locale = s2[1];
-                        }
-                        else {
-                            System.out.println("unknown grasshopper param: "+s1[c]);
-                        }
-                    }
-                    try {
-                        Class<?> simpleBug = Class.forName("net.yura.grasshopper.SimpleBug");
-                        java.lang.reflect.Method initLogFile = simpleBug.getMethod("initLogFile", new Class[] {String.class,String.class,String.class});
-                        initLogFile.invoke( null, new Object[] {appName, appVersion, locale} );
-                        System.out.println("Grasshopper loaded");
-                    }
-                    catch(Throwable th) {
-                        System.out.println("Grasshopper not loaded");
-                    }
-                }
-                catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-
-            }
-
             else if (url.equals("clipboard://get")) {
 
             	ClipboardManager clipboardManager = (ClipboardManager) AndroidMeApp.getIntance().getSystemService(Context.CLIPBOARD_SERVICE);
@@ -216,7 +180,6 @@ public abstract class MIDlet {
             	else {
             		System.setProperty("clipboard.text", obj.toString()); // so far we only support Strings
             	}
-
             }
             else if (url.startsWith("clipboard://put/")) {
             	ClipboardManager clipboardManager = (ClipboardManager) AndroidMeApp.getIntance().getSystemService(Context.CLIPBOARD_SERVICE);
@@ -232,7 +195,6 @@ public abstract class MIDlet {
             	if (!"".equals(text)) {
             		clipboardManager.setText( text );
             	}
-
             }
             else if (url.equals("wakelock://true")) {
             	((AndroidMeActivity)AndroidMeActivity.DEFAULT_ACTIVITY).setWakeLock(true);
@@ -240,29 +202,12 @@ public abstract class MIDlet {
             else if (url.equals("wakelock://false")) {
             	((AndroidMeActivity)AndroidMeActivity.DEFAULT_ACTIVITY).setWakeLock(false);
             }
-            else if (url.startsWith("geo:")) {
-            	// eg (with the brackets and everything else past the = URL encoded): geo://lat,long?q=lat,long(description)
-            	Intent intent = new Intent(Intent.ACTION_VIEW, content);
-            	intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            	try {
-            		AndroidMeActivity.DEFAULT_ACTIVITY.startActivity(intent);
-            	}
-            	catch (ActivityNotFoundException anf) {
-            		// there's nothing on the phone that knows how to process a geo: URI.
-            		url = "http://maps.google.com/" + url.substring(url.indexOf("?q="));
-            		Intent browserIntent = new Intent(Intent.ACTION_VIEW, content);
-            		browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-               		AndroidMeActivity.DEFAULT_ACTIVITY.startActivity(browserIntent);
-            	}
-
-            }
             else if (url.startsWith("file:///android_asset/")) {
 
                 Intent i = new Intent(activity, WebViewActivity.class);
                 //i.setClassName("com.android.browser", "com.android.browser.BrowserActivity"); // does not work
                 i.setData(content);
                 activity.startActivity(i);
-                
             }
             else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
 
@@ -309,12 +254,69 @@ public abstract class MIDlet {
 
                 activity.startActivity(Intent.createChooser(shareIntent, "Choose an app"));
             }
+            else if (url.startsWith("toast://show")) {
+                // there is a bug on android older versions so we use our Url to decode.
+                Url myurl = new Url( url );
+                showToast(myurl.getQueryParameter("message"),"SHORT".equals(myurl.getQueryParameter("duration"))?Toast.LENGTH_SHORT:Toast.LENGTH_LONG);
+            }
+            else if (url.startsWith("geo:")) {
+            	// eg (with the brackets and everything else past the = URL encoded): geo://lat,long?q=lat,long(description)
+            	Intent intent = new Intent(Intent.ACTION_VIEW, content);
+            	intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            	try {
+            		AndroidMeActivity.DEFAULT_ACTIVITY.startActivity(intent);
+            	}
+            	catch (ActivityNotFoundException anf) {
+            		// there's nothing on the phone that knows how to process a geo: URI.
+            		url = "http://maps.google.com/" + url.substring(url.indexOf("?q="));
+            		Intent browserIntent = new Intent(Intent.ACTION_VIEW, content);
+            		browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+               		AndroidMeActivity.DEFAULT_ACTIVITY.startActivity(browserIntent);
+            	}
+
+            }
+            else if (url.startsWith("grasshopper")) {
+                // i think this was used by the booking system J2ME app
+                try {
+                    String params = url.substring(url.indexOf('?')+1);
+                    String[] s1 = params.split("\\&");
+                    String appName="Unknown android app",appVersion="Unknown version",locale="";
+                    for (int c=0;c<s1.length;c++) {
+                        String[] s2 = s1[c].split("\\=");
+                        if ("name".equals(s2[0])) {
+                            appName = s2[1];
+                        }
+                        else if ("version".equals(s2[0])) {
+                            appVersion = s2[1];
+                        }
+                        else if ("locale".equals(s2[0])) {
+                            locale = s2[1];
+                        }
+                        else {
+                            System.out.println("unknown grasshopper param: "+s1[c]);
+                        }
+                    }
+                    try {
+                        Class<?> simpleBug = Class.forName("net.yura.grasshopper.SimpleBug");
+                        java.lang.reflect.Method initLogFile = simpleBug.getMethod("initLogFile", new Class[] {String.class,String.class,String.class});
+                        initLogFile.invoke( null, new Object[] {appName, appVersion, locale} );
+                        System.out.println("Grasshopper loaded");
+                    }
+                    catch(Throwable th) {
+                        System.out.println("Grasshopper not loaded");
+                    }
+                }
+                catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
             else {
                 String action = url.startsWith(PROTOCOL_PHONE) ? Intent.ACTION_DIAL : (url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_DEFAULT);
                 Intent intent = new Intent(action, content);
                 activity.startActivity(intent);
             }
-        } catch (Throwable e) {
+        }
+        catch (Throwable e) {
             //#debug debug
             Logger.warn("error handling " + url, e);
 
