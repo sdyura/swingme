@@ -115,6 +115,14 @@ public abstract class MIDlet {
             else if (url.startsWith(PROTOCOL_NOTIFY + "//requestAuthorization")) {
                 iOSNotifications.requestNotificationAuthorization();
             }
+            else if (url.startsWith(PROTOCOL_NOTIFY + "//getToken")) {
+                callOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        iOSNotifications.getToken();
+                    }
+                });
+            }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
                 Map<String, String> options = Url.toHashtable(nsUrl.query());
                 String title = options.remove("title");

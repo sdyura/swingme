@@ -56,6 +56,16 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
         UIApplication.sharedApplication().setApplicationIconBadgeNumber(0);
     }
 
+    /**
+     * token can change at any time, so app needs to keep asking for it on launch or some other time
+     * https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/HandlingRemoteNotifications.html#//apple_ref/doc/uid/TP40008194-CH6-SW3
+     * this method MUST be called on the main UI Thread
+     */
+    public static void getToken() {
+        UIApplication app = UIApplication.sharedApplication();
+        app.registerForRemoteNotifications();
+    }
+
     public static void requestNotificationAuthorization() {
         UNUserNotificationCenter notificationCenter = UNUserNotificationCenter.currentNotificationCenter();
         notificationCenter.requestAuthorizationWithOptionsCompletionHandler(UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound | UNAuthorizationOptions.Badge,
@@ -63,17 +73,11 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
                     @Override
                     public void call_requestAuthorizationWithOptionsCompletionHandler(boolean granted, NSError error) {
                         System.out.println("notificationCenter.requestAuthorization " + granted + " " + error);
-
-                        UIApplication app = UIApplication.sharedApplication();
-                        app.registerForRemoteNotifications();
                     }
                 });
     }
 
     public static void showNotification(String title, String message, int num, Map<?,?> extras) {
-        //requestNotificationAuthorization();
-        //checkNotificationAuthorization();
-
         UNUserNotificationCenter notificationCenter = UNUserNotificationCenter.currentNotificationCenter();
 
         UNMutableNotificationContent content = UNMutableNotificationContent.alloc().init();
