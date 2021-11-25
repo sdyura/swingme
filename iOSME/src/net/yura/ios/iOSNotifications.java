@@ -21,10 +21,14 @@ import apple.usernotifications.protocol.UNUserNotificationCenterDelegate;
 
 public class iOSNotifications implements UNUserNotificationCenterDelegate {
 
+    public static final String NOTIFICATION_AUTHORIZATION_STATUS = "iosNotificationSetting";
+
     public static void init() {
         // this is needed to allow showing local notifications when the app is in foreground.
         UNUserNotificationCenter notificationCenter = UNUserNotificationCenter.currentNotificationCenter();
         notificationCenter.setDelegate(new iOSNotifications());
+
+        checkNotificationAuthorization();
     }
 
     /**
@@ -73,6 +77,8 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
                     @Override
                     public void call_requestAuthorizationWithOptionsCompletionHandler(boolean granted, NSError error) {
                         System.out.println("notificationCenter.requestAuthorization " + granted + " " + error);
+
+                        checkNotificationAuthorization(); // update system setting
                     }
                 });
     }
@@ -112,23 +118,30 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
         notificationCenter.getNotificationSettingsWithCompletionHandler(new UNUserNotificationCenter.Block_getNotificationSettingsWithCompletionHandler() {
             @Override
             public void call_getNotificationSettingsWithCompletionHandler(UNNotificationSettings settings) {
-                if (settings.authorizationStatus() == UNAuthorizationStatus.Authorized || settings.authorizationStatus() == UNAuthorizationStatus.Provisional) {
+                long status = settings.authorizationStatus();
 
+                if (status == UNAuthorizationStatus.Denied) {
+                    System.out.println("[iOSNotifications] notifications not allowed");
+
+                    System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "off");
+                }
+                else if (status == UNAuthorizationStatus.NotDetermined) {
+                    // not determined, ask user for permission now
+                    System.out.println("[iOSNotifications] not determined, ask user for permission now");
+
+                    System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "ask");
+                }
+                else {
                     if (settings.alertSetting() == UNNotificationSetting.Enabled) {
                         // Schedule an alert-only notification.
-                        System.out.println("Schedule an alert-only notification.");
+                        System.out.println("[iOSNotifications] Schedule an alert-only notification.");
                     }
                     else {
                         // Schedule a notification with a badge and sound.
-                        System.out.println("Schedule a notification with a badge and sound.");
+                        System.out.println("[iOSNotifications] Schedule a notification with a badge and sound.");
                     }
-                }
-                else if (settings.authorizationStatus() == UNAuthorizationStatus.NotDetermined) {
-                    // not determined, ask user for permission now
-                    System.out.println("not determined, ask user for permission now");
-                }
-                else { // Denied or Ephemeral
-                    System.out.println("notifications not allowed");
+
+                    System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "on");
                 }
             }
         });
