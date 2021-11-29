@@ -91,11 +91,16 @@ public class Sprite extends Layer {
         // implicit check for null img
         final int w = img.getWidth();
         final int h = img.getHeight();
-        
+
         if (w % frameWidth != 0 || h % frameHeight != 0) {
             // we cant throw an error here as android auto-resize of images means sizes can be slightly off
             // this happens on 1080x1920: 420dpi
             System.out.println("WARN Sprite Size w="+w+" h="+h+" frameWidth="+frameWidth+" frameHeight="+frameHeight);
+
+            // hack to deal with badly rounded frame size. so we don't get wrong number of cols as that throws DEBUG IllegalArgumentException bellow
+            frameWidth = w / (int)Math.round(w / (double)frameWidth);
+            frameHeight = h / (int)Math.round(h / (double)frameHeight);
+            setSize(frameWidth, frameHeight);
         }
         this.img = img;
 
