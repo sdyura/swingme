@@ -47,6 +47,9 @@
         <color type="BORDERFILL" value="#ffffff"/>
         <color type="FOREGROUND" value="#000000"/>
       </state>
+      <state value="DISABLED">
+        <color type="FOREGROUND" value="#808080"/>
+      </state>
     </style>
     <bind style="text" key="TextField"/>
     <bind style="text" key="TextArea"/>
