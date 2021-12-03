@@ -6,7 +6,9 @@ import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSString;
 import apple.uikit.UIFont;
+import apple.uikit.UIFontDescriptor;
 import apple.uikit.c.UIKit;
+import apple.uikit.enums.UIFontDescriptorSymbolicTraits;
 
 public final class Font {
 	public static final int STYLE_PLAIN = 0;
@@ -79,22 +81,43 @@ public final class Font {
 				break;
 		}
 
-		double weight;
-		if (isBold()) {
-			weight = UIKit.UIFontWeightBold();
+		if (isBold() && isItalic()) {
+			UIFontDescriptor fontDescriptor = DEFAULT_FONT.font.fontDescriptor();
+			if (face == FACE_MONOSPACE) {
+				fontDescriptor = fontDescriptor.fontDescriptorWithSymbolicTraits(UIFontDescriptorSymbolicTraits.TraitBold | UIFontDescriptorSymbolicTraits.TraitItalic | UIFontDescriptorSymbolicTraits.TraitMonoSpace);
+			}
+			else {
+				fontDescriptor = fontDescriptor.fontDescriptorWithSymbolicTraits(UIFontDescriptorSymbolicTraits.TraitBold | UIFontDescriptorSymbolicTraits.TraitItalic);
+			}
+			font = UIFont.fontWithDescriptorSize(fontDescriptor, fontSize);
 		}
-		else {
-			weight = UIKit.UIFontWeightRegular();
+		else if (isItalic()) {
+			if (face == FACE_MONOSPACE) {
+				UIFontDescriptor fontDescriptor = DEFAULT_FONT.font.fontDescriptor();
+				fontDescriptor = fontDescriptor.fontDescriptorWithSymbolicTraits(UIFontDescriptorSymbolicTraits.TraitItalic | UIFontDescriptorSymbolicTraits.TraitMonoSpace);
+				font = UIFont.fontWithDescriptorSize(fontDescriptor, fontSize);
+			}
+			else {
+				font = UIFont.italicSystemFontOfSize(fontSize);
+			}
 		}
+		else { // Bold or normal
+			double weight;
+			if (isBold()) {
+				weight = UIKit.UIFontWeightBold();
+			}
+			else {
+				weight = UIKit.UIFontWeightRegular();
+			}
 
-		if (face == FACE_MONOSPACE) {
-			font = UIFont.monospacedSystemFontOfSizeWeight(fontSize, weight);
+			if (face == FACE_MONOSPACE) {
+				font = UIFont.monospacedSystemFontOfSizeWeight(fontSize, weight);
+			}
+			else {
+				font = UIFont.systemFontOfSizeWeight(fontSize, weight);
+			}
 		}
-		else {
-			font = UIFont.systemFontOfSizeWeight(fontSize, weight);
-		}
-
-		// TODO add support for italic and underline
+		// TODO add support for underline
 	}
 
 	public static Font getDefaultFont() {
