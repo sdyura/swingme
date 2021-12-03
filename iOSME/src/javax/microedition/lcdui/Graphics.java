@@ -201,7 +201,8 @@ public class Graphics {
     }
 
     public void drawRoundRect(int x, int y, int width, int height, int rx, int ry) {
-        CGRect rectangle = getDestRect(x, y, width, height);
+        CGRect rectangle = new CGRect(new CGPoint(tx + x + 0.5, ty + y + 0.5), new CGSize(width, height));
+        //CGRect rectangle = getDestRect(x, y, width, height);
         UIBezierPath bezierPath = UIBezierPath.bezierPathWithRoundedRectByRoundingCornersCornerRadii(rectangle, UIRectCorner.AllCorners, new CGSize(rx, ry));
         CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
         CoreGraphics.CGContextStrokePath(context);
@@ -221,37 +222,43 @@ public class Graphics {
     }
 
     public void drawArc(int x, int y, int width, int height, int startAngle, int arcAngle) {
-        CGPoint center = new CGPoint(tx + x + width / 2, ty + y + height / 2);
+        if (arcAngle < 360) {
+            CoreGraphics.CGContextSaveGState(context);
+            clipToCircle(x, y, width, height, startAngle, arcAngle);
+        }
 
-        CoreGraphics.CGContextSaveGState(context);
-
-        UIBezierPath clip = UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(center, Math.max(width / 2, height/ 2), startAngle, arcAngle, true);
-        clip.addLineToPoint(center);
-        clip.closePath();
-        clip.addClip();
-
-        UIBezierPath bezierPath = UIBezierPath.bezierPathWithOvalInRect(getDestRect(x, y, width, height));
-        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        UIBezierPath ovalPath = UIBezierPath.bezierPathWithOvalInRect(getDestRect(x, y, width, height));
+        CoreGraphics.CGContextAddPath(context, ovalPath.CGPath());
         CoreGraphics.CGContextStrokePath(context);
 
-        CoreGraphics.CGContextRestoreGState(context);
+        if (arcAngle < 360) {
+            CoreGraphics.CGContextRestoreGState(context);
+        }
     }
 
     public void fillArc(int x, int y, int width, int height, int startAngle, int arcAngle) {
-        CGPoint center = new CGPoint(tx + x + width / 2, ty + y + height / 2);
+        if (arcAngle < 360) {
+            CoreGraphics.CGContextSaveGState(context);
+            clipToCircle(x, y, width, height, startAngle, arcAngle);
+        }
 
-        CoreGraphics.CGContextSaveGState(context);
-
-        UIBezierPath clip = UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(center, Math.max(width / 2, height/ 2), startAngle, arcAngle, true);
-        clip.addLineToPoint(center);
-        clip.closePath();
-        clip.addClip();
-
-        UIBezierPath bezierPath = UIBezierPath.bezierPathWithOvalInRect(getDestRect(x, y, width, height));
-        CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
+        UIBezierPath ovalPath = UIBezierPath.bezierPathWithOvalInRect(getDestRect(x, y, width, height));
+        CoreGraphics.CGContextAddPath(context, ovalPath.CGPath());
         CoreGraphics.CGContextFillPath(context);
 
-        CoreGraphics.CGContextRestoreGState(context);
+        if (arcAngle < 360) {
+            CoreGraphics.CGContextRestoreGState(context);
+        }
+    }
+
+    private void clipToCircle(int x, int y, int width, int height, int startAngle, int arcAngle) {
+        CGPoint center = new CGPoint(tx + x + width / 2D, ty + y + height / 2D);
+        UIBezierPath clip = UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(center, Math.max(width / 2D, height / 2D), Math.toRadians(-startAngle), Math.toRadians(-startAngle - arcAngle), false);
+        clip.addLineToPoint(center);
+        clip.closePath();
+        //clip.addClip(); // for some reason this does not work, maybe wrong context
+        CoreGraphics.CGContextAddPath(context, clip.CGPath());
+        CoreGraphics.CGContextClip(context);
     }
 
     public void fillTriangle(int x1, int y1, int x2, int y2, int x3, int y3) {
