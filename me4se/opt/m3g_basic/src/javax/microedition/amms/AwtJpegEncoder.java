@@ -16,33 +16,65 @@ public class AwtJpegEncoder implements MediaProcessor, ImageFormatControl {
     public void complete() throws javax.microedition.media.MediaException {
 
         String imageIOformat = format.substring( "image/".length() );
+        Throwable error;
         
         try {
-             if (!javax.imageio.ImageIO.write(image._image, imageIOformat, outputStream) ) {
-                 throw new Exception("ImageIO.write return false");
-             }
-        }
-        catch(Throwable th) {
-
-            if ("jpeg".equals(imageIOformat) || "jpg".equals(imageIOformat)) {
-                try {
-                    System.out.println("failed to save with ImageIO, falling back to com.sun.image.codec.jpeg");
-                    BufferedImage img = image._image;
-                    com.sun.image.codec.jpeg.JPEGImageEncoder encoder = com.sun.image.codec.jpeg.JPEGCodec.createJPEGEncoder(outputStream);
-                    com.sun.image.codec.jpeg.JPEGEncodeParam param = encoder.getDefaultJPEGEncodeParam(img);
-                    param.setQuality( 0.5f, false);
-                    encoder.setJPEGEncodeParam(param);
-                    encoder.encode(img);
-                    outputStream.close();
-                    return; // yay, everything worked!
-                }
-                catch (Throwable ex) { } // anything really can go wrong here, but we do not really care
+            if (!javax.imageio.ImageIO.write(image._image, imageIOformat, outputStream) ) {
+                throw new Exception("ImageIO.write return false");
             }
 
-            javax.microedition.media.MediaException mex = new javax.microedition.media.MediaException();
-            mex.initCause(th);
-            throw mex;
+            return; // yay, everything worked!
         }
+        catch(Throwable th) {
+            System.out.println("could not save1 " + th);
+            error = th;
+        }
+        
+        if ("jpg".equalsIgnoreCase(imageIOformat) || "jpeg".equalsIgnoreCase(imageIOformat)) {
+
+            BufferedImage img = image._image;
+            if (img.getType() == BufferedImage.TYPE_INT_ARGB || img.getType() == BufferedImage.TYPE_4BYTE_ABGR) {
+
+                try {
+                    System.out.println("failed to save with ImageIO, will try TYPE_3BYTE_BGR image type");
+                    // there is some bug in openJDK that does not allow saving images with alpha as JPEGs
+                    // https://stackoverflow.com/a/17845696
+                    BufferedImage newImg = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_3BYTE_BGR);
+                    newImg.getGraphics().drawImage(img, 0, 0, null);
+
+                    if (!javax.imageio.ImageIO.write(newImg, imageIOformat, outputStream) ) {
+                        throw new Exception("ImageIO.write return false");
+                    }
+
+                    return; // yay, everything worked!
+                }
+                catch (Throwable th) {
+                    System.out.println("could not save2 " + th);
+                    error = th;
+                }
+            }
+
+            try {
+                System.out.println("failed to save with ImageIO, falling back to com.sun.image.codec.jpeg");
+                com.sun.image.codec.jpeg.JPEGImageEncoder encoder = com.sun.image.codec.jpeg.JPEGCodec.createJPEGEncoder(outputStream);
+                com.sun.image.codec.jpeg.JPEGEncodeParam param = encoder.getDefaultJPEGEncodeParam(img);
+                param.setQuality(0.5f, false);
+                encoder.setJPEGEncodeParam(param);
+                encoder.encode(img);
+                outputStream.close();
+
+                return; // yay, everything worked!
+            }
+            catch (Throwable th) {
+                System.out.println("could not save3 " + th);
+                // anything really can go wrong here, but we do not really care
+            }
+        }
+
+        // all methods to save have failed, throw an error
+        javax.microedition.media.MediaException mex = new javax.microedition.media.MediaException();
+        mex.initCause(error);
+        throw mex;
     }
 
     public void setInput(Object inputStream) {
@@ -64,5 +96,4 @@ public class AwtJpegEncoder implements MediaProcessor, ImageFormatControl {
     public void setFormat(String string) {
         format = string;
     }
-
 }
