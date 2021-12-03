@@ -194,15 +194,18 @@ public class Graphics {
         return new CGRect(new CGPoint(tx + x, ty + y), new CGSize(width, height));
     }
 
+    private CGRect getDrawRect(int x, int y, int width, int height) {
+        return new CGRect(new CGPoint(tx + x + 0.5, ty + y + 0.5), new CGSize(width, height));
+    }
+
     public void drawRect(int x, int y, int width, int height) {
-        CGRect rectangle = getDestRect(x, y, width, height);
+        CGRect rectangle = getDrawRect(x, y, width, height);
         CoreGraphics.CGContextAddRect(context, rectangle);
         CoreGraphics.CGContextStrokePath(context);
     }
 
     public void drawRoundRect(int x, int y, int width, int height, int rx, int ry) {
-        CGRect rectangle = new CGRect(new CGPoint(tx + x + 0.5, ty + y + 0.5), new CGSize(width, height));
-        //CGRect rectangle = getDestRect(x, y, width, height);
+        CGRect rectangle = getDrawRect(x, y, width, height);
         UIBezierPath bezierPath = UIBezierPath.bezierPathWithRoundedRectByRoundingCornersCornerRadii(rectangle, UIRectCorner.AllCorners, new CGSize(rx, ry));
         CoreGraphics.CGContextAddPath(context, bezierPath.CGPath());
         CoreGraphics.CGContextStrokePath(context);
