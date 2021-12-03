@@ -177,7 +177,7 @@ public final class Font {
 
 	public int getBaselinePosition() {
 		if (baselinePosition == -1) {
-			return - (int)font.ascender();
+			baselinePosition = - (int)font.ascender();
 		}
 		return baselinePosition;
 	}
@@ -187,16 +187,17 @@ public final class Font {
 	}
 
 	public int charsWidth(char[] ch, int offset, int length) {
-	    if (ch == null) {
-	        throw new NullPointerException();
-	    }
+		if (ch == null) {
+		    throw new NullPointerException();
+		}
+
 		return stringWidth(new String(ch, offset, length));
 	}
 
 	public int stringWidth(String str) {
-	    if (str == null) {
-            throw new NullPointerException();
-        }
+		if (str == null) {
+		    throw new NullPointerException();
+		}
 
 		NSString string = NSString.stringWithString(str);
 		CGSize size = string.sizeWithAttributes(getAsNSDictionary());
