@@ -170,7 +170,7 @@ public final class Font {
 
 	public int getHeight() {
 		if (height == -1) {
-			return (int)font.lineHeight();
+			height = (int)font.lineHeight();
 		}
 		return height;
 	}
