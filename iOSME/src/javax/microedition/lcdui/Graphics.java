@@ -13,12 +13,14 @@ import apple.coreimage.CIFilter;
 import apple.coreimage.CIImage;
 import apple.coreimage.c.CoreImage;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSNumber;
 import apple.foundation.NSString;
 import apple.imageio.enums.CGImagePropertyOrientation;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.UIImage;
 import apple.uikit.c.UIKit;
+import apple.uikit.enums.NSUnderlineStyle;
 import apple.uikit.enums.UIImageOrientation;
 import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
@@ -303,6 +305,10 @@ public class Graphics {
         NSMutableDictionary attributes = NSMutableDictionary.dictionaryWithCapacity(2);
         attributes.put(UIKit.NSFontAttributeName(), font.font);
         attributes.put(UIKit.NSForegroundColorAttributeName(), color);
+        if (font.isUnderlined()) {
+            // we have to use NSNumber here or this does not work
+            attributes.put(UIKit.NSUnderlineStyleAttributeName(), NSNumber.numberWithInteger(NSUnderlineStyle.Single));
+        }
 
         NSString string = NSString.stringWithString(str);
         boolean same = isCurrentContext();
@@ -386,6 +392,7 @@ public class Graphics {
 
         // we get the image first, this may close a current bitmap context
         UIImage uiImageToDraw = image.getUIImage();
+        // telling CoreGraphics to draw the image will add it to a CGDisplayList for the CGLayer, so the RetainCount will go up by 1
         drawInRect(uiImageToDraw, ax, ay, image.getWidth(), image.getHeight());
     }
 
@@ -419,7 +426,13 @@ public class Graphics {
         //CGImageRef cgImage = CIContext.alloc().init().createCGImageFromRect(output, output.extent());
         //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
 
-        CIContext c = CIContext.contextWithCGContextOptions(context, null);
+        CIContext c = CIContext.contextWithCGContextOptions(context, null); // crash on this line when image is being drawn?!?!
+// the image may be being drawn deep in apple famework,
+//        0   libsystem_platform.dylib      	0x00000001cc0dc6a8 _platform_memmove + 168
+//        1   CoreGraphics                  	0x0000000181ed4394 CGSImageDataLock + 152
+//        2   CoreGraphics                  	0x0000000181cf32bc ripc_AcquireRIPImageData + 716
+//        3   CoreGraphics                  	0x0000000181ef525c ripc_DrawImage + 1152
+
         c.drawImageInRectFromRect(output, inRect, output.extent());
 
         // for strange reason filter.setNilValueForKey(CoreImage.kCIInputImageKey()); does not work, but this does

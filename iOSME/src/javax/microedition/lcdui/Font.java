@@ -117,7 +117,6 @@ public final class Font {
 				font = UIFont.systemFontOfSizeWeight(fontSize, weight);
 			}
 		}
-		// TODO add support for underline
 	}
 
 	public static Font getDefaultFont() {
