@@ -43,7 +43,7 @@ public final class Font {
 
 	private int height = -1;
 
-	UIFont font;
+	final UIFont font;
 
 	/**
 	 * NOTE: We support negative sizes, meaning literal font sizes.
