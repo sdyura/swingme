@@ -258,6 +258,7 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         TextArea tmp2 = new TextArea(); // TODO change to TextPane and centered text
         tmp2.setLineWrap(true);
         tmp2.setFocusable(false);
+        tmp2.setName(tmp.getName()); // theme it as if it was a label
         tmp2.setText(txt);
 
         Border taInsets = tmp2.getInsets();
