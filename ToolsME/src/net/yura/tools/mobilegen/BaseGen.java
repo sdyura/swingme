@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package net.yura.tools.mobilegen;
 
 import java.io.File;
@@ -18,7 +14,6 @@ import java.util.logging.Logger;
 import org.apache.tools.ant.Task;
 
 /**
- *
  * @author BMA
  */
 public abstract class BaseGen extends Task {
@@ -90,13 +85,9 @@ public abstract class BaseGen extends Task {
         Collections.sort(list2, new ClassComparator());
         return list2;
     }
-    
-    /**
+
+    /*
      * Load classes from a white space delimited file
-     *
-     * @param fileName
-     * @return
-     * @throws Exception
      */
     public static Collection<MyClass> loadClassesFromFileRaw(String fileName) throws Exception {
         LineNumberReader reader = new LineNumberReader(new FileReader(fileName));

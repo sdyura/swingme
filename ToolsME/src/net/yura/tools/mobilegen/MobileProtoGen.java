@@ -883,7 +883,7 @@ ps.println("        }");
 
 
 
-    /**
+    /*
      * @see MigwClient#unCamel(GeneratedMessage)
      */
     	public static String unCamel(String gm) {
