@@ -4,6 +4,7 @@ import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
 import apple.coregraphics.opaque.CGFontRef;
+import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
 import apple.coregraphics.struct.CGRect;
@@ -418,6 +419,14 @@ public class Graphics {
         }
     }
 
+    /**
+     * https://stackoverflow.com/questions/40031499/call-to-cicontext-fromoptions-crashes-in-ios
+     *
+     * Call cicontext = CIContext.FromOptions(null) just once and hold on to the return value, either as a member variable or a static variable.
+     * After calling CreateCGImage call cicontext.ClearCaches(). If this is not done, you will eventually run out of memory.
+     */
+    static CIContext ciContext = CIContext.context();
+
     public void drawInRect(UIImage uiImageToDraw, int x, int y, int width, int height, CIFilter filter) {
         CGRect inRect = getDestRect(x, y, width, height);
 
@@ -433,17 +442,35 @@ public class Graphics {
         // not sure whats difference between imageByApplyingOrientation and imageByApplyingCGOrientation
         output = output.imageByApplyingOrientation(CGImagePropertyOrientation.DownMirrored);
 
+        // this does nothing as this CIImage was not created from a CGImage
+        //CoreGraphics.CGContextDrawImage(context, inRect, output.CGImage());
+
+        // this has bad performance and crashes after a while
+        //CIContext c = CIContext.contextWithCGContextOptions(context, null); // crash on this line when image is being drawn?!?!
+        //c.drawImageInRectFromRect(output, inRect, output.extent()); // maybe this just calls createCGImage.. anyway, so not actually any better
+        //c.clearCaches();
+
+        // also crashes
         //CGImageRef cgImage = CIContext.alloc().init().createCGImageFromRect(output, output.extent());
         //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
+        //CoreGraphics.CGImageRelease(cgImage);
 
-        CIContext c = CIContext.contextWithCGContextOptions(context, null); // crash on this line when image is being drawn?!?!
-// the image may be being drawn deep in apple famework,
-//        0   libsystem_platform.dylib      	0x00000001cc0dc6a8 _platform_memmove + 168
-//        1   CoreGraphics                  	0x0000000181ed4394 CGSImageDataLock + 152
-//        2   CoreGraphics                  	0x0000000181cf32bc ripc_AcquireRIPImageData + 716
-//        3   CoreGraphics                  	0x0000000181ef525c ripc_DrawImage + 1152
+        // also crashes
+        //CGImageRef cgImage = CIContext.context().createCGImageFromRectFormatColorSpaceDeferred(output, output.extent(), CoreImage.kCIFormatARGB8(), CoreGraphics.CGColorSpaceCreateDeviceRGB(), true);
+        //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
+        //CoreGraphics.CGImageRelease(cgImage);
 
-        c.drawImageInRectFromRect(output, inRect, output.extent());
+        // WORKS! but has bad performance
+        //CGImageRef cgImage = ciContext.createCGImageFromRectFormatColorSpaceDeferred(output, output.extent(), CoreImage.kCIFormatARGB8(), CoreGraphics.CGColorSpaceCreateDeviceRGB(), true);
+        //CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
+        //CoreGraphics.CGImageRelease(cgImage);
+        //ciContext.clearCaches();
+
+        // WORKS! and has decent performance
+        CGImageRef cgImage = ciContext.createCGImageFromRect(output, output.extent());
+        CoreGraphics.CGContextDrawImage(context, inRect, cgImage);
+        CoreGraphics.CGImageRelease(cgImage);
+        ciContext.clearCaches();
 
         // for strange reason filter.setNilValueForKey(CoreImage.kCIInputImageKey()); does not work, but this does
         filter.setValueForKey(null, CoreImage.kCIInputImageKey());

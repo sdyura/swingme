@@ -73,6 +73,9 @@ public class Image {
             if (img.size().width() % 1 != 0 || img.size().height() % 1 != 0) {
                 System.out.println("WARN strange image size " + resource + " " + UIKit.NSStringFromCGSize(img.size()));
             }
+            if (img.scale() % 1 != 0) {
+                System.err.println("ERROR unexpected scale " + resource + " " + img.scale());
+            }
 
             if (resource.endsWith(".9.png") && img.scale() != 1.0) {
                 img = grow9patch(img);
@@ -341,7 +344,14 @@ public class Image {
         // as we always created UIImages from java, only java holds the referances to the objects
         // so when we release them in java (through GC), they will also get released in iOS
         // https://www.noisyfox.io/natj-memory-management.html
+
+        // this sometimes causes crashes
+        //System.out.println("ref count " + this + " " + CoreFoundation.CFGetRetainCount(uiImage.CGImage()));
+
         uiImage = null;
+
+        // we want to clear the uiImage from the apple side too so we avoid the copy-on-write being called
+        //System.gc();
     }
 
     @Override
