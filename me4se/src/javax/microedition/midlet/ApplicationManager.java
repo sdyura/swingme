@@ -1364,7 +1364,7 @@ public class ApplicationManager {
   
   /**
    * tells us how many pixels actually go into 1 pixel in swing
-   * this is used by apple for retina screens.
+   * this is used by apple for retina screens and new versions of Java on all OSs.
    */
   public static double getScale() {
 

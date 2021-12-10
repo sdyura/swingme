@@ -158,15 +158,19 @@ public class ME4SEPanel extends Container {
         Dimension d = super.getPreferredSize();
 
         if (swingMEFrame!=null) {
-            Dimension a = new Dimension( swingMEFrame.getWidth(), swingMEFrame.getHeight());
+            Dimension originalSize = new Dimension( swingMEFrame.getWidth(), swingMEFrame.getHeight());
             swingMEFrame.pack(); // TODO: does this really set the height right away to the min???
-            Dimension b = new Dimension( swingMEFrame.getWidth(), swingMEFrame.getHeight());
+            Dimension packedSize = new Dimension(swingSizeFromj2MESize(swingMEFrame.getWidth()), swingSizeFromj2MESize(swingMEFrame.getHeight()));
             //System.out.println("d="+d);
-            swingMEFrame.setSize(a.width, a.height);
-            return b;
+            swingMEFrame.setSize(originalSize.width, originalSize.height);
+            return packedSize;
         }
 
         return d;
+    }
+
+    public int swingSizeFromj2MESize(int size) {
+        return (int)(size * manager.wrapper.scale);
     }
 
     public Dimension getPreferredSize() {

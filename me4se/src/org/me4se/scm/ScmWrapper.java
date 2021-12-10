@@ -30,7 +30,7 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
 
   int pressedY = -1;
 
-  float scale = 1;
+  public float scale = 1;
 
   /** Currently pressed key, used for keyRepeated events */
   String pressing;
