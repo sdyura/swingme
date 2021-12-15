@@ -33,6 +33,10 @@ public class DefaultListCellRenderer extends Label implements ListCellRenderer {
             setName("ListRenderer");
         }
 
+        protected boolean getDefaultEnabled() {
+            return true;
+        }
+
 	/**
          * @see javax.swing.DefaultListCellRenderer#getListCellRendererComponent(javax.swing.JList, java.lang.Object, int, boolean, boolean) DefaultListCellRenderer.getListCellRendererComponent
          */

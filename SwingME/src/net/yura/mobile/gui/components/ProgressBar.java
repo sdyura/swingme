@@ -40,8 +40,6 @@ public class ProgressBar extends Component {
      * @see javax.swing.JProgressBar#JProgressBar() JProgressBar.JProgressBar
      */
     public ProgressBar() {
-            focusable = false;
-
             // set the default value to 100, but only if it has not been already set by the theme (super constructor -> updateUI)
             if (loaded == 0) {
                 loaded = 100;
@@ -51,6 +49,10 @@ public class ProgressBar extends Component {
     public ProgressBar(Sprite sp) {
     	this();
     	setSprite(sp);
+    }
+
+    protected boolean getDefaultEnabled() {
+        return false;
     }
 
     public void setSprite(Sprite sp) {

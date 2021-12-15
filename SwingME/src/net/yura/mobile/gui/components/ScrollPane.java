@@ -71,7 +71,6 @@ public class ScrollPane extends Panel implements Runnable {
 
         slider = new Slider();
         slider.setName("ScrollBar");
-        slider.setFocusable(false);
 
         setMode(m);
     }
@@ -343,7 +342,7 @@ public class ScrollPane extends Panel implements Runnable {
 
     protected void workoutMinimumSize() {
 
-        slider.workoutPreferredSize();
+        slider.workoutMinimumSize();
 
         switch (mode) {
             case MODE_SCROLLBARS: barThickness = getBarThickness(); break;

@@ -36,11 +36,26 @@ public class MenuBar extends List implements ActionListener {
 
     MenuBar owner;
 
+    /**
+     * {@link #focusable} is automatically updated in {@link #workoutMinimumSize()}
+     */
     public MenuBar() {
         setLayoutOrientation(List.HORIZONTAL);
         setCellRenderer( new MenuItemRenderer() );
         setActionCommand("activate");
         addActionListener(this);
+        // ignore getDefaultEnabled value
+        focusable = true;
+    }
+
+    public String getDefaultName() {
+        return "MenuBar";
+    }
+
+    protected boolean getDefaultEnabled() {
+        // we do not have a default, as sometimes we have buttons and someone we don't and want to shrink to nothing
+        // when we do have buttons we will get the minimum size from them
+        return false;
     }
 
     public boolean processKeyEvent(KeyEvent keyEvent) {
@@ -59,10 +74,6 @@ public class MenuBar extends List implements ActionListener {
             return false;
         }
         return super.isVisible();
-    }
-
-    public String getDefaultName() {
-        return "MenuBar";
     }
 
     /**

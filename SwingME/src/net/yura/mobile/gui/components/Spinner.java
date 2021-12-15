@@ -67,7 +67,6 @@ public class Spinner extends Label {
          */
 	public Spinner(Vector vec, boolean cont) {
 		super((String)null);
-                focusable = true;
                 setHorizontalAlignment(Graphics.HCENTER);
 
 		continuous = cont;
@@ -78,6 +77,10 @@ public class Spinner extends Label {
                     super.setValue(new Integer(index));
                 }
 	}
+
+        protected boolean getDefaultEnabled() {
+            return true;
+        }
 
         /**
          * @see javax.swing.JSpinner#addChangeListener(javax.swing.event.ChangeListener) JSpinner.addChangeListener

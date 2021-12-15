@@ -55,9 +55,6 @@ public class Label extends Component {
          * @see javax.swing.JLabel#JLabel(java.lang.String) JLabel.JLabel
          */
 	public Label(String text) {
-
-		focusable = false;
-
                 // swing will set a empty string as the value if you pass in null to the constructor
                 // but if u call setText(null) then the text will be null, (getText() will return null)
                 // but it will still display as a empty string)
@@ -67,8 +64,11 @@ public class Label extends Component {
                 alignment = Graphics.VCENTER | Graphics.LEFT;
 
                 textPosition = Graphics.VCENTER | Graphics.RIGHT;
-
 	}
+
+        protected boolean getDefaultEnabled() {
+            return false;
+        }
 
         /**
          * @param icon The image to be displayed by the label

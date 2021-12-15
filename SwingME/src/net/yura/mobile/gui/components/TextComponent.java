@@ -125,6 +125,10 @@ public abstract class TextComponent extends Component implements ActionListener,
                 setText(initialText);
         }
 
+        protected boolean getDefaultEnabled() {
+            return true;
+        }
+
         /**
          * @see Label#getMargin()
          * @see javax.swing.text.JTextComponent#getMargin() JTextComponent.getMargin

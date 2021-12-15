@@ -82,7 +82,6 @@ public class Button extends Label implements ActionListener {
          */
 	public Button(String label) {
 		super(label);
-                focusable = true;
                 setHorizontalAlignment(Graphics.HCENTER);
 	}
 
@@ -95,6 +94,14 @@ public class Button extends Label implements ActionListener {
 		this(label);
                 setIcon(img);
 	}
+
+        public String getDefaultName() {
+            return "Button";
+        }
+
+        protected boolean getDefaultEnabled() {
+            return true;
+        }
 
         public boolean isVisible() {
 
@@ -374,10 +381,6 @@ public class Button extends Label implements ActionListener {
 	public void setUseSelectButton(boolean useSelectButton) {
 		this.useSelectButton = useSelectButton;
 	}
-
-        public String getDefaultName() {
-            return "Button";
-        }
 
         protected int getState() {
             int result = super.getState();

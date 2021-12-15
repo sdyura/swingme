@@ -62,6 +62,10 @@ public class MenuItemRenderer extends Component implements ListCellRenderer {
         return "MenuRenderer";
     }
 
+    protected boolean getDefaultEnabled() {
+        return true;
+    }
+
     //#mdebug debug
     public String toString() {
         return super.toString()+"["+component+"]";

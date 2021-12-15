@@ -113,6 +113,10 @@ public class List extends Component implements ActionListener {
         setSelectedIndex(-1);
     }
 
+    protected boolean getDefaultEnabled() {
+        return true;
+    }
+
     /**
      * @param a
      * @see javax.swing.JList#setListData(java.util.Vector) JList.setListData

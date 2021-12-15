@@ -47,7 +47,6 @@ public class Panel extends Component {
     public Panel() {
         components = new Vector();
         constraints = new Hashtable(1);
-        focusable = false;
 
         if (defaultLayout==null) {
             defaultLayout = new FlowLayout();
@@ -55,6 +54,10 @@ public class Panel extends Component {
 
         layout = defaultLayout;
         // this is true as u need to select a panel to get to 1 of its components
+    }
+
+    protected boolean getDefaultEnabled() {
+        return false;
     }
 
     /**

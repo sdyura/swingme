@@ -48,6 +48,10 @@ public class TextPane extends Component {
         return "TextPane";
     }
 
+    protected boolean getDefaultEnabled() {
+        return true;
+    }
+
     // Overwrites Component.paintComponent()
     public void paintComponent(Graphics2D g) {
 

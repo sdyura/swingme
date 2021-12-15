@@ -20,9 +20,11 @@ public class ImageView extends Component {
 //    private int[] py;
 
     public ImageView() {
-        focusable = false;
     }
 
+    protected boolean getDefaultEnabled() {
+        return false;
+    }
 
     public void setBackgroundImage(Icon backgroundImage) {
         this.bgImage = backgroundImage;

@@ -69,12 +69,16 @@ public class Camera extends Component implements Runnable, PlayerListener {
     private boolean seBug = true;
 
     public Camera() {
-
         //#debug debug
         Logger.debug("CameraPanel() constructor");
+    }
 
-        focusable = true;
+    protected boolean getDefaultEnabled() {
+        return true;
+    }
 
+    public void updateUI() {
+        super.updateUI();
         font = theme.getFont(Style.ALL);
     }
 

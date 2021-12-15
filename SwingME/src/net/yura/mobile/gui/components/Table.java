@@ -84,9 +84,6 @@ public class Table extends Panel {
         renderers = new Hashtable();
         editors = new Hashtable();
 
-        // should ALWAYS be selectable to that pointer event can give it focus
-        focusable = true;
-
         // default renderer
         setDefaultRenderer(Object.class, new DefaultListCellRenderer());
         setDefaultEditor(Object.class, new DefaultCellEditor( new TextField() ));
@@ -96,6 +93,11 @@ public class Table extends Panel {
 
     public String getDefaultName() {
         return "Table";
+    }
+
+    protected boolean getDefaultEnabled() {
+        // should ALWAYS be selectable to that pointer event can give it focus
+        return true;
     }
 
     /**
@@ -117,7 +119,6 @@ public class Table extends Panel {
         if (!done) {
             super.breakOutAction(component, direction, scrolltothere,forceFocus);
         }
-
     }
 
     private boolean moveSelection(int d) {
@@ -156,7 +157,6 @@ public class Table extends Panel {
         }
 
         return false;
-
     }
 
     public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
@@ -209,9 +209,7 @@ public class Table extends Panel {
                         setSelectedCell(currentRow,currentCol);
                     }
                 }
-
         }
-
     }
 
     /**
@@ -372,9 +370,7 @@ public class Table extends Panel {
 
             // this NEEDS to be after requestFocusInWindow, or focus will go somewhere else
             removeAll();
-
         }
-
     }
 
     public void paintComponent(Graphics2D g) {
@@ -448,7 +444,6 @@ public class Table extends Panel {
         Component comp = renderer.getListCellRendererComponent(this, object, (r*getColumnCount())+c, sel ,sel && isFocusOwner() );
 
         return comp;
-
     }
 
     protected void workoutMinimumSize() {
@@ -551,7 +546,6 @@ public class Table extends Panel {
                 if (renderer==null) renderer = (ListCellRenderer)renderers.get(Object.class);
 
 		return renderer;
-
     }
 
     public String getToolTipText() {
@@ -657,7 +651,6 @@ public class Table extends Panel {
 //        else {
 //                return getDesktopPane().getWidth() /getColumnCount();
 //        }
-
     }
 
     /**
@@ -761,6 +754,5 @@ public class Table extends Panel {
     public int getRowCount() {
         return dataVector.size();
     }
-
 
 }

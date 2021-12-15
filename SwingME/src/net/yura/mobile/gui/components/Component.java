@@ -74,8 +74,8 @@ public abstract class Component {
      * @see javax.swing.JComponent#JComponent() JComponent.JComponent
      */
     public Component() {
-            focusable = true;
             visible = true;
+            focusable = getDefaultEnabled();
             updateUI();
     }
 
@@ -188,6 +188,12 @@ public abstract class Component {
     }
 
     protected abstract String getDefaultName();
+
+    /**
+     * as this property will never change for a given component, we avoid adding extra state by making it a method
+     * @return true if this component receives touch events by default and so needs to respect the OS minimum touch size
+     */
+    protected abstract boolean getDefaultEnabled();
 
     /**
      * @see java.awt.Component#isFocusOwner() Component.isFocusOwner
@@ -584,7 +590,7 @@ public abstract class Component {
             workoutMinimumSize();
         //}
 
-        if ((getCurrentState() & Style.DISABLED) == 0) {
+        if (getDefaultEnabled()) {
             int minimumTouchTarget = getDesktopPane().minimumTouchTarget;
             Border insets = getInsets();
             if (getWidthWithBorder() < minimumTouchTarget) {

@@ -71,6 +71,10 @@ public class Slider extends Component {
         tickSpace = font.getHeight()/2;
     }
 
+    protected boolean getDefaultEnabled() {
+        return true;
+    }
+
     /**
      * @see javax.swing.JSlider#addChangeListener(javax.swing.event.ChangeListener) JSlider.addChangeListener
      */
