@@ -38,6 +38,7 @@ public abstract class Canvas extends Displayable {
     public static final int KEY_POUND = 35;
 
     CanvasView canvasView;
+    boolean showFPS = "true".equals(System.getProperty("debug"));
 
     protected Canvas() {
 
@@ -223,7 +224,9 @@ public abstract class Canvas extends Displayable {
             paint(g);
 
             //#mdebug debug
-            showFramesPerSec(g);
+            if (showFPS) {
+                showFramesPerSec(g);
+            }
             //#enddebug
         }
         finally {
