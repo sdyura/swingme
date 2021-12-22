@@ -19,6 +19,7 @@ import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
 import apple.messageui.MFMailComposeViewController;
 import apple.messageui.protocol.MFMailComposeViewControllerDelegate;
+import apple.uikit.UIActivityViewController;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIPasteboard;
@@ -193,71 +194,82 @@ public abstract class MIDlet {
             }
             else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
 
-                if (!MFMailComposeViewController.canSendMail()) {
-                    throw new IllegalStateException("can not send mail");
-                }
-
-                MFMailComposeViewController mailViewController = MFMailComposeViewController.alloc().init();
-
-                mailViewController.setMailComposeDelegate(new MFMailComposeViewControllerDelegate() {
-                    @Override
-                    public void mailComposeControllerDidFinishWithResultError(MFMailComposeViewController controller, long result, NSError error) {
-                        controller.dismissViewControllerAnimatedCompletion(true, null);
-                    }
-                });
-
                 // swingme Url does not support mailto
                 NSURLComponents urlComponents = NSURLComponents.componentsWithString(url);
                 String email = urlComponents.path();
-                if (email != null && !"".equals(email)) {
-                    mailViewController.setToRecipients(iOSUtil.arrayWithObjects(email));
-                }
-
                 // we do not use NSURLComponents.queryItems here as that will not decode + and " "
                 // https://www.djackson.org/why-we-do-not-use-urlcomponents/
                 Map<String, String> query = Url.toHashtable(urlComponents.query());
-                for (Map.Entry<String, String> queryItem : query.entrySet()) {
-                    String key = queryItem.getKey();
-                    String value = queryItem.getValue();
-                    if ("subject".equals(key)) {
-                        mailViewController.setSubject(value);
-                    }
-                    else if ("body".equals(key)) {
-                        mailViewController.setMessageBodyIsHTML(value, false);
-                    }
-                    else if ("to".equals(key)) {
-                        String[] tos = value.split(",");
-                        if (email != null && !"".equals(email)) {
-                            mailViewController.setToRecipients((NSArray<String>)NSArray.arrayWithObjects(email, (Object[]) tos));
-                        }
-                        else {
-                            mailViewController.setToRecipients(iOSUtil.arrayWithObjects(tos));
-                        }
-                    }
-                    else if ("cc".equals(key)) {
-                        String[] ccs = value.split(",");
-                        mailViewController.setCcRecipients(iOSUtil.arrayWithObjects(ccs));
-                    }
-                    else if ("bcc".equals(key)) {
-                        String[] bccs = value.split(",");
-                        mailViewController.setBccRecipients(iOSUtil.arrayWithObjects(bccs));
-                    }
-                    else if ("attachment".equals(key)) {
-                        File file = new File(value);
-                        String mimeType = URLConnection.guessContentTypeFromName(file.getName());
-                        if (mimeType == null) {
-                            mimeType = "application/octet-stream";
-                        }
-                        NSData data = NSData.dataWithContentsOfFile(value);
-                        mailViewController.addAttachmentDataMimeTypeFileName(data, mimeType, file.getName());
-                    }
-                    else {
-                        System.out.println("WARN unknown mailto component: " + queryItem);
-                    }
-                }
 
                 UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
-                rootViewController.presentViewControllerAnimatedCompletion(mailViewController, true, null);
+
+                // TODO this is not good enough, sometimes it returns true even when the apple Mail app is not installed and can not send this way (e.g. iPhone mini)
+                if (canSendMail()) {
+                    MFMailComposeViewController mailViewController = MFMailComposeViewController.alloc().init();
+
+                    mailViewController.setMailComposeDelegate(new MFMailComposeViewControllerDelegate() {
+                        @Override
+                        public void mailComposeControllerDidFinishWithResultError(MFMailComposeViewController controller, long result, NSError error) {
+                            controller.dismissViewControllerAnimatedCompletion(true, null);
+                        }
+                    });
+
+                    if (email != null && !"".equals(email)) {
+                        mailViewController.setToRecipients(iOSUtil.arrayWithObjects(email));
+                    }
+
+                    for (Map.Entry<String, String> queryItem : query.entrySet()) {
+                        String key = queryItem.getKey();
+                        String value = queryItem.getValue();
+                        if ("subject".equals(key)) {
+                            mailViewController.setSubject(value);
+                        }
+                        else if ("body".equals(key)) {
+                            mailViewController.setMessageBodyIsHTML(value, false);
+                        }
+                        else if ("to".equals(key)) {
+                            String[] tos = value.split(",");
+                            if (email != null && !"".equals(email)) {
+                                mailViewController.setToRecipients((NSArray<String>)NSArray.arrayWithObjects(email, (Object[]) tos));
+                            }
+                            else {
+                                mailViewController.setToRecipients(iOSUtil.arrayWithObjects(tos));
+                            }
+                        }
+                        else if ("cc".equals(key)) {
+                            String[] ccs = value.split(",");
+                            mailViewController.setCcRecipients(iOSUtil.arrayWithObjects(ccs));
+                        }
+                        else if ("bcc".equals(key)) {
+                            String[] bccs = value.split(",");
+                            mailViewController.setBccRecipients(iOSUtil.arrayWithObjects(bccs));
+                        }
+                        else if ("attachment".equals(key)) {
+                            File file = new File(value);
+                            String mimeType = URLConnection.guessContentTypeFromName(file.getName());
+                            if (mimeType == null) {
+                                mimeType = "application/octet-stream";
+                            }
+                            NSData data = NSData.dataWithContentsOfFile(value);
+                            mailViewController.addAttachmentDataMimeTypeFileName(data, mimeType, file.getName());
+                        }
+                        else {
+                            System.out.println("WARN unknown mailto component: " + queryItem);
+                        }
+                    }
+
+                    rootViewController.presentViewControllerAnimatedCompletion(mailViewController, true, null);
+                }
+                else {
+                    // no idea how to make this work
+                    //UIDocumentInteractionController docController = UIDocumentInteractionController.interactionControllerWithURL(attachment);
+                    //boolean worked = docController.presentOptionsMenuFromRectInViewAnimated(new CGRect(new CGPoint(150,150), new CGSize(320, 568)), UIApplication.sharedApplication().keyWindow(), true);
+
+                    // TODO this works well, but we can also add other info into it like subject, etc.
+                    NSURL attachment = NSURL.fileURLWithPath(query.get("attachment"));
+                    UIActivityViewController activityViewController = UIActivityViewController.alloc().initWithActivityItemsApplicationActivities(NSArray.arrayWithObject(attachment), null);
+                    rootViewController.presentViewControllerAnimatedCompletion(activityViewController, true, null);
+                }
             }
             else {
                 UIApplication.sharedApplication().openURL(nsUrl);
@@ -275,6 +287,17 @@ public abstract class MIDlet {
         }
 
         return false;
+    }
+
+    private static boolean canSendMail() {
+        try {
+            return MFMailComposeViewController.canSendMail();
+        }
+        catch (Throwable e) {
+            // /Users/noisyfox/Documents/project/moe/moe/natj/natj/src/main/native/natj/ObjCRuntime.mm:1480 WARNING: Binding class refers to class MFMailComposeViewController, but it can not be found. Fallback to indirect super class.
+            System.out.println("canSendMail fail: " + e);
+            return false;
+        }
     }
 
     private boolean containsQueryParameter(String urlString, String param) {
