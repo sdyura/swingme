@@ -71,7 +71,8 @@ public class AppController extends UIViewController {
 
     @Override
     public long preferredStatusBarStyle() {
-        return UIStatusBarStyle.BlackOpaque;
+        // BlackOpaque is Deprecated and does not work on new devices
+        return UIStatusBarStyle.LightContent;
     }
 
     /**
