@@ -44,9 +44,12 @@ public abstract class Canvas extends Displayable {
 
     }
 
-    public void setFullScreenMode(boolean fullScreen) {
-        // do nothing, is this possible on ios?
-    }
+    /**
+     * This is always called in SwimgME apps with true
+     * on old devices this used to hide the system soft keys
+     * but now this method will always do nothing as soft keys are never used
+     */
+    public void setFullScreenMode(boolean ignored) { }
 
     public int getGameAction(int keyCode) {
         int res;
