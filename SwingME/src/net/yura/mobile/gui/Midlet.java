@@ -120,13 +120,7 @@ public abstract class Midlet extends MIDlet {
      * @param unconditional - If true when this method is called, the MIDlet must cleanup and release all resources. If false the MIDlet may throw
      */
     protected void destroyApp(boolean unconditional) throws MIDletStateChangeException {
-
             rootpane.kill();
-
-            // YURA: this means send app to background, we do not want to do this here
-            //Display.getDisplay(this).setCurrent((Displayable)null);
-
-            notifyDestroyed();
     }
 
     /**
@@ -137,7 +131,9 @@ public abstract class Midlet extends MIDlet {
      */
     public static void exit() {
         try {
-            getMidlet().destroyApp(false);
+            Midlet midlet = getMidlet();
+            midlet.destroyApp(false);
+            midlet.notifyDestroyed();
         }
         catch (Exception ex) {
             // as you called this yourself, you should not be throwing here
