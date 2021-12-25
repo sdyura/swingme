@@ -116,6 +116,8 @@ public abstract class Midlet extends MIDlet {
 
     /**
      * @see org.jdesktop.application.Application#exit(java.util.EventObject)
+     * @see org.jdesktop.application.Application#shutdown()
+     * @param unconditional - If true when this method is called, the MIDlet must cleanup and release all resources. If false the MIDlet may throw
      */
     protected void destroyApp(boolean unconditional) throws MIDletStateChangeException {
 
@@ -131,11 +133,11 @@ public abstract class Midlet extends MIDlet {
      * Gracefully shutdown the application, calls destroyApp(true)
      *
      * @see java.lang.System#exit(int) System.exit
-     * @see org/.desktop.application.Application#end()
+     * @see org.jdesktop.application.Application#exit()
      */
     public static void exit() {
         try {
-            getMidlet().destroyApp(true);
+            getMidlet().destroyApp(false);
         }
         catch (Exception ex) {
             // as you called this yourself, you should not be throwing here

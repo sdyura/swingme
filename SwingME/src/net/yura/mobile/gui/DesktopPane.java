@@ -357,7 +357,6 @@ public class DesktopPane extends Canvas implements Runnable {
         if (desktop==this) {
             desktop = null;
         }
-
     }
 
     /**
