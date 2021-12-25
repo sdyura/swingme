@@ -14,17 +14,14 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with 'yura.net Swing ME'. If not, see <http://www.gnu.org/licenses/>.
  */
-
 package net.yura.mobile.gui;
 
 import java.io.InputStream;
 import java.util.Hashtable;
-
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Image;
 import javax.microedition.midlet.MIDlet;
 import javax.microedition.midlet.MIDletStateChangeException;
-
 import net.yura.mobile.logging.DesktopLogger;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.QueueProcessorThread;
@@ -32,6 +29,7 @@ import net.yura.mobile.util.Url;
 
 /**
  * @author Yura Mamyrin
+ * @see org.jdesktop.application.Application
  */
 public abstract class Midlet extends MIDlet {
 
@@ -54,7 +52,7 @@ public abstract class Midlet extends MIDlet {
     //#mdebug info
     static {
         // on me4se we do not care about the popup as we have the console anyway
-        if (getPlatform()!=PLATFORM_ME4SE) {
+        if (getPlatform() != PLATFORM_ME4SE) {
             Logger.setLogger( new DesktopLogger(Logger.WARN) );
         }
     }
@@ -67,10 +65,14 @@ public abstract class Midlet extends MIDlet {
 
             // Changing thread priority should only be done in platforms
             // were actually improve performance.
-            QueueProcessorThread.CHANGE_PRIORITY = !((Midlet.getPlatform() == Midlet.PLATFORM_ANDROID || Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY));
+            QueueProcessorThread.CHANGE_PRIORITY =
+                    Midlet.getPlatform() != Midlet.PLATFORM_IOS &&
+                    Midlet.getPlatform() != Midlet.PLATFORM_ME4SE &&
+                    Midlet.getPlatform() != Midlet.PLATFORM_ANDROID &&
+                    Midlet.getPlatform() != Midlet.PLATFORM_BLACKBERRY;
 
             rootpane = makeNewRootPane();
-            
+
             // now we set this as the main display
             Display.getDisplay(this).setCurrent(rootpane);
 
@@ -78,23 +80,44 @@ public abstract class Midlet extends MIDlet {
             // this will then kick of the run method of this class
             // and that will in tern call initialise of the midlet
             rootpane.repaint();
-
     }
+
     /**
-     * THIS METHOD WILL MAKE A NEW ROOTPANE
-     * but nothing can be set up here as things like getHeight wont work
+     * @see org.jdesktop.application.Application#getInstance()
+     */
+    public static Midlet getMidlet() {
+        DesktopPane dp = DesktopPane.getDesktopPane();
+        // dp can be null if the app is in the process of shutting down.
+        return dp == null ? null : dp.midlet;
+    }
+
+    /**
+     * This method should only be used to config the splash screen
+     * nothing else can be set up here as things like getHeight wont work
+     *
+     * Responsible for initializations that must occur before the GUI is constructed by {@link #initialize(DesktopPane)}.
+     *
+     * @see org.jdesktop.application.Application#initialize(java.lang.String[])
+     *
+     * @return THIS METHOD WILL MAKE A NEW ROOTPANE
      */
     protected DesktopPane makeNewRootPane() {
         return new DesktopPane(this, 0xFF000000, null);
     }
 
     /**
-     * this will set up everything needed to start the
-     * app like the size and stuff
+     * this will set up everything needed to start the app like the size and stuff
+     *
+     * Responsible for starting the application; for creating and showing the initial GUI.
+     *
+     * @see org.jdesktop.application.Application#startup()
      */
     protected abstract void initialize(DesktopPane rootpane);
 
-    protected void destroyApp(boolean arg0) throws MIDletStateChangeException {
+    /**
+     * @see org.jdesktop.application.Application#exit(java.util.EventObject)
+     */
+    protected void destroyApp(boolean unconditional) throws MIDletStateChangeException {
 
             rootpane.kill();
 
@@ -102,20 +125,86 @@ public abstract class Midlet extends MIDlet {
             //Display.getDisplay(this).setCurrent((Displayable)null);
 
             notifyDestroyed();
-
     }
 
+    /**
+     * Gracefully shutdown the application, calls destroyApp(true)
+     *
+     * @see java.lang.System#exit(int) System.exit
+     * @see org/.desktop.application.Application#end()
+     */
+    public static void exit() {
+        try {
+            getMidlet().destroyApp(true);
+        }
+        catch (Exception ex) {
+            // as you called this yourself, you should not be throwing here
+            Logger.warn(null, ex);
+            throw new RuntimeException();
+        }
+    }
 
+    /**
+     * frame.setState(Frame.ICONIFIED);
+     * frame.setExtendedState(JFrame.ICONIFIED);
+     * @see java.awt.Frame#ICONIFIED
+     */
+    public static void hide() {
+        Display.getDisplay(getMidlet()).setCurrent(null);
+    }
+
+    /**
+     * called when app is paused
+     */
     protected void pauseApp() {
-            // TODO
             //Logger.debug("pauseApp");
     }
 
+    /**
+     * called when comes out of pause
+     */
     protected void startApp() {
-            // TODO come out of pause
             //Logger.debug("startApp");
     }
 
+    public static void call(String number) {
+        try {
+            // TODO remove spaces from number
+            getMidlet().platformRequest("tel:" + number);
+        }
+        catch (Exception e) {
+            //#debug warn
+            Logger.warn("can not call: " + number, e);
+        }
+    }
+
+    public static void openURL(String url) {
+        try {
+            Midlet midlet = getMidlet();
+            // midlet is null if the app is shutting down
+            if (midlet != null) {
+                midlet.platformRequest(url);
+            }
+        }
+        catch (Exception e) {
+            //#debug warn
+            Logger.warn("can not open url: " + url, e);
+        }
+    }
+
+    public static void vibration(int duration) {
+        try {
+            Display.getDisplay(getMidlet()).vibrate(duration);
+        }
+        catch (Exception e) {
+            //#debug warn
+            Logger.warn("can not vibration", e);
+        }
+    }
+
+    /**
+     * @see org.jdesktop.application.Application#isMacOSX()
+     */
     public static int getPlatform() {
         return platform;
     }
@@ -132,11 +221,6 @@ public abstract class Midlet extends MIDlet {
             return PLATFORM_ME4SE;
         }
 
-        String currentPlatform = System.getProperty("microedition.platform");
-        if (currentPlatform == null) {
-            currentPlatform = ""; // Avoid null pointer exceptions
-        }
-
         // detect ios before android as it has a few android classes in it
         if (hasClass("apple.uikit.UIView")) {
             return PLATFORM_IOS;
@@ -145,6 +229,11 @@ public abstract class Midlet extends MIDlet {
         // detecting Android BEFORE Nokia platform as Nokia X is both android+nokia
         if (hasClass("android.app.Activity")) { // or android.content.Context ?
             return PLATFORM_ANDROID;
+        }
+
+        String currentPlatform = System.getProperty("microedition.platform");
+        if (currentPlatform == null) {
+            currentPlatform = ""; // Avoid null pointer exceptions
         }
 
         // detecting NOKIA
@@ -208,103 +297,9 @@ public abstract class Midlet extends MIDlet {
         }
     }
 
-
     //,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,
-    //==== platform Requests ===================================================
+    //==== Resources ===========================================================
     //°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°
-
-    public static Midlet getMidlet() {
-        DesktopPane dp = DesktopPane.getDesktopPane();
-        // dp can be null if the app is in the process of shutting down.
-        return dp == null ? null : dp.midlet;
-    }
-
-    // This will only be called on Android.
-    public void platformRequestForResult(String url, Object arg, int requestCode) {
-        Url u = new Url(url);
-        u.addQueryParameter("requestCode", String.valueOf(requestCode));
-        platformRequest(u.toString(), arg);
-    }
-
-    // This will only be called on Android.
-    public void platformRequest(String url, Object arg) {
-        try {
-            if (platformReqParams == null) {
-                platformReqParams = new Hashtable();
-            }
-
-            if (arg != null) {
-                platformReqParams.put(url, arg);
-            }
-
-            platformRequest(url);
-        }
-        catch (Exception e) {
-            Logger.warn("cant make request " + url + " " + arg, e);
-            throw new RuntimeException(e.toString());
-        }
-    }
-
-    // This will only be called on Android. By the "Android" side
-    public Object retrievePlatformRequestParam(String url) {
-        Object res = platformReqParams.remove(url);
-        return res;
-    }
-
-    public static void call(String number) {
-        try {
-            // TODO remove spaces from number
-            getMidlet().platformRequest("tel:" + number);
-        }
-        catch (Exception e) {
-            //#debug warn
-            Logger.warn("can not call: " + number, e);
-        }
-
-    }
-
-    public static void openURL(String url) {
-        try {
-            Midlet midlet = getMidlet();
-            // midlet is null if the app is shutting down
-            if (midlet != null) {
-                midlet.platformRequest(url);
-            }
-        }
-        catch (Exception e) {
-            //#debug warn
-            Logger.warn("can not open url: " + url, e);
-        }
-
-    }
-
-    public static void vibration(int duration) {
-        try {
-            Display.getDisplay(getMidlet()).vibrate(duration);
-        }
-        catch (Exception e) {
-            //#debug warn
-            Logger.warn("can not vibration", e);
-        }
-    }
-
-    /**
-     * @see java.lang.System#exit(int) System.exit
-     */
-    public static void exit() {
-        try {
-            getMidlet().destroyApp(true);
-        }
-        catch (Exception ex) {
-            // as you called this yourself, you should not be throwing here
-            Logger.warn(null, ex);
-            throw new RuntimeException();
-        }
-    }
-
-    public static void hide() {
-        Display.getDisplay(getMidlet()).setCurrent(null);
-    }
 
     /**
      * name MUST start with a "/"
@@ -360,13 +355,49 @@ public abstract class Midlet extends MIDlet {
      * and if it finds it, tries to load the resource from that folder
      */
     protected InputStream getResourceAsStreamImpl(String name) {
-        if (resdir!=null) {
-            InputStream is = Midlet.class.getResourceAsStream(resdir+name);
-            if (is!=null) {
+        if (resdir != null) {
+            InputStream is = Midlet.class.getResourceAsStream(resdir + name);
+            if (is != null) {
                 return is;
             }
         }
         return null;
+    }
+
+    //,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,
+    //==== platform Requests ===================================================
+    //°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°
+
+    // This will only be called on Android.
+    public void platformRequestForResult(String url, Object arg, int requestCode) {
+        Url u = new Url(url);
+        u.addQueryParameter("requestCode", String.valueOf(requestCode));
+        platformRequest(u.toString(), arg);
+    }
+
+    // This will only be called on Android.
+    public void platformRequest(String url, Object arg) {
+        try {
+            if (platformReqParams == null) {
+                platformReqParams = new Hashtable();
+            }
+
+            if (arg != null) {
+                platformReqParams.put(url, arg);
+            }
+
+            platformRequest(url);
+        }
+        catch (Exception e) {
+            Logger.warn("cant make request " + url + " " + arg, e);
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    // This will only be called on Android. By the "Android" side
+    public Object retrievePlatformRequestParam(String url) {
+        Object res = platformReqParams.remove(url);
+        return res;
     }
 
     public void onResult(int requestCode, int resultCode, Object obj) { }
