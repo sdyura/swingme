@@ -193,6 +193,19 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
     }
 
     @Override
+    public void applicationWillTerminate(UIApplication application) {
+        MIDlet midlet = MIDlet.DEFAULT_MIDLET;
+        if (midlet != null) {
+            try {
+                midlet.doDestroyApp(true);
+            }
+            catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    @Override
     public boolean applicationShouldSaveSecureApplicationState(UIApplication application, NSCoder coder) {
         return true;
     }
