@@ -913,6 +913,11 @@ public abstract class TextComponent extends Component implements ActionListener,
 
             Window popup = Menu.makePopup();
             MenuBar menu = Menu.getPopupMenu(popup);
+
+            if (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+                menu.setLayoutOrientation(List.HORIZONTAL);
+            }
+
             menu.add(cut);
             menu.add(copy);
             menu.add(paste);
@@ -940,5 +945,4 @@ public abstract class TextComponent extends Component implements ActionListener,
             return super.toString()+"["+text+"]";
         }
         //#enddebug
-
 }

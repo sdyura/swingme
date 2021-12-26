@@ -232,6 +232,7 @@ public class List extends Component implements ActionListener {
     }
 
     /**
+     * @param layoutOrientation can be {@link #VERTICAL} or {@link #HORIZONTAL}
      * @see javax.swing.JList#setLayoutOrientation(int) JList.setLayoutOrientation
      */
     public void setLayoutOrientation(int layoutOrientation) {
