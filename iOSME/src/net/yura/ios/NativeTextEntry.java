@@ -3,13 +3,16 @@ package net.yura.ios;
 import net.yura.mobile.gui.ChangeListener;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.TextComponent;
-import javax.microedition.lcdui.TextBox;
 import javax.microedition.lcdui.TextField;
 import apple.uikit.enums.UIKeyboardType;
 import apple.uikit.enums.UITextAutocapitalizationType;
 
 public class NativeTextEntry {
 
+    /**
+     * @see net.yura.android.NativeAndroidTextField#starter
+     * @see net.yura.android.NativeAndroidTextField#init()
+     */
     public static void init() {
         TextComponent.STAR = '\u2022'; // Bullet
 
@@ -19,9 +22,14 @@ public class NativeTextEntry {
                 if (num == Component.FOCUS_GAINED) {
                     ((TextComponent)source).openNativeEditor();
                 }
-                else if (num == Component.FOCUS_LOST) {
-                    TextComponent.closeNativeEditor();
-                }
+                // on android when focus is lost is ONLY removes the native component overlay, and does NOT hide the keyboard, back button is used for hiding the keyboard
+                //else if (num == Component.FOCUS_LOST) {
+                    // this is too early to hide the keyboard, there may we more events to process and we may have clicked a new text component anyway
+                    // instead we do a check in the pointer released after the event has been handled to check if a text component is focused
+                    // if we try and hide the keyboard while the user is trying to click a button,
+                    // the resize will happen in the middle of the click clearing the pointerComponent component, and the release event will never arrive to it
+                    //TextComponent.closeNativeEditor();
+                //}
             }
         };
     }

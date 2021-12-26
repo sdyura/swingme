@@ -158,6 +158,11 @@ public class CanvasView extends UIView implements UIKeyInput {
 
         //System.out.println("firePointerReleased(2) " + (int) point.x() + " " + (int) point.y());
         canvas.firePointerReleased((int) point.x(), (int) point.y());
+
+        // we only want to hide the keyboard if the user has clicked on something that is not a text field
+        if (textField != null && !textField.isFocusOwner()) {
+            TextComponent.closeNativeEditor();
+        }
     }
 
     private TextComponent textField;
