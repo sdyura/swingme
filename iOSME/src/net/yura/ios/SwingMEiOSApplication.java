@@ -156,10 +156,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
 
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
-        NSLocale iOSlocale = NSLocale.currentLocale();
-        String locale = iOSlocale.localeIdentifier();
-        Locale javaLocale = Locale.forLanguageTag(locale.replace('_','-'));
-        Locale.setDefault(javaLocale);
+        Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));
     }
 
     private void startSwingMEApp(String className) {

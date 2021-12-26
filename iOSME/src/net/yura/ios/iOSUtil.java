@@ -1,10 +1,12 @@
 package net.yura.ios;
 
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import apple.foundation.NSArray;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
 
 public class iOSUtil {
@@ -38,5 +40,20 @@ public class iOSUtil {
             T[] others = Arrays.copyOfRange(items, 1, items.length);
             return (NSArray<T>)NSArray.arrayWithObjects(items[0], (Object[]) others);
         }
+    }
+
+    public static Locale toLocale(NSLocale iOSlocale) {
+/* test locale conversion method is actually correct
+        java.util.List<String> iosLocales = NSLocale.availableLocaleIdentifiers();
+        java.util.List<Locale> javaLocales = Arrays.asList(Locale.getAvailableLocales());
+        for (String locale : iosLocales) {
+            Locale test = Locale.forLanguageTag(locale.replace('_','-'));
+            if (!javaLocales.contains(test)) {
+                throw new RuntimeException("fail for " + locale);
+            }
+        }
+*/
+        String locale = iOSlocale.localeIdentifier();
+        return Locale.forLanguageTag(locale.replace('_','-'));
     }
 }
