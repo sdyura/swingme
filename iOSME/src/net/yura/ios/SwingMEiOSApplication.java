@@ -8,6 +8,7 @@ import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ann.Selector;
 import java.io.UnsupportedEncodingException;
+import java.util.Locale;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.foundation.NSArray;
@@ -16,6 +17,7 @@ import apple.foundation.NSCoder;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSError;
+import apple.foundation.NSLocale;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
@@ -152,6 +154,12 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.out.println("Running app from " + mainBundle.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
+
+        // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
+        NSLocale iOSlocale = NSLocale.currentLocale();
+        String locale = iOSlocale.localeIdentifier();
+        Locale javaLocale = Locale.forLanguageTag(locale.replace('_','-'));
+        Locale.setDefault(javaLocale);
     }
 
     private void startSwingMEApp(String className) {
