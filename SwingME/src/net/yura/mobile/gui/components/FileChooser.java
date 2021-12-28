@@ -95,10 +95,10 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         addressBar = new Label(dir);
         scroll = new ScrollPane();
         Panel mainPanel = new Panel(new BorderLayout());
-        mainPanel.add(scroll);
         mainPanel.add(addressBar, Graphics.TOP);
+        mainPanel.add(scroll);
 
-        add(mainPanel);
+        setContentPane(mainPanel);
 
         Menu popupMenu = new Menu( (String)DesktopPane.get("menuText") );
         popupMenu.setActionCommand("mainMenu");
@@ -151,7 +151,6 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         files = new Vector(0);
         lastFewImages = new Vector();
         thumbOptionRenderer = new SelectableFileRenderer();
-
     }
 
     /**
