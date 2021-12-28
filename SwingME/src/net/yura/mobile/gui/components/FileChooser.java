@@ -19,10 +19,8 @@ package net.yura.mobile.gui.components;
 import java.lang.ref.WeakReference;
 import java.util.Enumeration;
 import java.util.Vector;
-
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.ButtonGroup;
 import net.yura.mobile.gui.DesktopPane;
@@ -49,12 +47,17 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
      */
     public static final String NO_FILE_SELECTED = "no_file_selected";
 
+    /**
+     * @see javax.swing.JFileChooser#getFileSystemView()
+     */
+    private FileUtil fileSystemView;
+
     private SelectableFileRenderer thumbOptionRenderer;
     private List fileList;
     private GridList fileTable;
     private ActionListener actionListener;
     private String action;
-    private String dir = FileUtil.ROOT_PREX;
+    private String dir;
     private int filter = FileUtil.TYPE_ALL;
     private boolean multiSelect;
 //    private boolean useGridView;
@@ -73,6 +76,15 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
      * @see javax.swing.JFileChooser#JFileChooser() JFileChooser.JFileChooser
      */
     public FileChooser() {
+        this(new FileUtil());
+    }
+
+    /**
+     * @see javax.swing.JFileChooser#JFileChooser(javax.swing.filechooser.FileSystemView fsv)
+     */
+    public FileChooser(FileUtil fileSystemView) {
+        this.fileSystemView = fileSystemView;
+        dir = fileSystemView.getRoots();
 
         //setActionListener(this);
 
@@ -340,7 +352,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
           if (files.isEmpty()) {
               requestImage.removeAllElements();
-              Vector fileNames = FileUtil.listFiles(dir, filter, showNew.isSelected());
+              Vector fileNames = fileSystemView.listFiles(dir, filter, showNew.isSelected());
 
               for (int c = 0; c < fileNames.size(); c++) {
 

@@ -1,7 +1,5 @@
 package net.yura.mobile.io;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,6 +11,9 @@ import javax.microedition.io.file.FileConnection;
 import javax.microedition.io.file.FileSystemRegistry;
 import net.yura.mobile.logging.Logger;
 
+/**
+ * @see javax.swing.filechooser.FileSystemView
+ */
 public class FileUtil {
 
     // TODO why would we care about files made in the last 30 seconds???
@@ -32,32 +33,22 @@ public class FileUtil {
         {"AMR","MP3","MP4","AAC","WMA","WAV","MID","MIDI","M4A"},
         {"3GP"},};
 
-
-    public static void close(Object fc) {
-        if( fc != null ) {
-            try {
-                if (fc instanceof Connection) {
-                    ((Connection)fc).close();
-                }
-                else if (fc instanceof InputStream) {
-                    ((InputStream)fc).close();
-                }
-                else if (fc instanceof OutputStream) {
-                    ((OutputStream)fc).close();
-                }
-                else {
-                    throw new RuntimeException();
-                }
-            }
-            catch(IOException ioe) {
-            	//#debug info
-                Logger.info("cant close " + fc, ioe);
-            }
-        }
+    /**
+     * @return {@link #ROOT_PREX}
+     * @see javax.swing.filechooser.FileSystemView#getRoots()
+     */
+    public String getRoots() {
+        return FileUtil.ROOT_PREX;
     }
 
-    public static Vector listFiles(String dir,int filter,boolean recent) {
-
+    /**
+     * @param dir the folder6
+     * @param filter can be any of {@link #TYPE_ALL} {@link #TYPE_FOLDER} {@link #TYPE_PICTURE} etc
+     * @param recent files made in the last {@link #RECENT_PICTURE_TIME_INTERVAL} milliseconds
+     * @return Vector of Strings
+     * @see javax.swing.filechooser.FileSystemView#getFiles(java.io.File, boolean)
+     */
+    public Vector listFiles(String dir, int filter, boolean recent) {
         Vector files = new Vector();
 
         try {
@@ -80,7 +71,7 @@ public class FileUtil {
                     for (Enumeration enu = fc.list(
                             //#debug debug
                             "*",true
-                            ); enu.hasMoreElements();) {
+                    ); enu.hasMoreElements();) {
                         String fname = (String) enu.nextElement();
                         //filter item from file type
                         if ( isFileType(fname, TYPE_FOLDER) ) {
@@ -98,15 +89,36 @@ public class FileUtil {
                     }
                 }
             }
-
         }
         catch(Exception ex) {
-          //#debug debug
-          Logger.warn("error moving dir", ex);
+            //#debug debug
+            Logger.warn("error moving dir", ex);
         }
 
         return files;
+    }
 
+    public static void close(Object fc) {
+        if( fc != null ) {
+            try {
+                if (fc instanceof Connection) {
+                    ((Connection)fc).close();
+                }
+                else if (fc instanceof InputStream) {
+                    ((InputStream)fc).close();
+                }
+                else if (fc instanceof OutputStream) {
+                    ((OutputStream)fc).close();
+                }
+                else {
+                    throw new RuntimeException();
+                }
+            }
+            catch(IOException ioe) {
+            	//#debug info
+                Logger.info("cant close " + fc, ioe);
+            }
+        }
     }
 
     public static int getFileType(String fname) {
@@ -555,5 +567,4 @@ public class FileUtil {
           Logger.warn("copy error " + source + " " + destination, e);
         }
     }
-
 }
