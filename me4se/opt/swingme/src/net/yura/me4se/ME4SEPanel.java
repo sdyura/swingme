@@ -43,7 +43,7 @@ public class ME4SEPanel extends Container {
         manager = ApplicationManager.createInstance(this, null );
 
         JadFile jad = new JadFile();
-        jad.setValue("MIDlet-1", ",," + EmptyMidlet.class.getName());
+        jad.setValue("MIDlet-1", ",," + SingleFrameApplication.class.getName());
         manager.launch(jad, 0);
 
         desktop = DesktopPane.getDesktopPane();
@@ -68,11 +68,11 @@ public class ME4SEPanel extends Container {
     }
 
     public void destroy() {
-    //    can not use this as causes System.exit in all events
-    //    manager.destroy(true, false); // true will cause System.exit
-        
-        try {
+        // can not use this as causes System.exit in all events
+        // manager.destroy(true, false); // true will cause System.exit
 
+        // TODO: in case we are still processing an event in swingme world, we want to let that finish before we kill everything
+        try {
             Field man = ApplicationManager.class.getDeclaredField("manager");
             man.setAccessible(true);
             if (man.get(null) == manager) {
@@ -84,7 +84,7 @@ public class ME4SEPanel extends Container {
                 oldManager = null;
             }
 
-            ((EmptyMidlet)manager.active).destroyApp(true); // this will set desktop to null
+            ((SingleFrameApplication)manager.active).destroyApp(true); // this will set desktop to null
 
             if (oldDesktop != null) {
                 oldDesktop.showNotify();

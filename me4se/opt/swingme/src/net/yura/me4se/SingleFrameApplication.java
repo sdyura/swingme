@@ -6,8 +6,9 @@ import net.yura.mobile.gui.Midlet;
 
 /**
  * @author Yura Mamyrin
+ * @see org.jdesktop.application.SingleFrameApplication
  */
-public class EmptyMidlet extends Midlet {
+public class SingleFrameApplication extends Midlet {
 
 //    ME4SEPanel parent;
 //    public ME4SEPanel getParent() {
