@@ -49,7 +49,7 @@ public class Icon {
      * @see java.lang.Class#getResourceAsStream(java.lang.String) Class.getResourceAsStream
      */
     public Icon(String imageName) {
-        initImage( Midlet.createImage( imageName ) );
+        initImage( Application.createImage( imageName ) );
     }
 
     private void initImage(Image img) {

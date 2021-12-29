@@ -140,7 +140,7 @@ public class KeyEvent {
                     return 0;
                 }
 
-                if (code == '0' && Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) {
+                if (code == '0' && Application.getPlatform() == Application.PLATFORM_SONY_ERICSSON) {
                     // Hack: Jane - For SE, the "+" is entered on "0", using a long key press...
                     acc = (pos == -1);
                     old = (pos >= 0);
@@ -197,7 +197,7 @@ public class KeyEvent {
         private static final String CHARS_57 = "wxyz9";
 
         static {
-            if (Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) {
+            if (Application.getPlatform() == Application.PLATFORM_SONY_ERICSSON) {
                 CHARS_48 = "0+";
             }
             else {
@@ -452,7 +452,7 @@ public class KeyEvent {
 
         private int check(int keyCode) {
 
-            if (Midlet.getPlatform()==Midlet.PLATFORM_BLACKBERRY) {
+            if (Application.getPlatform()== Application.PLATFORM_BLACKBERRY) {
                 if (keyCode==-8) return KEY_SOFTKEY3;
             }
 
@@ -472,7 +472,7 @@ public class KeyEvent {
         }
 
         private int checkBack(int code) {
-            if (Midlet.getPlatform()==Midlet.PLATFORM_BLACKBERRY) {
+            if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY) {
                 switch (code) {
                     case KEY_SOFTKEY3: code=-8; break;
                     case KEY_CLEAR: code=8; break;
@@ -502,5 +502,4 @@ public class KeyEvent {
             return string.toString();
         }
         //#enddebug
-
 }

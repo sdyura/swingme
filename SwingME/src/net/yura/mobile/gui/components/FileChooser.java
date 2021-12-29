@@ -27,7 +27,7 @@ import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.celleditor.TableCellEditor;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
 import net.yura.mobile.gui.layout.BorderLayout;
@@ -137,7 +137,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         // we need to add it to the window before we add the buttons so they get
         // auto softkey assigned
 
-        if (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+        if (Application.getPlatform() == Application.PLATFORM_IOS || Application.getPlatform() == Application.PLATFORM_ANDROID) {
             bar.add(close);
             bar.addGlue();
             bar.add(popupMenu);
@@ -301,7 +301,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
                 fileList.setCellRenderer(thumbOptionRenderer);
                 fileList.setActionCommand("listSelect");
                 fileList.addActionListener(this);
-                if (Midlet.getPlatform()==Midlet.PLATFORM_ME4SE) {
+                if (Application.getPlatform() == Application.PLATFORM_ME4SE) {
                     fileList.setDoubleClick(true);
                 }
             }

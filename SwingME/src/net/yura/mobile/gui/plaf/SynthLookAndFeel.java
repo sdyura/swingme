@@ -22,10 +22,10 @@ import java.util.Hashtable;
 import java.util.Vector;
 import javax.microedition.lcdui.Image;
 import javax.microedition.lcdui.game.Sprite;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.Icon;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
@@ -75,7 +75,7 @@ public class SynthLookAndFeel extends LookAndFeel {
      * @see Image#createImage(String)
      */
     protected Image createImage(String path) {
-        Image in = Midlet.createImage(path);
+        Image in = Application.createImage(path);
         if (in==null) {
             //#debug warn
             Logger.warn("can not load image: "+path);
@@ -84,7 +84,7 @@ public class SynthLookAndFeel extends LookAndFeel {
     }
 
     protected InputStream getResourceAsStream(String path) {
-        InputStream in = Midlet.getResourceAsStream(path);
+        InputStream in = Application.getResourceAsStream(path);
         if (in==null) {
             //#debug warn
             Logger.warn("can not load resource: "+path);

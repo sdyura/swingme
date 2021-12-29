@@ -7,13 +7,11 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.util.Vector;
-
 import javax.microedition.io.Connector;
 import javax.microedition.io.ServerSocketConnection;
 import javax.microedition.io.StreamConnection;
-
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.List;
@@ -32,7 +30,7 @@ public class RemoteTest extends Thread {
 
     public static void open() {
         try {
-            if (Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+            if (Application.getPlatform() == Application.PLATFORM_ANDROID) {
                 RemoteTest remoteTest = (RemoteTest)Class.forName("net.yura.android.AndroidRemoteTest").newInstance();
                 remoteTest.start();
             }

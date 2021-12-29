@@ -109,12 +109,12 @@ public class Font {
 
 		try {
 
-                    InputStream is = Midlet.getResourceAsStream(descriptor);
+                    InputStream is = Application.getResourceAsStream(descriptor);
 
                     Image[] characterImage = new Image[imagePaths.length];
                     for (int c=0;c<imagePaths.length;c++) {
 
-                        Image image = Midlet.createImage( imagePaths[c] );
+                        Image image = Application.createImage( imagePaths[c] );
 
                         // Set loaded character set images as default
                         characterImage[c] = image;
@@ -277,7 +277,7 @@ public class Font {
 
 			Properties newfont = new Properties();
 
-			newfont.load( Midlet.getResourceAsStream(name) );
+			newfont.load( Application.getResourceAsStream(name) );
 			String baseDir = name.substring(0, name.lastIndexOf('/') + 1);
 
 			String[] offsetsText = StringUtil.split(newfont.getProperty("offsets"), ',');
@@ -322,7 +322,7 @@ public class Font {
 					imageName = "/"+imageName;
 				}
 
-				Image fontimage = Midlet.createImage(imageName);
+				Image fontimage = Application.createImage(imageName);
 
 				f.colors[c] = Integer.parseInt(colorsText[c],16) | 0xFF000000;
 

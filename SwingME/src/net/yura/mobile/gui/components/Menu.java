@@ -19,11 +19,11 @@ package net.yura.mobile.gui.components;
 
 import java.util.Vector;
 import javax.microedition.lcdui.Graphics;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
 import net.yura.mobile.gui.plaf.Style;
@@ -197,7 +197,7 @@ public class Menu extends Button {
 
             // SETUP LEFT/MENU SOFT KEY
 
-            if (Midlet.getPlatform()==Midlet.PLATFORM_ANDROID) {
+            if (Application.getPlatform()== Application.PLATFORM_ANDROID) {
                 Button cancel2 = new Button( (String)DesktopPane.get("menuText") );
                 cancel2.setActionCommand(Frame.CMD_CLOSE);
                 cancel2.addActionListener(menuItems);
@@ -275,7 +275,6 @@ public class Menu extends Button {
 
             Border insets=window.getInsets();
             window.setSize(w-insets.getLeft()-insets.getRight(), h-insets.getTop()-insets.getBottom() );
-
         }
 
         public static void positionMenuRelativeTo(Window window,int x, int y, int width, int height,int direction) {
@@ -316,7 +315,6 @@ public class Menu extends Button {
 
             // will adjust the location to make sure it is on screen
             window.makeVisible();
-
         }
 
         private static int extraWidth(Panel p) {
@@ -347,7 +345,6 @@ public class Menu extends Button {
             //System.out.println("left="+left+" top="+top+" right="+right+" bottom="+bottom);
 
             popup.snap = (left?Graphics.LEFT:0) | (top?Graphics.TOP:0) | (right?Graphics.RIGHT:0) | (bottom?Graphics.BOTTOM:0);
-
         }
 
         /**
@@ -467,15 +464,10 @@ public class Menu extends Button {
 				if(pY==destY && pX == destX) {
                                     break;
 				}
-
-
-
 			}
 
 			wait(50);
-
 		}
-
             }
             finally {
                 if(open) {
@@ -493,7 +485,5 @@ public class Menu extends Button {
                     popup.repaint();
                 }
             }
-
         }
-
 }

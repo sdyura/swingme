@@ -31,7 +31,7 @@ import net.yura.mobile.util.Url;
  * @author Yura Mamyrin
  * @see org.jdesktop.application.Application
  */
-public abstract class Midlet extends MIDlet {
+public abstract class Application extends MIDlet {
 
     public static final int PLATFORM_NOT_DEFINED = 0;
     public static final int PLATFORM_NOKIA_S40 = 1;
@@ -61,15 +61,15 @@ public abstract class Midlet extends MIDlet {
     private DesktopPane rootpane;
     private Hashtable platformReqParams;
 
-    public Midlet() {
+    public Application() {
 
             // Changing thread priority should only be done in platforms
             // were actually improve performance.
             QueueProcessorThread.CHANGE_PRIORITY =
-                    Midlet.getPlatform() != Midlet.PLATFORM_IOS &&
-                    Midlet.getPlatform() != Midlet.PLATFORM_ME4SE &&
-                    Midlet.getPlatform() != Midlet.PLATFORM_ANDROID &&
-                    Midlet.getPlatform() != Midlet.PLATFORM_BLACKBERRY;
+                    Application.getPlatform() != Application.PLATFORM_IOS &&
+                    Application.getPlatform() != Application.PLATFORM_ME4SE &&
+                    Application.getPlatform() != Application.PLATFORM_ANDROID &&
+                    Application.getPlatform() != Application.PLATFORM_BLACKBERRY;
 
             rootpane = makeNewRootPane();
 
@@ -85,10 +85,10 @@ public abstract class Midlet extends MIDlet {
     /**
      * @see org.jdesktop.application.Application#getInstance()
      */
-    public static Midlet getMidlet() {
+    public static Application getInstance() {
         DesktopPane dp = DesktopPane.getDesktopPane();
         // dp can be null if the app is in the process of shutting down.
-        return dp == null ? null : dp.midlet;
+        return dp == null ? null : dp.application;
     }
 
     /**
@@ -131,9 +131,9 @@ public abstract class Midlet extends MIDlet {
      */
     public static void exit() {
         try {
-            Midlet midlet = getMidlet();
-            midlet.destroyApp(false);
-            midlet.notifyDestroyed();
+            Application application = getInstance();
+            application.destroyApp(false);
+            application.notifyDestroyed();
         }
         catch (Exception ex) {
             // as you called this yourself, you should not be throwing here
@@ -148,7 +148,7 @@ public abstract class Midlet extends MIDlet {
      * @see java.awt.Frame#ICONIFIED
      */
     public static void hide() {
-        Display.getDisplay(getMidlet()).setCurrent(null);
+        Display.getDisplay(getInstance()).setCurrent(null);
     }
 
     /**
@@ -168,7 +168,7 @@ public abstract class Midlet extends MIDlet {
     public static void call(String number) {
         try {
             // TODO remove spaces from number
-            getMidlet().platformRequest("tel:" + number);
+            getInstance().platformRequest("tel:" + number);
         }
         catch (Exception e) {
             //#debug warn
@@ -178,10 +178,10 @@ public abstract class Midlet extends MIDlet {
 
     public static void openURL(String url) {
         try {
-            Midlet midlet = getMidlet();
+            Application application = getInstance();
             // midlet is null if the app is shutting down
-            if (midlet != null) {
-                midlet.platformRequest(url);
+            if (application != null) {
+                application.platformRequest(url);
             }
         }
         catch (Exception e) {
@@ -192,7 +192,7 @@ public abstract class Midlet extends MIDlet {
 
     public static void vibration(int duration) {
         try {
-            Display.getDisplay(getMidlet()).vibrate(duration);
+            Display.getDisplay(getInstance()).vibrate(duration);
         }
         catch (Exception e) {
             //#debug warn
@@ -305,7 +305,7 @@ public abstract class Midlet extends MIDlet {
      */
     public static Image createImage(String name) {
         try {
-            InputStream is = getMidlet().getResourceAsStreamImpl(name);
+            InputStream is = getInstance().getResourceAsStreamImpl(name);
             if (is != null) {
                 return Image.createImage(is);
             }
@@ -328,11 +328,11 @@ public abstract class Midlet extends MIDlet {
      * @see java.lang.Class#getResourceAsStream(java.lang.String) Class.getResourceAsStream
      */
     public static InputStream getResourceAsStream(String name) {
-        InputStream is = getMidlet().getResourceAsStreamImpl(name);
+        InputStream is = getInstance().getResourceAsStreamImpl(name);
         if (is != null) {
             return is;
         }
-        return Midlet.class.getResourceAsStream(name);
+        return Application.class.getResourceAsStream(name);
     }
 
     public static String resdir;
@@ -354,7 +354,7 @@ public abstract class Midlet extends MIDlet {
      */
     protected InputStream getResourceAsStreamImpl(String name) {
         if (resdir != null) {
-            InputStream is = Midlet.class.getResourceAsStream(resdir + name);
+            InputStream is = Application.class.getResourceAsStream(resdir + name);
             if (is != null) {
                 return is;
             }

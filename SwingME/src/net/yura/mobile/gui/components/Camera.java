@@ -30,11 +30,11 @@ import javax.microedition.midlet.MIDlet;
 import javax.microedition.rms.RecordStore;
 import javax.microedition.rms.RecordStoreException;
 import net.yura.mobile.gui.ActionListener;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.StringUtil;
@@ -259,8 +259,8 @@ public class Camera extends Component implements Runnable, PlayerListener {
 
                     // WORK-AROUND: WTK don't display the view
                     // finder, if there is no "Canvas transition"
-                    if (Midlet.getPlatform() == Midlet.PLATFORM_WTK) {
-                        Display.getDisplay(Midlet.getMidlet()).setCurrent(new DummyCanvas());
+                    if (Application.getPlatform() == Application.PLATFORM_WTK) {
+                        Display.getDisplay(Application.getInstance()).setCurrent(new DummyCanvas());
                     }
                 }
 
@@ -345,7 +345,7 @@ public class Camera extends Component implements Runnable, PlayerListener {
 
     private int getCameraPermission() {
 
-        MIDlet midlet = Midlet.getMidlet();
+        MIDlet midlet = Application.getInstance();
         int perm = midlet.checkPermission("javax.microedition.media.control.VideoControl.getSnapshot");
 
         return perm;
@@ -599,7 +599,7 @@ public class Camera extends Component implements Runnable, PlayerListener {
 
         protected void paint(Graphics arg0) {
             Canvas playerCanvas = DesktopPane.getDesktopPane();
-            Display.getDisplay(Midlet.getMidlet()).setCurrent(playerCanvas);
+            Display.getDisplay(Application.getInstance()).setCurrent(playerCanvas);
         }
     }
 

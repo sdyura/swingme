@@ -88,7 +88,7 @@ public class DesktopPane extends Canvas implements Runnable {
      * @see javax.swing.SwingUtilities#invokeLater(java.lang.Runnable) SwingUtilities.invokeLater
      */
     public static void invokeLater(Runnable runner) {
-        Display.getDisplay(Midlet.getMidlet()).callSerially(runner);
+        Display.getDisplay(Application.getInstance()).callSerially(runner);
     }
 
     /**
@@ -151,7 +151,7 @@ public class DesktopPane extends Canvas implements Runnable {
     private int menuHeight; // (soft key area) comes from the renderer, so depends on the theme
 
     // object variables
-    protected Midlet midlet;
+    protected Application application;
     private LookAndFeel theme;
 
     final private Vector windows = new Vector();
@@ -192,22 +192,22 @@ public class DesktopPane extends Canvas implements Runnable {
      * @param back the background color
      * @param sph the splash screen image
      */
-    public DesktopPane(Midlet m, int back, Image sph) {
+    public DesktopPane(Application m, int back, Image sph) {
 
-        int platform = Midlet.getPlatform();
+        int platform = Application.getPlatform();
 
-        SOFT_KEYS = platform != Midlet.PLATFORM_ME4SE && platform != Midlet.PLATFORM_ANDROID && platform != Midlet.PLATFORM_IOS && platform != Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_MENU = platform == Midlet.PLATFORM_BLACKBERRY;
-        HIDDEN_BACK = platform == Midlet.PLATFORM_BLACKBERRY;
+        SOFT_KEYS = platform != Application.PLATFORM_ME4SE && platform != Application.PLATFORM_ANDROID && platform != Application.PLATFORM_IOS && platform != Application.PLATFORM_BLACKBERRY;
+        HIDDEN_MENU = platform == Application.PLATFORM_BLACKBERRY;
+        HIDDEN_BACK = platform == Application.PLATFORM_BLACKBERRY;
 
-        VERY_BIG_SCREEN = platform == Midlet.PLATFORM_ME4SE;
-        MAX_CLOSE_BUTTONS = platform == Midlet.PLATFORM_ME4SE;
-        IPHONE_SCROLL = platform != Midlet.PLATFORM_ME4SE;
-        DEFAULT_NO_FOCUS = platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS;
+        VERY_BIG_SCREEN = platform == Application.PLATFORM_ME4SE;
+        MAX_CLOSE_BUTTONS = platform == Application.PLATFORM_ME4SE;
+        IPHONE_SCROLL = platform != Application.PLATFORM_ME4SE;
+        DEFAULT_NO_FOCUS = platform == Application.PLATFORM_ANDROID || platform == Application.PLATFORM_IOS;
 
-        QWERTY_KAYPAD = platform == Midlet.PLATFORM_ME4SE || platform == Midlet.PLATFORM_ANDROID || platform == Midlet.PLATFORM_IOS || (platform == Midlet.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
+        QWERTY_KAYPAD = platform == Application.PLATFORM_ME4SE || platform == Application.PLATFORM_ANDROID || platform == Application.PLATFORM_IOS || (platform == Application.PLATFORM_BLACKBERRY && !KeyEvent.BLACKBERRY_ITUT);
 
-        USE_SOFT_KEY_CLEAR = platform == Midlet.PLATFORM_NOKIA_S40;
+        USE_SOFT_KEY_CLEAR = platform == Application.PLATFORM_NOKIA_S40;
 
         desktop = this;
 
@@ -216,7 +216,7 @@ public class DesktopPane extends Canvas implements Runnable {
 
         setFullScreenMode(true);
 
-        midlet = m;
+        application = m;
 
         keypad = new KeyEvent(this);
 
@@ -253,7 +253,7 @@ public class DesktopPane extends Canvas implements Runnable {
     public final void run() {
 
         try {
-            midlet.initialize(this);
+            application.initialize(this);
         }
         catch (Throwable th) {
             //#debug warn
@@ -393,7 +393,7 @@ public class DesktopPane extends Canvas implements Runnable {
             defaultSpace = (maxSize <= 128) ? 3 : (maxSize <= 208) ? 5 : 7;
         }
 
-        minimumTouchTarget = (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) ? XULLoader.adjustSizeToDensity(44) : 0;
+        minimumTouchTarget = (Application.getPlatform() == Application.PLATFORM_IOS || Application.getPlatform() == Application.PLATFORM_ANDROID) ? XULLoader.adjustSizeToDensity(44) : 0;
 
         // this is only needed for if SOFT_KEYS is true,
         // but we may wish to set it to true after we set the look and feel
@@ -756,7 +756,7 @@ public class DesktopPane extends Canvas implements Runnable {
     }
     static Thread dummyThread;
     static {
-        if (Midlet.getPlatform()==Midlet.PLATFORM_BLACKBERRY) {
+        if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY) {
             dummyThread=new Thread();
         }
     }
@@ -764,7 +764,7 @@ public class DesktopPane extends Canvas implements Runnable {
         // there is a bug on blackberry that if it is processing a repaint and it is the last thing on the event queue
         // and in that repaint we call repaint again, the 2nd repaint will never get called, even though it does get put on the queue
         // we want the queue to have something more on it, so we put a empty task if we know we need another repaint
-        if (Midlet.getPlatform()==Midlet.PLATFORM_BLACKBERRY && (fullrepaint || !repaintComponent.isEmpty())) {
+        if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY && (fullrepaint || !repaintComponent.isEmpty())) {
             invokeLater(dummyThread);
         }
     }
@@ -1260,7 +1260,7 @@ public class DesktopPane extends Canvas implements Runnable {
                 int key = keyevent.getJustPressedKey();
                 if (key != 0) {
                     if ( key==KeyEvent.KEY_MENU || key==KeyEvent.KEY_END ) {
-                        if (Midlet.getPlatform() != Midlet.PLATFORM_NOKIA_S60) {
+                        if (Application.getPlatform() != Application.PLATFORM_NOKIA_S60) {
                             mneonicButton = currentWindow.findMnemonicButton(key);
                             if ( mneonicButton==null ) {
                                 if ( key==KeyEvent.KEY_MENU ) {
@@ -1338,7 +1338,6 @@ public class DesktopPane extends Canvas implements Runnable {
             //#debug warn
             Logger.warn("Error in KeyEvent: " + keyevent, th);
         }
-
     }
 
     // if no command listener is used key events fall though to this method
@@ -1597,7 +1596,7 @@ public class DesktopPane extends Canvas implements Runnable {
                 indicator.setBounds(0, getHeight() - h, w, h);
             }
             else {
-                indicator.setBounds( (Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) ?0:(getWidth()-w), 0, w, h);
+                indicator.setBounds( (Application.getPlatform() == Application.PLATFORM_SONY_ERICSSON) ?0:(getWidth()-w), 0, w, h);
             }
         }
     }

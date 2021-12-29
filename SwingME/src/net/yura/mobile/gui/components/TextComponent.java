@@ -25,12 +25,12 @@ import javax.microedition.lcdui.Displayable;
 import javax.microedition.lcdui.TextBox;
 
 import net.yura.mobile.gui.ActionListener;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.ChangeListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.io.ClipboardManager;
 import net.yura.mobile.logging.Logger;
@@ -81,7 +81,7 @@ public abstract class TextComponent extends Component implements ActionListener,
 //	}
 
         private static final int cursorBlinkWait = 500;
-        private static final int changeModeChar = (Midlet.getPlatform() == Midlet.PLATFORM_SONY_ERICSSON) ? '*' : '#';
+        private static final int changeModeChar = (Application.getPlatform() == Application.PLATFORM_SONY_ERICSSON) ? '*' : '#';
         private static int autoAcceptTimeout = 1000; // MUST be more then blink time
         protected int padding = 2;
 
@@ -148,7 +148,7 @@ public abstract class TextComponent extends Component implements ActionListener,
         public boolean allowChar(char ch) {
 
             // TODO somehow open the blackberry symbol dialog
-            if (Midlet.getPlatform()==Midlet.PLATFORM_BLACKBERRY && ch==128) {
+            if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY && ch==128) {
                 openNativeEditor();
                 return false;
             }
@@ -461,14 +461,14 @@ public abstract class TextComponent extends Component implements ActionListener,
 
                 textbox.setCommandListener(this); // replaces old one
 
-                Display.getDisplay(Midlet.getMidlet()).setCurrent(textbox);
+                Display.getDisplay(Application.getInstance()).setCurrent(textbox);
 
         }
         public static void closeNativeEditor() {
             // go back to normal
             if (textbox!=null) {
                 DesktopPane rp = DesktopPane.getDesktopPane(); // will this always be the correct DesktopPane??
-                Display.getDisplay(Midlet.getMidlet()).setCurrent(rp);
+                Display.getDisplay(Application.getInstance()).setCurrent(rp);
                 rp.setFullScreenMode(true);
                 textbox = null;
             }
@@ -914,7 +914,7 @@ public abstract class TextComponent extends Component implements ActionListener,
             Window popup = Menu.makePopup();
             MenuBar menu = Menu.getPopupMenu(popup);
 
-            if (Midlet.getPlatform() == Midlet.PLATFORM_IOS || Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+            if (Application.getPlatform() == Application.PLATFORM_IOS || Application.getPlatform() == Application.PLATFORM_ANDROID) {
                 menu.setLayoutOrientation(List.HORIZONTAL);
             }
 

@@ -174,7 +174,7 @@ public class Graphics2D {
             setClip(c);
 
             //#mdebug info
-            if (Midlet.getPlatform() != Midlet.PLATFORM_ME4SE) {
+            if (Application.getPlatform() != Application.PLATFORM_ME4SE) {
                 int tile = (( (end_x-start_x) /src_w)*( (end_y-start_y) /src_h));
                 if ( tile>15 ) {
                     Logger.info("going to tile a very small image "+tile+" times: src_w=" +src_w+" src_h="+src_h+" dest_w="+ dest_w +" dest_h="+dest_h );
