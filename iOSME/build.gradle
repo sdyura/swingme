@@ -1,10 +1,18 @@
 buildscript {
     repositories {
         jcenter()
+        maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+        mavenLocal()
     }
     dependencies {
         classpath group: 'org.multi-os-engine', name: 'moe-gradle', version: '1.7.+'
     }
+    // this is here to tell gradle to refresh the moe dependency in the event i am trying a snapshot
+    // but this does not seem to work instead if the snapshot is sticky i need to go into Intelij/Android Studio
+    // right-click on the project name in the Gradle Tool Window and select Refresh dependencies from the context menu.
+    //configurations.all {
+    //    resolutionStrategy.cacheChangingModulesFor 60, 'seconds'
+    //}
 }
 
 apply plugin: 'moe-sdk'

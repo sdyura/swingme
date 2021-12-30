@@ -296,7 +296,7 @@ public abstract class MIDlet {
         catch (Throwable e) {
             // /Users/noisyfox/Documents/project/moe/moe/natj/natj/src/main/native/natj/ObjCRuntime.mm:1480 WARNING: Binding class refers to class MFMailComposeViewController, but it can not be found. Fallback to indirect super class.
             // https://github.com/multi-os-engine/multi-os-engine/issues/153
-            // Make sure you have MessageUI.framework added
+            // Make sure you have MessageUI.framework added or switch to MOE 1.9 as this is fixed there
             System.err.println("Make sure you have MessageUI.framework added to your xcode project! " + e);
             return false;
         }

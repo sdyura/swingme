@@ -156,6 +156,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
 
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
+        // this can be removed when we switch to MOE 1.9
         Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));
     }
 
@@ -231,6 +232,11 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
     @Override
     public void applicationDidFailToRegisterForRemoteNotificationsWithError(UIApplication application, NSError error) {
+        if (error != null && "remote notifications are not supported in the simulator".equals(error.localizedDescription())) {
+            // ignore error
+            return;
+        }
+
         System.err.println("applicationDidFailToRegisterForRemoteNotificationsWithError " + error);
     }
 }

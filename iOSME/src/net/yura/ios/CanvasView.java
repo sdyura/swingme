@@ -37,6 +37,10 @@ public class CanvasView extends UIView implements UIKeyInput {
         //setContentMode(UIViewContentMode.Redraw); // does not work here for some reason
         //setFocusable(true);
         //setFocusableInTouchMode(true);
+
+        //UITextInteraction textInteraction = UITextInteraction.alloc().init();
+        //textInteraction.setTextInput(this);
+        //addInteraction(textInteraction);
     }
 
     private Canvas canvas;
@@ -167,9 +171,16 @@ public class CanvasView extends UIView implements UIKeyInput {
 
     private TextComponent textField;
 
+    /**
+     * this method is called when we try and set a TextBox as current
+     * @see javax.microedition.lcdui.TextBox#initDisplayable(AppController)
+     */
     public void openTextEntry() {
         Window window = DesktopPane.getDesktopPane().getSelectedFrame();
         textField = (TextComponent)window.getFocusOwner();
+        if (textField == null) {
+            throw new IllegalStateException("no focused textbox in window " + window);
+        }
         becomeFirstResponder();
     }
 
