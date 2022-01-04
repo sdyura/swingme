@@ -143,8 +143,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
 
         scroll = new ScrollPane(c);
         panel.add( scroll );
-        cmdPanel = new Panel( new FlowLayout() );
-        panel.add( cmdPanel ,Graphics.BOTTOM);
+        cmdPanel = new Panel();
+        panel.add(cmdPanel, Graphics.BOTTOM);
     }
 
     private ActionListener actionListener;
@@ -202,7 +202,6 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         else {
             content.add(getComponentFromObject(newMessage),constraints);
         }
-
     }
 
     /**
@@ -308,6 +307,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
      */
     public void setOptions(Button[] options) {
         cmdPanel.removeAll();
+        cmdPanel.setLayout(new FlowLayout());
+
         for (int c=0;c<options.length;c++) {
             Button button = options[c];
             ActionListener[] actionListeners = button.getActionListeners();
@@ -321,6 +322,12 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
         if (options.length <= 2) {
             // this should be removed one day
             autoMnemonic( cmdPanel.getComponents() );
+        }
+
+        // check all the buttons fit on the screen, if no, make then arrange vertically
+        cmdPanel.workoutMinimumSize();
+        if (cmdPanel.getWidth() > getDesktopPane().getWidth()) {
+            cmdPanel.setLayout(new BoxLayout(Graphics.VCENTER));
         }
     }
 
