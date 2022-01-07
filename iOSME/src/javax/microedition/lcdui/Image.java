@@ -9,7 +9,6 @@ import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.IntPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-import apple.corefoundation.c.CoreFoundation;
 import apple.coregraphics.enums.CGBitmapInfo;
 import apple.coregraphics.enums.CGImageAlphaInfo;
 import apple.coregraphics.enums.CGInterpolationQuality;
@@ -352,6 +351,7 @@ public class Image {
 
         // we want to clear the uiImage from the apple side too so we avoid the copy-on-write being called
         //System.gc();
+        //org.moe.GCUtil.gc(); // force anything still around to be GCed
     }
 
     @Override

@@ -155,6 +155,11 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.out.println("App data folder " + System.getProperty("user.home"));
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
 
+        // String locale = NSUserDefaults.standardUserDefaults().stringForKey("AppleLocale"); // xx_XX
+        // NSArray<String> preferredLanguages = NSUserDefaults.standardUserDefaults().objectForKey("AppleLanguages"); // xx-XX
+        // NSArray<String> preferredLanguages = NSLocale.preferredLanguages();// xx-XX
+        // NSArray<String> allLanguages = NSUserDefaults.standardUserDefaults().objectForKey("NSLanguages"); // xx-XX
+
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
         // this can be removed when we switch to MOE 1.9
         Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));

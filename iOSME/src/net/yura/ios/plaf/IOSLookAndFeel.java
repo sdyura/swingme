@@ -1,5 +1,6 @@
 package net.yura.ios.plaf;
 
+import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.EmptyBorder;
@@ -8,6 +9,8 @@ import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
 import java.io.InputStream;
 import javax.microedition.lcdui.Image;
+import apple.foundation.NSBundle;
+import apple.uikit.UIButton;
 import apple.uikit.UIColor;
 import apple.uikit.UIImage;
 import apple.uikit.enums.UIImageResizingMode;
@@ -98,10 +101,37 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         setStyleFor("Spinner", spinner);
 
 
+        //NSBundle bundle = NSBundle.bundleWithIdentifier("com.apple.UIKit");
+        NSBundle bundle = NSBundle.bundleForClass(org.moe.natj.objc.Class.fromJavaClass(UIButton.class));
+        // bundle.preferredLocalizations(); // "English" on old devices and "en" on new devices
 
+        if (NSBundle.mainBundle().localizations().size() <= 1) {
+            // for this to work, you need to create a folder xx.lproj for each locale in the project and add a empty Localizable.strings
+            System.out.println("WARN SwingME L&F iOS localized text only works if you add a xx.lproj with a empty Localizable.strings for each language");
+        }
 
-        // TODO make sure list items are big enough to press with finger
-        // not working checkBoxRenderer.addBorder(new EmptyBorder(20,10,20,10), Style.ALL);
+        setLocalizedString(bundle, "cancelText", "Cancel");
+        setLocalizedString(bundle, "okText", "OK");
+        setLocalizedString(bundle, "clearText", "Clear");
+        setLocalizedString(bundle, "selectText", "Select");
+        //setLocalizedString(bundle, "menuText", "Menu");
+        //setLocalizedString(bundle, "showText", "Show");
+        //setLocalizedString(bundle, "allText", "All");
+        //setLocalizedString(bundle, "newText", "New");
+        //setLocalizedString(bundle, "viewText", "View");
+        //setLocalizedString(bundle, "listText", "List");
+        //setLocalizedString(bundle, "gridText", "Grid");
+        setLocalizedString(bundle, "backText", "Back");
+        //setLocalizedString(bundle, "closeText", "Close");
+        //setLocalizedString(bundle, "exitText", "Exit");
+        //setLocalizedString(bundle, "yesText", "Yes");
+        setLocalizedString(bundle, "noText", "No");
+        // the clipboard
+        setLocalizedString(bundle, "cutText", "Cut");
+        setLocalizedString(bundle, "copyText", "Copy");
+        setLocalizedString(bundle, "pasteText", "Paste");
+        setLocalizedString(bundle, "deleteText", "Delete");
+        setLocalizedString(bundle, "selectAllText", "Select All");
     }
 
     /**
@@ -129,5 +159,14 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
             image = image.imageWithTintColor(color);
         }
         return new Icon(new Image(image));
+    }
+
+    private void setLocalizedString(NSBundle bundle, String swingMeKey, String iosKey) {
+        if (bundle != null) {
+            String text = bundle.localizedStringForKeyValueTable(iosKey, null, null);
+            if (text != null) {
+                DesktopPane.put(swingMeKey, text);
+            }
+        }
     }
 }
