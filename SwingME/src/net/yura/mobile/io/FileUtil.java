@@ -98,6 +98,29 @@ public class FileUtil {
         return files;
     }
 
+    /**
+     * delete file or folder
+     * @param path full path string
+     * @see java.io.File#delete() File.delete
+     */
+    public void deleteFile(String path) {
+        try {
+            FileConnection fc=(FileConnection)(Connector.open(path, Connector.READ_WRITE));
+            if( fc != null && fc.exists() ) {
+                if(fc.isDirectory()) {
+                    for(Enumeration enu = fc.list(); enu.hasMoreElements(); ) {
+                        deleteFile(path + (String)enu.nextElement());
+                    }
+                }
+                fc.delete();
+                fc.close();
+            }
+        }
+        catch(Exception e) {
+            Logger.warn("cant del " + path, e);
+        }
+    }
+
     public static void close(Object fc) {
         if( fc != null ) {
             try {
@@ -345,29 +368,6 @@ public class FileUtil {
     }
 
     /**
-     * delete file or folder
-     * @param path full path string
-     * @see java.io.File#delete() File.delete
-     */
-    public static void deleteFile(String path) {
-        try {
-            FileConnection fc=(FileConnection)(Connector.open(path,Connector.READ_WRITE));
-            if( fc != null && fc.exists() ) {
-                if(fc.isDirectory()) {
-                    for(Enumeration enu = fc.list(); enu.hasMoreElements(); ) {
-                        deleteFile(path + (String)enu.nextElement());
-                    }
-                }
-                fc.delete();
-                fc.close();
-            }
-        }
-        catch(Exception e) {
-          Logger.warn("cant del " + path, e);
-        }
-    }
-
-    /**
      * read file from native
      * @param fileName file name
      * @param startPos start position
@@ -445,7 +445,7 @@ public class FileUtil {
                 }
                 else {
                     if (deleteExisting) {
-                        deleteFile(fullname);
+                        fc.delete();
                         fc.create();
                         fc.setWritable(true);
                     }

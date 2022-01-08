@@ -55,6 +55,8 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
     private SelectableFileRenderer thumbOptionRenderer;
     private List fileList;
     private GridList fileTable;
+
+    private Window contextPopup;
     private ActionListener actionListener;
     private String action;
     private String dir;
@@ -100,28 +102,28 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
         setContentPane(mainPanel);
 
-        Menu popupMenu = new Menu( (String)DesktopPane.get("menuText") );
-        popupMenu.setActionCommand("mainMenu");
-        popupMenu.addActionListener(this);
+        Menu mainMenu = new Menu( (String)DesktopPane.get("menuText") );
+        mainMenu.setActionCommand("mainMenu");
+        mainMenu.addActionListener(this);
 
         doneButton = new Button();
         doneButton.setActionCommand("done");
         doneButton.addActionListener(this);
-        popupMenu.add(doneButton);
+        mainMenu.add(doneButton);
 
         Menu showMenu = new Menu((String)DesktopPane.get("showText"));
         //showMenu.addActionListener(this);
         ButtonGroup group1 = new ButtonGroup();
         showAll = addMenuCheckBox(showMenu, group1, (String)DesktopPane.get("allText"), "show", true);
         showNew = addMenuCheckBox(showMenu, group1, (String)DesktopPane.get("newText"), "show", false);
-        popupMenu.add(showMenu);
+        mainMenu.add(showMenu);
 
         Menu viewMenu = new Menu((String)DesktopPane.get("viewText"));
         //viewMenu.addActionListener(this);
         ButtonGroup group2 = new ButtonGroup();
         listView = addMenuCheckBox(viewMenu, group2, (String)DesktopPane.get("listText"), "view", true);
         gridView = addMenuCheckBox(viewMenu, group2, (String)DesktopPane.get("gridText"), "view", false);
-        popupMenu.add(viewMenu);
+        mainMenu.add(viewMenu);
 
 
         //setWindowCommand(0, new CommandButton(popupMenu));
@@ -140,10 +142,10 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         if (Application.getPlatform() == Application.PLATFORM_IOS || Application.getPlatform() == Application.PLATFORM_ANDROID) {
             bar.add(close);
             bar.addGlue();
-            bar.add(popupMenu);
+            bar.add(mainMenu);
         }
         else {
-            bar.add(popupMenu);
+            bar.add(mainMenu);
             bar.addGlue();
             bar.add(close);
         }
@@ -151,6 +153,14 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
         files = new Vector(0);
         lastFewImages = new Vector();
         thumbOptionRenderer = new SelectableFileRenderer();
+
+        contextPopup = Menu.makePopup();
+        MenuBar contextMenu = Menu.getPopupMenu(contextPopup);
+
+        Button delButton = new Button((String)DesktopPane.get("deleteText"));
+        delButton.setActionCommand("del");
+        delButton.addActionListener(this);
+        contextMenu.add(delButton);
     }
 
     /**
@@ -255,7 +265,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
     /**
      * @param al the action listoner that will recieve the action
-     * @param a the string that will be fired on the action listoner
+     * @param action the string that will be fired on the action listoner
      * @param title the title of the dialog
      * @param approveButtonText the text that will be on the button to select the file
      * @see javax.swing.JFileChooser#showDialog(java.awt.Component, java.lang.String) JFileChooser.showDialog
@@ -292,7 +302,7 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
             fileTable.setSelectedValues( multiSelect?new Vector():null );
 
-            fileTable.setListData(files);
+            setFileList(files);
             scroll.add(fileTable);
         }
         else {
@@ -308,12 +318,24 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
             fileList.setSelectedValues( multiSelect?new Vector():null );
 
-            fileList.setListData(files);
+            setFileList(files);
             scroll.add(fileList);
         }
         calcThumbSize(getWidth(),getHeight());
         revalidate();
         repaint();
+    }
+
+    private void setFileList(Vector files) {
+        boolean empty = files.isEmpty();
+        if (gridView.isSelected()) {
+            fileTable.setListData(files);
+            fileTable.setPopupMenu(empty ? null : contextPopup);
+        }
+        else {
+            fileList.setListData(files);
+            fileList.setPopupMenu(empty ? null : contextPopup);
+        }
     }
 
     private void startFileLoadingThread() {
@@ -359,18 +381,17 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
                   SelectableFile tbo = new SelectableFile(name);
                   files.addElement(tbo);
-
               }
 
               if (gridView.isSelected()) {
                   fileTable.setSelectedIndex(-1);
-                  fileTable.setListData(files);
+                  setFileList(files);
                   fileTable.setSelectedIndex(0);
                   fileTable.setLocation(scroll.getViewPortX(), scroll.getViewPortY());
               }
               else {
                   fileList.setSelectedIndex(-1);
-                  fileList.setListData(files);
+                  setFileList(files);
                   fileList.setSelectedIndex(0);
                   fileList.setLocation(scroll.getViewPortX(), scroll.getViewPortY());
               }
@@ -542,11 +563,18 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
                 }
             }
         }
+        else if ("del".equals(myaction)) {
+            Vector filesToDel = getSelectedFiles();
+            for (int c = 0; c < filesToDel.size(); c++) {
+                String fileToDel = (String)filesToDel.elementAt(c);
+                fileSystemView.deleteFile(fileToDel);
+            }
+            startFileLoadingThread();
+        }
         else {
             //#debug warn
             Logger.warn("unknown action in file browser: " + myaction);
         }
-
     }
 
     private void gotoDir(SelectableFile to) {
