@@ -23,6 +23,7 @@ import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
 import apple.foundation.enums.NSSearchPathDomainMask;
 import apple.uikit.UIApplication;
+import apple.uikit.UIDevice;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
@@ -126,7 +127,10 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
         System.setProperty("http.agent", userAgent);
 
-        //UIDevice device = UIDevice.currentDevice();
+        UIDevice device = UIDevice.currentDevice();
+        // this will change if the app is deleted and reinstalled, it can also change for other reasons
+        System.setProperty("identifierForVendor", device.identifierForVendor().UUIDString());
+
         // this is the name the user gives to the device
         //String name = device.name(); // e.g "Yura's iPhone"
         //String model = device.model(); // this will just return "iPhone"
@@ -159,6 +163,11 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         // NSArray<String> preferredLanguages = NSUserDefaults.standardUserDefaults().objectForKey("AppleLanguages"); // xx-XX
         // NSArray<String> preferredLanguages = NSLocale.preferredLanguages();// xx-XX
         // NSArray<String> allLanguages = NSUserDefaults.standardUserDefaults().objectForKey("NSLanguages"); // xx-XX
+
+        // to change the locale of system alerts from the default:
+        //NSUserDefaults.standardUserDefaults().setObjectForKey(NSArray.arrayWithObject("en"),"AppleLanguages");
+        //NSUserDefaults.standardUserDefaults().synchronize()
+        // sometimes a restart of the app is needed!
 
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
         // this can be removed when we switch to MOE 1.9
