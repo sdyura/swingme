@@ -138,7 +138,7 @@ public abstract class MIDlet {
 
                     if (activity == null) {
                         // TODO this can happen if the app is shutting down
-                        throw new IllegalStateException("main activity is null");
+                        throw new IllegalStateException("AndroidME default activity is null");
                     }
 
                     Class cls = Class.forName(content.getHost());
