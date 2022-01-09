@@ -246,6 +246,7 @@ public abstract class MIDlet {
                         }
                         else if ("attachment".equals(key)) {
                             File file = new File(value);
+                            //String mimeType = Files.probeContentType(file.toPath()); // only MOE 1.9
                             String mimeType = URLConnection.guessContentTypeFromName(file.getName());
                             if (mimeType == null) {
                                 mimeType = "application/octet-stream";
