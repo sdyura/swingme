@@ -47,14 +47,19 @@ public class iOSProvisioning {
 
         if (mobileprovision != null) {
             ASN1InputStream in = new ASN1InputStream(new FileInputStream(mobileprovision));
-            ASN1Primitive obj = in.readObject();
+            try {
+                ASN1Primitive obj = in.readObject();
 
-            ASN1Object taggedObject = findAsn1Value("1.2.840.113549.1.7.1", obj);
-            if (taggedObject instanceof ASN1TaggedObject) {
-                ASN1Primitive octetString = ((ASN1TaggedObject)taggedObject).getObject();
-                if (octetString instanceof ASN1OctetString) {
-                    return ((ASN1OctetString)octetString).getOctets();
+                ASN1Object taggedObject = findAsn1Value("1.2.840.113549.1.7.1", obj);
+                if (taggedObject instanceof ASN1TaggedObject) {
+                    ASN1Primitive octetString = ((ASN1TaggedObject) taggedObject).getObject();
+                    if (octetString instanceof ASN1OctetString) {
+                        return ((ASN1OctetString) octetString).getOctets();
+                    }
                 }
+            }
+            finally {
+                in.close();
             }
         }
         return null;

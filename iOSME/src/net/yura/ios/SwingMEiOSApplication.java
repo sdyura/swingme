@@ -271,7 +271,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         // https://help.pushwoosh.com/hc/en-us/articles/360000364923-What-is-a-Device-token-
         // says that the token should be lower case
         String tokenString = IntegralToString.bytesToHexString(bytes, false);
-        MIDlet.DEFAULT_MIDLET.pushNotificationsToken(tokenString);
+
+        try {
+            MIDlet.DEFAULT_MIDLET.pushNotificationsToken(tokenString);
+        }
+        catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     @Override
