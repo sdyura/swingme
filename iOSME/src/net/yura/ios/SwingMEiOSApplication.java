@@ -142,6 +142,17 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             model = processInfo.environment().get("SIMULATOR_MODEL_IDENTIFIER");
         }
 
+
+        System.setProperty("isiOSAppOnMac", String.valueOf(isiOSAppOnMac()));
+        System.setProperty("isMacCatalystApp", String.valueOf(isMacCatalystApp()));
+
+        System.setProperty("appStoreReceiptURL", String.valueOf(NSBundle.mainBundle().appStoreReceiptURL()));
+
+        //String apsEnvironment = iOSProvisioning.getApsEnvironment();
+        //if (apsEnvironment != null) {
+        //    System.setProperty("aps-environment", apsEnvironment);
+        //}
+
         String osVersion = processInfo.operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
@@ -149,7 +160,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String environmentDebug = environment.get("DEBUG");
 
         NSArray<String> arguments = processInfo.arguments();
-        if (arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) {
+        if (arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) { // || org.moe.MOE.DEBUG
             System.setProperty("debug", "true");
         }
 
@@ -172,6 +183,24 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
         // this can be removed when we switch to MOE 1.9
         Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));
+    }
+
+    private static boolean isiOSAppOnMac() {
+        try {
+            return NSProcessInfo.processInfo().isiOSAppOnMac();
+        }
+        catch (Throwable th) {
+            return false;
+        }
+    }
+
+    private static boolean isMacCatalystApp() {
+        try {
+            return NSProcessInfo.processInfo().isMacCatalystApp();
+        }
+        catch (Throwable th) {
+            return false;
+        }
     }
 
     private void startSwingMEApp(String className) {

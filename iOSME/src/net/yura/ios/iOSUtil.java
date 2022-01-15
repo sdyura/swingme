@@ -1,5 +1,7 @@
 package net.yura.ios;
 
+import org.moe.natj.general.ptr.BytePtr;
+import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -27,6 +29,18 @@ public class iOSUtil {
 
     public static byte[] toBytes(NSData data) {
         return data.bytes().getBytePtr().toByteArray((int)data.length());
+    }
+
+    public static NSData toNSData(byte[] imgData, int offset, int length) {
+        // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
+        BytePtr ptr;
+        if (offset == 0 && length == imgData.length) {
+            ptr = PtrFactory.newByteArray(imgData);
+        } else {
+            ptr = PtrFactory.newByteArray(length);
+            ptr.copyFrom(imgData, offset, 0, length);
+        }
+        return NSData.dataWithBytesLength(ptr, length);
     }
 
     public static <T> NSArray<T> arrayWithObjects(T... items) {

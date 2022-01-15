@@ -6,9 +6,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
-import org.moe.natj.general.ptr.BytePtr;
+import net.yura.ios.iOSUtil;
 import org.moe.natj.general.ptr.IntPtr;
-import org.moe.natj.general.ptr.impl.PtrFactory;
 import apple.coregraphics.enums.CGBitmapInfo;
 import apple.coregraphics.enums.CGImageAlphaInfo;
 import apple.coregraphics.enums.CGInterpolationQuality;
@@ -173,15 +172,7 @@ public class Image {
 
     public static Image createImage(byte[] imgData, int offset, int length) {
 
-        // https://discuss.multi-os-engine.org/t/stream-to-nsdata-and-moe-pointer-magic/306
-        BytePtr ptr;
-        if (offset == 0 && length == imgData.length) {
-            ptr = PtrFactory.newByteArray(imgData);
-        } else {
-            ptr = PtrFactory.newByteArray(length);
-            ptr.copyFrom(imgData, offset, 0, length);
-        }
-        NSData data = NSData.dataWithBytesLength(ptr, length);
+        NSData data = iOSUtil.toNSData(imgData, offset, length);
         UIImage image = UIImage.imageWithData(data);
         if (image == null) {
             throw new IllegalArgumentException("failed to make image from " + imgData + " " + offset + " " + length);
