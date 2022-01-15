@@ -11,7 +11,6 @@ import net.yura.android.AndroidMeApp;
 import net.yura.android.WebViewActivity;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Url;
-
 import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
@@ -378,23 +377,33 @@ public abstract class MIDlet {
         Intent notifyIntent = new Intent(context, AndroidMeApp.getMainActivityClass());
         // set intent so it does not start a new activity
         notifyIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+
+        String packageName = AndroidMeApp.getContext().getPackageName();
         for (Map.Entry<String, ? extends Object> entry : extras.entrySet()) {
             String key = entry.getKey();
+
+            if (key.startsWith(packageName)) {
+                throw new IllegalArgumentException("packageName is added by this method, do not put packageName at start of key: " + key);
+            }
+
+            // stupid android crap because it can't handle any string as a key for an extra
+            String androidExtraName = packageName + "." + key;
+
             Object value = entry.getValue();
             if (value instanceof String) {
-                notifyIntent.putExtra(key, (String)value);
+                notifyIntent.putExtra(androidExtraName, (String)value);
             }
             else if (value instanceof Integer) {
-                notifyIntent.putExtra(key, (int) (Integer) value);
+                notifyIntent.putExtra(androidExtraName, (int) (Integer) value);
             }
             else if (value instanceof Double) {
-                notifyIntent.putExtra(key, (double) (Double) value);
+                notifyIntent.putExtra(androidExtraName, (double) (Double) value);
             }
             else if (value instanceof Long) {
-                notifyIntent.putExtra(key, (long) (Long) value);
+                notifyIntent.putExtra(androidExtraName, (long) (Long) value);
             }
             else if (value instanceof Float) {
-                notifyIntent.putExtra(key, (float) (Float) value);
+                notifyIntent.putExtra(androidExtraName, (float) (Float) value);
             }
             else {
                 Logger.warn("unsupported type "+value.getClass()+" "+key+" "+value);
