@@ -148,11 +148,6 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         System.setProperty("appStoreReceiptURL", String.valueOf(NSBundle.mainBundle().appStoreReceiptURL()));
 
-        //String apsEnvironment = iOSProvisioning.getApsEnvironment();
-        //if (apsEnvironment != null) {
-        //    System.setProperty("aps-environment", apsEnvironment);
-        //}
-
         String osVersion = processInfo.operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
@@ -266,6 +261,12 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
     @Override
     public void applicationDidRegisterForRemoteNotificationsWithDeviceToken(UIApplication application, NSData deviceToken) {
+
+        String apsEnvironment = iOSProvisioning.getApsEnvironment();
+        if (apsEnvironment != null) {
+            System.setProperty("aps-environment", apsEnvironment);
+        }
+
         byte[] bytes = iOSUtil.toBytes(deviceToken);
         // https://help.pushwoosh.com/hc/en-us/articles/360000364923-What-is-a-Device-token-
         // says that the token should be lower case

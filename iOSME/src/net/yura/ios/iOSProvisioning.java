@@ -12,6 +12,7 @@ import com.android.org.bouncycastle.asn1.DERSet;
 import com.android.org.bouncycastle.asn1.DERTaggedObject;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.FileInputStream;
+import java.io.IOException;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
@@ -22,26 +23,14 @@ import apple.foundation.enums.NSPropertyListMutabilityOptions;
 public class iOSProvisioning {
 
     public static String getApsEnvironment() {
-        String mobileprovision = NSBundle.mainBundle().pathForResourceOfType("embedded", "mobileprovision");
-
-        if (mobileprovision != null) {
-            try {
-                ASN1InputStream in = new ASN1InputStream(new FileInputStream(mobileprovision));
-
-                ASN1Primitive obj = in.readObject();
-                ASN1Object found = findAsn1Value("1.2.840.113549.1.7.1", obj);
-                if (found instanceof ASN1TaggedObject) {
-                    ASN1TaggedObject taggedObject = (ASN1TaggedObject) found;
-                    ASN1Primitive value = taggedObject.getObject();
-                    if (value instanceof ASN1OctetString) {
-                        ASN1OctetString octetString = (ASN1OctetString)value;
-                        return getApsEnvironment(octetString.getOctets());
-                    }
-                }
+        try {
+            byte[] plist = getEmbeddedMobileprovisionPListData();
+            if (plist != null) {
+                return getApsEnvironment(plist);
             }
-            catch (Exception ex) {
-                ex.printStackTrace();
-            }
+        }
+        catch (Throwable ex) {
+            ex.printStackTrace();
         }
         return null;
     }
@@ -51,6 +40,24 @@ public class iOSProvisioning {
         NSDictionary root = (NSDictionary)NSPropertyListSerialization.propertyListWithDataOptionsFormatError(data, NSPropertyListMutabilityOptions.Immutable, PtrFactory.newNUIntReference(NSPropertyListFormat.XMLFormat_v1_0), null);;
         NSDictionary entitlements = (NSDictionary)root.get("Entitlements");
         return (String)entitlements.get("aps-environment");
+    }
+
+    public static byte[] getEmbeddedMobileprovisionPListData() throws IOException {
+        String mobileprovision = NSBundle.mainBundle().pathForResourceOfType("embedded", "mobileprovision");
+
+        if (mobileprovision != null) {
+            ASN1InputStream in = new ASN1InputStream(new FileInputStream(mobileprovision));
+            ASN1Primitive obj = in.readObject();
+
+            ASN1Object taggedObject = findAsn1Value("1.2.840.113549.1.7.1", obj);
+            if (taggedObject instanceof ASN1TaggedObject) {
+                ASN1Primitive octetString = ((ASN1TaggedObject)taggedObject).getObject();
+                if (octetString instanceof ASN1OctetString) {
+                    return ((ASN1OctetString)octetString).getOctets();
+                }
+            }
+        }
+        return null;
     }
 
     public static ASN1Object findAsn1Value(String id, ASN1Encodable obj) {
