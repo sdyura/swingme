@@ -196,12 +196,21 @@ public final class Font {
 
 	public int stringWidth(String str) {
 		if (str == null) {
-		    throw new NullPointerException();
+			throw new NullPointerException();
+		}
+		if ("".equals(str)) {
+			return 0;
 		}
 
-		NSString string = NSString.stringWithString(str);
-		CGSize size = string.sizeWithAttributes(getAsNSDictionary());
-		return (int)size.width();
+		try {
+			NSString string = NSString.stringWithString(str);
+			CGSize size = string.sizeWithAttributes(getAsNSDictionary());
+			return (int) size.width();
+		}
+		catch (RuntimeException ex) {
+			System.err.println("error getting width of string >" + str + "<");
+			throw ex;
+		}
 	}
 
 	public NSDictionary<String, ?> getAsNSDictionary() {

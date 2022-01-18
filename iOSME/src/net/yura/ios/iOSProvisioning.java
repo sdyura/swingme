@@ -37,7 +37,7 @@ public class iOSProvisioning {
 
     public static String getApsEnvironment(byte[] bytes) {
         NSData data = iOSUtil.toNSData(bytes, 0, bytes.length);
-        NSDictionary root = (NSDictionary)NSPropertyListSerialization.propertyListWithDataOptionsFormatError(data, NSPropertyListMutabilityOptions.Immutable, PtrFactory.newNUIntReference(NSPropertyListFormat.XMLFormat_v1_0), null);;
+        NSDictionary root = (NSDictionary)NSPropertyListSerialization.propertyListWithDataOptionsFormatError(data, NSPropertyListMutabilityOptions.Immutable, PtrFactory.newNUIntReference(NSPropertyListFormat.XMLFormat_v1_0), null);
         NSDictionary entitlements = (NSDictionary)root.get("Entitlements");
         return (String)entitlements.get("aps-environment");
     }
