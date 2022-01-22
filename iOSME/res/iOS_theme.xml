@@ -202,9 +202,6 @@
         <color type="BORDERFILL" value="#3b78e6"/>
         <color type="BACKGROUND" value="#00000000"/>
       </state>
-      <state value="DISABLED">
-        <color type="FOREGROUND" value="#7F7F7F"/>
-      </state>
     </style>
     <bind style="listRenderer" key="ListRenderer"/>
     <bind style="listRenderer" key="ListRendererCollapsed"/>
@@ -216,6 +213,9 @@
     <style id="list">
       <state>
         <color type="FOREGROUND" value="#000000"/>
+      </state>
+      <state value="DISABLED">
+        <color type="FOREGROUND" value="#7F7F7F"/>
       </state>
     </style>
     <bind style="list" key="List"/>
