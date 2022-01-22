@@ -20,7 +20,7 @@ import java.io.IOException;
 import javax.microedition.lcdui.Graphics;
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.Label;
@@ -43,7 +43,7 @@ public class MainPane extends DesktopPane {
     private Frame mainWindow;
     private ScrollPane scroll;
 
-    public MainPane(Midlet a) {
+    public MainPane(Application a) {
         super(a,0,null);
     }
 
@@ -59,13 +59,13 @@ public class MainPane extends DesktopPane {
     	
     	LookAndFeel lookandfeel=null;
         try {
-        	if (Midlet.getPlatform() == Midlet.PLATFORM_ANDROID) {
+        	if (Application.getPlatform() == Application.PLATFORM_ANDROID) {
         		lookandfeel = (LookAndFeel)Class.forName("net.yura.android.plaf.AndroidLookAndFeel").newInstance();
         	}
-        	else if (Midlet.getPlatform() == Midlet.PLATFORM_IOS) {
+        	else if (Application.getPlatform() == Application.PLATFORM_IOS) {
         		lookandfeel = (LookAndFeel) Class.forName("net.yura.ios.plaf.IOSLookAndFeel").newInstance();
         	}
-        	//else if (Midlet.getPlatform() == Midlet.PLATFORM_BLACKBERRY) {
+        	//else if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY) {
         	//	lookandfeel = (LookAndFeel)Class.forName("net.yura.blackberry.plaf.BlackBerryLookAndFeel").newInstance();
         	//}
         }

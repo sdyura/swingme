@@ -17,13 +17,13 @@
 
 package net.yura.mobile.test;
 
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 
 /**
  * @author Yura Mamyrin
  */
-public class MyMidlet extends Midlet {
+public class MyMidlet extends Application {
 
 	protected DesktopPane makeNewRootPane() {
 		return new MainPane(this);

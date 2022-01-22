@@ -11,7 +11,7 @@ import javax.microedition.io.InputConnection;
 import javax.microedition.lcdui.Canvas;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.border.CompoundBorder;
 import net.yura.mobile.gui.border.LineBorder;
 import net.yura.mobile.gui.KeyEvent;
@@ -130,14 +130,14 @@ public class MainTest extends Section {
             getMainWindow().repaint();
         }
         else if ("exit".equals(actionCommand)) {
-            Midlet.exit();
+            Application.exit();
         }
         else if ("hideshow".equals(actionCommand)) {
 
-            final Display display = Display.getDisplay(Midlet.getMidlet());
+            final Display display = Display.getDisplay(Application.getInstance());
             final DesktopPane dp = DesktopPane.getDesktopPane();
 
-            Midlet.hide();
+            Application.hide();
 
             new Thread() {
                 public void run() {
@@ -449,8 +449,8 @@ public class MainTest extends Section {
 
             String[] labels = {
                     "abcdefgh ijklmnopqr",
-                    "stuvwxyz ABCDEFGH",
                     "IJKLMNOPQR STUVWXYZ",
+                    "1234567890",
                     "!$#|@/\\\"':;!_-",
 
             };
@@ -470,6 +470,9 @@ public class MainTest extends Section {
                     new Font(javax.microedition.lcdui.Font.FACE_MONOSPACE, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_MEDIUM),
                     new Font(javax.microedition.lcdui.Font.FACE_MONOSPACE, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_LARGE),
 
+                    new Font(javax.microedition.lcdui.Font.FACE_MONOSPACE, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_SMALL),
+                    new Font(javax.microedition.lcdui.Font.FACE_MONOSPACE, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_MEDIUM),
+                    new Font(javax.microedition.lcdui.Font.FACE_MONOSPACE, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_LARGE),
 
 
 
@@ -485,6 +488,11 @@ public class MainTest extends Section {
                     new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_MEDIUM),
                     new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_LARGE),
 
+                    new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_SMALL),
+                    new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_MEDIUM),
+                    new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_LARGE),
+
+
 
 
                     new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_SMALL),
@@ -498,6 +506,10 @@ public class MainTest extends Section {
                     new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_SMALL),
                     new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_MEDIUM),
                     new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_ITALIC, javax.microedition.lcdui.Font.SIZE_LARGE),
+
+                    new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_SMALL),
+                    new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_MEDIUM),
+                    new Font(javax.microedition.lcdui.Font.FACE_SYSTEM, javax.microedition.lcdui.Font.STYLE_UNDERLINED, javax.microedition.lcdui.Font.SIZE_LARGE),
 
 
                     Font.getFont("/font/test.fnt",new String[] { "/font/test.png" }, new int[] {0xFFFFFFFF }),
@@ -529,6 +541,9 @@ public class MainTest extends Section {
                     "MONOSPACE ITALIC MEDIUM",
                     "MONOSPACE ITALIC LARGE",
 
+                    "MONOSPACE UNDERLINE SMALL",
+                    "MONOSPACE UNDERLINE MEDIUM",
+                    "MONOSPACE UNDERLINE LARGE",
 
 
 
@@ -544,6 +559,9 @@ public class MainTest extends Section {
                     "PROPORTIONAL ITALIC MEDIUM",
                     "PROPORTIONAL ITALIC LARGE",
 
+                    "PROPORTIONAL UNDERLINE SMALL",
+                    "PROPORTIONAL UNDERLINE MEDIUM",
+                    "PROPORTIONAL UNDERLINE LARGE",
 
 
                     "SYSTEM PLAIN SMALL",
@@ -557,6 +575,10 @@ public class MainTest extends Section {
                     "SYSTEM ITALIC SMALL",
                     "SYSTEM ITALIC MEDIUM",
                     "SYSTEM ITALIC LARGE",
+
+                    "SYSTEM UNDERLINE SMALL",
+                    "SYSTEM UNDERLINE MEDIUM",
+                    "SYSTEM UNDERLINE LARGE",
 
 
                     "test",
@@ -604,6 +626,9 @@ public class MainTest extends Section {
                         color = 0;
 
                     Button button = new Button(labels[l]);
+                    button.setFocusable(false);
+                    button.setBackground(0xFFFFFFFF);
+                    button.setMargin(0);
                     button.setFont(fonts[f]);
                     button.setForeground(colors[color]);
                     panel.add(button);

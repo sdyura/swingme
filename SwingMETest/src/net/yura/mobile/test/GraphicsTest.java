@@ -13,7 +13,7 @@ import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.Label;
 import net.yura.mobile.gui.components.OptionPane;
@@ -93,9 +93,14 @@ public class GraphicsTest extends Section {
             Graphics g = img.getGraphics();
 
             g.drawImage(mainPane.image.getImage(), 5, 5, 0);
-            g.setColor(0xFFFF0000);
+            g.setColor(0xFFFF0000); // red
             g.drawLine(0, 0, 50, 50);
 
+            g.setColor(0xFF00FF00); // green
+            g.fillRoundRect(1,1, 48, 48, 5, 5);
+
+            g.setColor(0xFF0000FF); // blue
+            g.fillArc(1, 1, 48, 48, 0, 360);
 
             // test saving file to disk
             try {

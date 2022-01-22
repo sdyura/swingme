@@ -19,7 +19,7 @@ package net.yura.mobile.test;
 
 import javax.microedition.lcdui.Graphics;
 import net.yura.mobile.gui.ActionListener;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.components.Button;
@@ -36,7 +36,7 @@ import net.yura.mobile.gui.plaf.MetalLookAndFeel;
 /**
  * @author Yura Mamyrin
  */
-public class SimpleMidlet extends Midlet implements ActionListener {
+public class SimpleMidlet extends Application implements ActionListener {
 
 	private DesktopPane rootpane;
 
@@ -155,13 +155,8 @@ public class SimpleMidlet extends Midlet implements ActionListener {
 	}
 
 	public void actionPerformed(String actionCommand) {
-
 		if ("exit".equals(actionCommand)) {
-
-			Midlet.exit();
-
+			Application.exit();
 		}
-
 	}
-
 }

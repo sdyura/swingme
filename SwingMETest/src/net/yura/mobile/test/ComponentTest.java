@@ -648,9 +648,9 @@ public class ComponentTest  extends Section{
         }
         else if ("fileChooser".equals(actionCommand)) {
 
-            String string = "file:///android_asset//";
-            Vector en = FileUtil.listFiles(string, FileUtil.TYPE_ALL, false);
-            System.out.println("file: "+en);
+            //String string = "file:///android_asset//";
+            //Vector en = FileUtil.listFiles(string, FileUtil.TYPE_ALL, false);
+            //System.out.println("file: "+en);
 
             if (chooser1==null) {
                 chooser1 = new FileChooser("file:///android_asset/");
