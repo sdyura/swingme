@@ -8,13 +8,11 @@ import java.io.File;
 import java.net.URLConnection;
 import java.util.Map;
 import javax.microedition.io.ConnectionNotFoundException;
-import javax.microedition.lcdui.Display;
 import apple.c.Globals;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
-import apple.foundation.NSThread;
 import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
 import apple.messageui.MFMailComposeViewController;
@@ -126,7 +124,7 @@ public abstract class MIDlet {
                 iOSNotifications.requestNotificationAuthorization();
             }
             else if (url.startsWith(PROTOCOL_NOTIFY + "//getToken")) {
-                callOnMainThread(new Runnable() {
+                iOSUtil.callOnMainThread(new Runnable() {
                     @Override
                     public void run() {
                         iOSNotifications.getToken();
@@ -168,7 +166,7 @@ public abstract class MIDlet {
             	}
             }
             else if (url.equals(PROTOCOL_WAKELOCK + "//true")) {
-                callOnMainThread(new Runnable() {
+                iOSUtil.callOnMainThread(new Runnable() {
                     @Override
                     public void run() {
                         UIApplication.sharedApplication().setIdleTimerDisabled(true);
@@ -176,7 +174,7 @@ public abstract class MIDlet {
                 });
             }
             else if (url.equals(PROTOCOL_WAKELOCK + "//false")) {
-                callOnMainThread(new Runnable() {
+                iOSUtil.callOnMainThread(new Runnable() {
                     @Override
                     public void run() {
                         UIApplication.sharedApplication().setIdleTimerDisabled(false);
@@ -306,15 +304,6 @@ public abstract class MIDlet {
     private boolean containsQueryParameter(String urlString, String param) {
         Url url = new Url(urlString);
         return !"".equals(url.getQueryParameter(param));
-    }
-
-    private void callOnMainThread(Runnable thing) {
-        if (NSThread.isMainThread_static()) {
-            thing.run();
-        }
-        else {
-            Display.getDisplay(this).callSerially(thing);
-        }
     }
 
     public String getAppProperty(String key) {

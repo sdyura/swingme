@@ -186,7 +186,12 @@ public class CanvasView extends UIView implements UIKeyInput {
 
     public void closeTextEntry() {
         textField = null;
-        resignFirstResponder();
+        iOSUtil.callOnMainThread(new Runnable() {
+            @Override
+            public void run() {
+                resignFirstResponder();
+            }
+        });
     }
 
     @Override

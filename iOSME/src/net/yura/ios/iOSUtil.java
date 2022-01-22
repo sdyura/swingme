@@ -10,6 +10,8 @@ import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSOperationQueue;
+import apple.foundation.NSThread;
 
 public class iOSUtil {
 
@@ -69,5 +71,19 @@ public class iOSUtil {
 */
         String locale = iOSlocale.localeIdentifier();
         return Locale.forLanguageTag(locale.replace('_','-'));
+    }
+
+    public static void callOnMainThread(Runnable thing) {
+        if (NSThread.isMainThread_static()) {
+            thing.run();
+        }
+        else {
+            NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
+                @Override
+                public void call_addOperationWithBlock() {
+                    thing.run();
+                }
+            });
+        }
     }
 }
