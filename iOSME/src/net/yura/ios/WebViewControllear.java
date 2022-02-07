@@ -2,6 +2,7 @@ package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
 import apple.foundation.NSBundle;
+import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
 import apple.uikit.UIScreen;
@@ -93,7 +94,14 @@ public class WebViewControllear extends UIViewController implements WKUIDelegate
                 throw new IllegalArgumentException("can not find resource for " + url);
             }
 
-            myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
+            if ("txt".equalsIgnoreCase(ext)) {
+                // we want to load text as UTF-8, as by default iOS seems to use some other encoding
+                NSData data = NSData.dataWithContentsOfURL(htmlFileUrl);
+                myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", mainBundle.resourceURL());
+            }
+            else {
+                myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
+            }
         }
 
 
