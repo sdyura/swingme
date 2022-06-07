@@ -60,7 +60,11 @@ public class iOSUtil {
     }
 
     public static NSString toNSString(String str) {
-        // ios does not like (returns null on some devices) strings ending in a HighSurrogate, so we strip it
+        if (str.isEmpty()) {
+            return NSString.string();
+        }
+        // ios does not like (throws exception on some devices) strings ending in a HighSurrogate, so we strip it
+        // org.moe.natj.objc.ObjCException: *** -[NSPlaceholderString initWithString:]: nil argument
         if (Character.isHighSurrogate(str.charAt(str.length() - 1))) {
             str = str.substring(0, str.length() - 1);
         }
