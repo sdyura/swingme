@@ -1,5 +1,6 @@
 package javax.microedition.lcdui;
 
+import net.yura.ios.iOSUtil;
 import java.util.Hashtable;
 import java.util.Map;
 import apple.coregraphics.struct.CGSize;
@@ -203,7 +204,7 @@ public final class Font {
 		}
 
 		try {
-			NSString string = NSString.stringWithString(str);
+			NSString string = iOSUtil.toNSString(str);
 			CGSize size = string.sizeWithAttributes(getAsNSDictionary());
 			return (int) size.width();
 		}

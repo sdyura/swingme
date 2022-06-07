@@ -11,6 +11,7 @@ import apple.foundation.NSDictionary;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSOperationQueue;
+import apple.foundation.NSString;
 import apple.foundation.NSThread;
 
 public class iOSUtil {
@@ -56,6 +57,14 @@ public class iOSUtil {
             T[] others = Arrays.copyOfRange(items, 1, items.length);
             return (NSArray<T>)NSArray.arrayWithObjects(items[0], (Object[]) others);
         }
+    }
+
+    public static NSString toNSString(String str) {
+        // ios does not like (returns null on some devices) strings ending in a HighSurrogate, so we strip it
+        if (Character.isHighSurrogate(str.charAt(str.length() - 1))) {
+            str = str.substring(0, str.length() - 1);
+        }
+        return NSString.stringWithString(str);
     }
 
     public static Locale toLocale(NSLocale iOSlocale) {

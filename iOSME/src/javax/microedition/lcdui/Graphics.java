@@ -26,6 +26,7 @@ import apple.uikit.enums.UIImageOrientation;
 import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
+import net.yura.ios.iOSUtil;
 import org.moe.natj.general.ptr.NFloatPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ObjCRuntime;
@@ -321,7 +322,7 @@ public class Graphics {
             attributes.put(UIKit.NSUnderlineStyleAttributeName(), NSNumber.numberWithInteger(NSUnderlineStyle.Single));
         }
 
-        NSString string = NSString.stringWithString(str);
+        NSString string = iOSUtil.toNSString(str);
         boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
