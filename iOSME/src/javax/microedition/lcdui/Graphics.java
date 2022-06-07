@@ -292,6 +292,10 @@ public class Graphics {
     }
 
     public void drawString(String str, int x, int y, int anchor) {
+        if (str.isEmpty()) {
+            return;
+        }
+
         int newx = x;
         int newy = y;
 
