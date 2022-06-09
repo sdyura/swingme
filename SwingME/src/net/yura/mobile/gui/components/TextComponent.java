@@ -23,7 +23,6 @@ import javax.microedition.lcdui.CommandListener;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.lcdui.TextBox;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.ChangeListener;
@@ -162,7 +161,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                 if (mode==MODE_Abc && !initialCapsConstraint()) {
                     setMode(MODE_abc);
                 }
-
         }
 
         /**
@@ -173,14 +171,12 @@ public abstract class TextComponent extends Component implements ActionListener,
         }
 
         protected void autoAccept() {
-
             if (tmpChar!=0) {
                 char tmp = tmpChar;
                 tmpChar=0;
                 insertNewCharacter(tmp);
                 setCaretPosition(caretPosition+1);
             }
-
         }
 
 	private void updateSoftKeys() {
@@ -234,9 +230,9 @@ public abstract class TextComponent extends Component implements ActionListener,
          */
 	public void paste() {
 
-        String txt = ClipboardManager.getInstance().getText();
-        if (txt!=null) {
-            autoAccept();
+            String txt = ClipboardManager.getInstance().getText();
+            if (txt!=null) {
+                autoAccept();
             // TODO should not allow of pasting of text into a number only field
             //if (!allowOnlyNumberConstraint()) {
                 // TODO should check it does not make the text longer then that allowed
@@ -245,25 +241,37 @@ public abstract class TextComponent extends Component implements ActionListener,
                 setCaretPosition(caretPosition + txt.length());
             //}
 
-        }
-
+            }
 	}
 
         private void clear(boolean back) {
-           if (tmpChar!=0) {
+            if (tmpChar != 0) {
                 tmpChar=0;
                 changedUpdate(caretPosition,1);
                 updateSoftKeys();
                 repaint();
             }
             else if (back && caretPosition>0) {
-                text.deleteCharAt(caretPosition-1);
-                changedUpdate(caretPosition-1,1);
-                setCaretPosition(caretPosition-1);
+                if (caretPosition > 1 && isHighSurrogate(text.charAt(caretPosition - 2))) {
+                    text.delete(caretPosition - 2, caretPosition);
+                    changedUpdate(caretPosition - 2, 2);
+                    setCaretPosition(caretPosition - 2);
+                }
+                else {
+                    text.deleteCharAt(caretPosition - 1);
+                    changedUpdate(caretPosition - 1, 1);
+                    setCaretPosition(caretPosition - 1);
+                }
             }
             else if (!back && caretPosition<text.length()) {
-                text.deleteCharAt(caretPosition);
-                changedUpdate(caretPosition,1);
+                if (isHighSurrogate(text.charAt(caretPosition))) {
+                    text.delete(caretPosition, caretPosition + 2);
+                    changedUpdate(caretPosition, 2);
+                }
+                else {
+                    text.deleteCharAt(caretPosition);
+                    changedUpdate(caretPosition, 1);
+                }
                 repaint();
             }
         }
@@ -279,7 +287,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                     ) {
                 // TODO check if we have a qwerty keyboard
                 openNativeEditor();
-
             }
         }
 
@@ -343,7 +350,7 @@ public abstract class TextComponent extends Component implements ActionListener,
 
                 if (text.length() < maxSize && keyCode!=0) {
 
-                    char thechar = (char)keyCode;
+                    char thechar = (char)keyCode; // Character.toChars(keyCode);
 
                     if (keyEvent.acceptOld()) {
                         autoAccept();
@@ -358,8 +365,16 @@ public abstract class TextComponent extends Component implements ActionListener,
 
                     if (keyEvent.acceptNew()) {
                          insertNewCharacter(thechar);
-                         changedUpdate(caretPosition,1);
-                         setCaretPosition(caretPosition+1);
+                         if (isHighSurrogate(thechar)) {
+                             // HACK: do not trigger any logic, just move caret to be ready for the LowSurrogate
+                             caretPosition++;
+                         }
+                         else {
+                             // we only update when we finish adding the new char,
+                             // if this is a HighSurrogate, we have not finished
+                             changedUpdate(caretPosition, 1);
+                             setCaretPosition(caretPosition + 1);
+                         }
                     }
                     else {
                         tmpChar = thechar;
@@ -399,7 +414,11 @@ public abstract class TextComponent extends Component implements ActionListener,
 
                     if (caretPosition>0) {
                         autoAccept();
-                        setCaretPosition(caretPosition-1);
+
+                        int codepointSize = (caretPosition > 1 && isHighSurrogate(text.charAt(caretPosition - 2))) ? 2 : 1;
+
+                        // never leave the caret position in the middle of a unicode-16 Surrogate pair
+                        setCaretPosition(caretPosition - codepointSize);
                         return true;
                     }
                     else {
@@ -415,13 +434,14 @@ public abstract class TextComponent extends Component implements ActionListener,
                     }
                     else if (caretPosition<text.length() || tmpChar!=0) {
 
-                        setCaretPosition(caretPosition+1);
+                        int codepointSize = isHighSurrogate(text.charAt(caretPosition)) ? 2 : 1;
+
+                        setCaretPosition(caretPosition + codepointSize);
                         return true;
                     }
                     else {
                         return !keyEvent.justPressedAction(Canvas.RIGHT);
                     }
-
                 }
                 else if (keyEvent.justPressedAction(Canvas.FIRE)) {
 
@@ -498,9 +518,7 @@ public abstract class TextComponent extends Component implements ActionListener,
                     // return false if we hit a letter!
                     return false;
                 }
-
             }
-
             return true;
         }
 
@@ -534,6 +552,10 @@ public abstract class TextComponent extends Component implements ActionListener,
          * @see javax.swing.text.JTextComponent#setCaretPosition(int) JTextComponent.setCaretPosition
          */
         public void setCaretPosition(int a) {
+            if (a != 0 && isHighSurrogate(text.charAt(a - 1))) {
+                throw new IllegalArgumentException("can not put caret in the middle of SurrogatePair " + a);
+            }
+
             int old = caretPosition;
             caretPosition = a;
             if (old!=caretPosition && caretListener!=null) {
@@ -660,7 +682,6 @@ public abstract class TextComponent extends Component implements ActionListener,
 		repaint();
 	}
 
-
 	public void focusGained() {
                 super.focusGained();
 		showCaret = true;
@@ -696,7 +717,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                 if (!Graphics2D.isTransparent( getForeground() )) {
                     w.getDesktopPane().animateComponent(this);
                 }
-
 	}
 
         public static ChangeListener staticFocusListener;
@@ -774,7 +794,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                 else {
                     setMode(MODE_abc);
                 }
-
 	}
 
 	public int getConstraints() {
@@ -851,7 +870,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                 }
         }
 
-
         // Crazy binary search!
         public static int searchStringCharOffset(String text, Font font,int xPixelOffset) {
 
@@ -861,21 +879,33 @@ public abstract class TextComponent extends Component implements ActionListener,
                 while (first < upto) {
                     mid = (first + upto) / 2;
 
-                    int charPos1 = font.getWidth(text.substring(0,mid));
-                    int charPos2 = charPos1 + font.getWidth(text.substring(mid,mid+1));
+                    // if we stopped in the middle of the unicode-16 surrogate pair
+                    if (mid > 0 && isHighSurrogate(text.charAt(mid - 1))) {
+                        mid--;
+                    }
+
+                    int charPos1 = font.getWidth(text.substring(0, mid));
+                    int sizeOfNextCodepoint = isHighSurrogate(text.charAt(mid)) ? 2 : 1;
+                    int charPos2 = charPos1 + font.getWidth(text.substring(mid,mid + sizeOfNextCodepoint));
 
                     if (xPixelOffset<charPos1) {
                         upto = mid;
                     }
                     else if (xPixelOffset>charPos2) {
-                        first = mid + 1;
+                        first = mid + sizeOfNextCodepoint;
                     }
                     else {
                         break;
                     }
                 }
                 return mid;
+        }
 
+        /**
+         * @see Character#isHighSurrogate(char)
+         */
+        public static boolean isHighSurrogate(char var0) {
+            return var0 >= '\ud800' && var0 < '\udc00';
         }
 
         public void setValue(Object obj) {
