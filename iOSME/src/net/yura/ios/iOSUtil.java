@@ -63,12 +63,26 @@ public class iOSUtil {
         if (str.isEmpty()) {
             return NSString.string();
         }
-        // ios does not like (throws exception on some devices) strings ending in a HighSurrogate, so we strip it
-        // org.moe.natj.objc.ObjCException: *** -[NSPlaceholderString initWithString:]: nil argument
-        if (Character.isHighSurrogate(str.charAt(str.length() - 1))) {
-            str = str.substring(0, str.length() - 1);
+
+        try {
+            return NSString.stringWithString(str);
         }
-        return NSString.stringWithString(str);
+        catch (RuntimeException ex) {
+            // ios does not like (throws exception on some devices) strings with misplaced HighSurrogate
+            // org.moe.natj.objc.ObjCException: *** -[NSPlaceholderString initWithString:]: nil argument
+            // this can happen when we are inserting text and we send the high surrogate first as a key event.
+            System.err.println("error in toNSString >" + str + "< length=" + str.length() + " chars=" + escapeUnicode(str));
+            throw ex;
+        }
+    }
+
+    private static String escapeUnicode(String text) {
+        final StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            out.append("\\u").append(String.format("%04x", (int)ch));
+        }
+        return out.toString();
     }
 
     public static Locale toLocale(NSLocale iOSlocale) {

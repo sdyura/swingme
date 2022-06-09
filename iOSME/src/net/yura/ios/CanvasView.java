@@ -212,6 +212,12 @@ public class CanvasView extends UIView implements UIKeyInput {
     @Override
     public void insertText(String text) {
         for (int c = 0; c < text.length(); c++) {
+            //if (Character.isLowSurrogate(text.charAt(c))) {
+            //    // the code point was returned at the High Surrogate
+            //    continue;
+            //}
+            //int codePoint = text.codePointAt(c);
+
             canvas.fireKeyPressedReleased(text.charAt(c));
         }
     }

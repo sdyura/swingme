@@ -203,24 +203,9 @@ public final class Font {
 			return 0;
 		}
 
-		try {
-			NSString string = iOSUtil.toNSString(str);
-			CGSize size = string.sizeWithAttributes(getAsNSDictionary());
-			return (int) size.width();
-		}
-		catch (RuntimeException ex) {
-			System.err.println("error getting width of string >" + str + "< length="+str.length() + " chars=" + escapeUnicode(str));
-			throw ex;
-		}
-	}
-
-	private static String escapeUnicode(String text) {
-		final StringBuilder out = new StringBuilder();
-		for (int i = 0; i < text.length(); i++) {
-			char ch = text.charAt(i);
-			out.append("\\u").append(String.format("%04x", (int)ch));
-		}
-		return out.toString();
+                NSString string = iOSUtil.toNSString(str);
+                CGSize size = string.sizeWithAttributes(getAsNSDictionary());
+                return (int) size.width();
 	}
 
 	public NSDictionary<String, ?> getAsNSDictionary() {
