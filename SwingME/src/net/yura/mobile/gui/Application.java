@@ -176,18 +176,23 @@ public abstract class Application extends MIDlet {
         }
     }
 
-    public static void openURL(String url) {
+    /**
+     * @return true for success
+     */
+    public static boolean openURL(String url) {
         try {
             Application application = getInstance();
             // midlet is null if the app is shutting down
             if (application != null) {
                 application.platformRequest(url);
+                return true;
             }
         }
         catch (Exception e) {
             //#debug warn
             Logger.warn("can not open url: " + url, e);
         }
+        return false;
     }
 
     public static void vibration(int duration) {
