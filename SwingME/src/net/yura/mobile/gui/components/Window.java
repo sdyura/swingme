@@ -91,7 +91,7 @@ public class Window extends Panel {
 
                 // on android this call can return null even if there are components to focus
                 // as on android no components are focused by defualt
-                if (!DesktopPane.getDesktopPane().DEFAULT_NO_FOCUS) {
+                if (!getDesktopPane().DEFAULT_NO_FOCUS) {
                     breakOutAction(null,Canvas.DOWN,false,false);
                 }
             }
