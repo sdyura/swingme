@@ -19,7 +19,7 @@
     <bind style="tooltip" key="ToolTip"/>
 
     <style id="button">
-      <insets top="5" left="5" bottom="5" right="5"/>
+      <insets top="5" left="10" bottom="5" right="10"/>
       <state>
         <imagePainter path="/iosmeimg/button.png" sourceInsets="12 10 11 10" paintCenter="false"/>
         <color type="BORDERFILL" value="#d6d6d6"/>
@@ -34,6 +34,23 @@
       </state>
     </style>
     <bind style="button" key="Button"/>
+
+    <style id="smallButton">
+        <insets top="5" left="5" bottom="5" right="5"/>
+        <state>
+            <imagePainter path="/iosmeimg/button.png" sourceInsets="12 10 11 10" paintCenter="false"/>
+            <color type="BORDERFILL" value="#d6d6d6"/>
+            <color type="FOREGROUND" value="#000000"/>
+        </state>
+        <state value="FOCUSED">				<!-- top, left, bottom, right -->
+            <imagePainter path="/iosmeimg/button_focus.png" sourceInsets="12 10 11 10" paintCenter="false"/>
+            <color type="BORDERFILL" value="#8f9dac"/>
+        </state>
+        <state value="DISABLED">
+            <color type="FOREGROUND" value="#808080"/>
+        </state>
+    </style>
+    <bind style="smallButton" key="SmallButton"/>
 
     <style id="text">
       <insets top="3" left="6" bottom="3" right="6"/>
