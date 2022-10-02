@@ -11,6 +11,7 @@ import net.yura.mobile.gui.border.CompoundBorder;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.LineBorder;
 import net.yura.mobile.gui.border.MatteBorder;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.LookAndFeel;
 import net.yura.mobile.gui.plaf.MetalScrollBar;
 import net.yura.mobile.gui.plaf.Style;
@@ -171,14 +172,25 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         disabledBorderSettings.addElement(new NimbusBorderSetting(color18, color18, 1, 3, 1));
         disabledBorderSettings.addElement(new NimbusBorderSetting(color19, color20, 1, 2, 0.65));
 
-        setUIDefault("Button.border",new NimbusBorder(defaultBorderSettings));
-        setUIDefault("Button.background",noColor);
+        setUIDefault("SmallButton.border",new NimbusBorder(defaultBorderSettings));
+        setUIDefault("SmallButton.background",noColor);
+        setUIDefault("SmallButton[focused].border",new NimbusBorder(focusedBorderSettings));
+        setUIDefault("SmallButton[selected].border",new NimbusBorder(selectedBorderSettings));
+        setUIDefault("SmallButton[selected].foreground",uiSettings.get("nimbusSelectedText"));
+        setUIDefault("SmallButton[focused+selected].foreground",uiSettings.get("nimbusSelectedText"));
+        setUIDefault("SmallButton[disabled].border",new NimbusBorder(disabledBorderSettings));
+        setUIDefault("SmallButton[disabled].foreground",uiSettings.get("inactiveCaption"));
 
-        setUIDefault("Button[focused].border",new NimbusBorder(focusedBorderSettings));
-        setUIDefault("Button[selected].border",new NimbusBorder(selectedBorderSettings));
+
+        int paddingX = XULLoader.adjustSizeToDensity(10);
+        int paddingY = XULLoader.adjustSizeToDensity(2);
+        setUIDefault("Button.border",new NimbusBorder(defaultBorderSettings, 0, 0, paddingX, paddingY));
+        setUIDefault("Button.background",noColor);
+        setUIDefault("Button[focused].border",new NimbusBorder(focusedBorderSettings, 0, 0, paddingX, paddingY));
+        setUIDefault("Button[selected].border",new NimbusBorder(selectedBorderSettings, 0, 0, paddingX, paddingY));
         setUIDefault("Button[selected].foreground",uiSettings.get("nimbusSelectedText"));
         setUIDefault("Button[focused+selected].foreground",uiSettings.get("nimbusSelectedText"));
-        setUIDefault("Button[disabled].border",new NimbusBorder(disabledBorderSettings));
+        setUIDefault("Button[disabled].border",new NimbusBorder(disabledBorderSettings, 0, 0, paddingX, paddingY));
         setUIDefault("Button[disabled].foreground",uiSettings.get("inactiveCaption"));
 
         // ICON BUTTON SETTINGS

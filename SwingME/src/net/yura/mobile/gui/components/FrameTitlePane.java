@@ -99,6 +99,7 @@ public class FrameTitlePane extends Panel implements ActionListener {
                 }
             }
             Button b = new Button(icon);
+            b.setName("SmallButton");
             b.addActionListener(this);
             b.setActionCommand(action);
 
