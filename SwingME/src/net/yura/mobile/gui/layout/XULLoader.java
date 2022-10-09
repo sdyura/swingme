@@ -718,7 +718,6 @@ public class XULLoader {
     public void readLabel(KXmlParser parser, Label label,Hashtable properties) {
             String labelText = null;
             boolean i18n = false;
-            Font font = null;
 
             int count = parser.getAttributeCount();
             for (int c=0;c<count;c++) {
@@ -736,11 +735,11 @@ public class XULLoader {
                     label.setIcon( loadIcon(value) );
                 }
                 else if ("alignment".equals(key)) {
-                	int pos = position(value, true);
+                    int pos = position(value, true);
                     label.setHorizontalAlignment(pos);
                 }
                 else if ("font".equals(key)) {
-                    font = getFont(value);
+                    label.setFont(getFont(value));
                 }
             }
 
@@ -770,9 +769,6 @@ public class XULLoader {
 
             if (labelText != null) {
                 label.setText( getPropertyText(labelText,i18n) );
-            }
-            if (font != null) {
-                label.setFont(font);
             }
     }
 
