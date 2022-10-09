@@ -397,6 +397,11 @@ public class XULLoader {
         else if (name.equals("progressbar")) {
             ProgressBar progress = (ProgressBar)newComponent(ProgressBar.class,properties);
 
+            Object indeterminate = properties.get("indeterminate");
+            if (indeterminate != null) {
+                progress.setIndeterminate("true".equals(indeterminate));
+            }
+
             return readUIObject(parser, progress,listener,properties);
         }
         else if (name.equals("spinbox")) {
@@ -509,9 +514,9 @@ public class XULLoader {
         else if (name.equals("label")) {
             Label label = (Label)newComponent(Label.class,properties);
 
-            readLabel(parser,label,properties);
+            readLabel(parser, label, properties);
 
-            return readUIObject(parser, label,listener,properties);
+            return readUIObject(parser, label, listener, properties);
         }
         else if (name.equals("menubar")) {
             MenuBar menubar = (MenuBar)newComponent(MenuBar.class,properties);
@@ -680,7 +685,7 @@ public class XULLoader {
                 button.setRolloverIcon( loadIcon( rolloverIcon ) );
             }
 
-            readLabel(parser, button,properties);
+            readLabel(parser, button, properties);
     }
 
 
@@ -713,6 +718,7 @@ public class XULLoader {
     public void readLabel(KXmlParser parser, Label label,Hashtable properties) {
             String labelText = null;
             boolean i18n = false;
+            Font font = null;
 
             int count = parser.getAttributeCount();
             for (int c=0;c<count;c++) {
@@ -732,6 +738,9 @@ public class XULLoader {
                 else if ("alignment".equals(key)) {
                 	int pos = position(value, true);
                     label.setHorizontalAlignment(pos);
+                }
+                else if ("font".equals(key)) {
+                    font = getFont(value);
                 }
             }
 
@@ -761,6 +770,9 @@ public class XULLoader {
 
             if (labelText != null) {
                 label.setText( getPropertyText(labelText,i18n) );
+            }
+            if (font != null) {
+                label.setFont(font);
             }
     }
 
@@ -877,32 +889,7 @@ public class XULLoader {
                     }
                 }
                 else if ("font".equals(key)) {
-
-                    String name = null;
-                    boolean bold = false; boolean italic = false;
-                    int size = 0;
-                    String[] st = StringUtil.split(value,' ');
-                    for (int i=0;i<st.length;i++) {
-                            String token = st[i];
-                            if ("bold".equalsIgnoreCase(token)) { bold = true; }
-                            else if ("italic".equalsIgnoreCase(token)) { italic = true; }
-                            else {
-                                    try {
-                                            size = -Integer.parseInt(token);
-                                    } catch (NumberFormatException nfe) {
-                                        if ("SMALL".equals(token) || "MEDIUM".equals(token) || "LARGE".equals(token)) {
-                                            size = SynthLookAndFeel.getFontSize(token);
-                                        }
-                                        else {
-                                            name = (name == null) ? token : (name + ' ' + token);
-                                        }
-                                    }
-                            }
-                    }
-
-                    font=new Font(SynthLookAndFeel.getFontName(name),
-                            (bold ? javax.microedition.lcdui.Font.STYLE_BOLD : 0) | (italic ? javax.microedition.lcdui.Font.STYLE_ITALIC : 0),
-                            size==0?javax.microedition.lcdui.Font.SIZE_MEDIUM:size);
+                    font = getFont(value);
                 }
             }
 
@@ -929,7 +916,7 @@ public class XULLoader {
                 }
             }
             
-            if (font!=null) {
+            if (font != null) {
                 if (text instanceof TextComponent) {
                     ((TextComponent)text).setFont(font);
                 }
@@ -960,6 +947,34 @@ public class XULLoader {
                     pane.setParagraphAttributes(0, pane.getText().length(), style);
                 }
             }
+    }
+
+    private static Font getFont(String value) {
+        String name = null;
+        boolean bold = false; boolean italic = false;
+        int size = 0;
+        String[] st = StringUtil.split(value,' ');
+        for (int i = 0; i < st.length; i++) {
+            String token = st[i];
+            if ("bold".equalsIgnoreCase(token)) { bold = true; }
+            else if ("italic".equalsIgnoreCase(token)) { italic = true; }
+            else {
+                try {
+                    size = -Integer.parseInt(token);
+                } catch (NumberFormatException nfe) {
+                    if ("SMALL".equals(token) || "MEDIUM".equals(token) || "LARGE".equals(token)) {
+                        size = SynthLookAndFeel.getFontSize(token);
+                    }
+                    else {
+                        name = (name == null) ? token : (name + ' ' + token);
+                    }
+                }
+            }
+        }
+
+        return new Font(SynthLookAndFeel.getFontName(name),
+                (bold ? javax.microedition.lcdui.Font.STYLE_BOLD : 0) | (italic ? javax.microedition.lcdui.Font.STYLE_ITALIC : 0),
+                size == 0 ? javax.microedition.lcdui.Font.SIZE_MEDIUM : size);
     }
 
     private void readOption(KXmlParser parser, Option op) {

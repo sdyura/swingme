@@ -151,7 +151,7 @@ public class Label extends Component {
 //            }
 
             // calling setText causes thing like spinner that throw in the setText to stop working
-            string = drawString; // dont want to recalc everything twice
+            setText(drawString); // dont want to recalc everything twice
             setIcon(image);
             setToolTipText(tip);
         }
@@ -395,7 +395,6 @@ public class Label extends Component {
 			y = (height - combinedheight) -padding;
 		}
 
-
 		if (iconWidth>0) {
 
 			int ix=x;
@@ -404,23 +403,19 @@ public class Label extends Component {
 			if ((textPosition & Graphics.HCENTER) != 0) {
 
 				ix = x + (combinedwidth - iconWidth)/2;
-
 			}
 			else if ((textPosition & Graphics.LEFT) != 0 && font!=null && drawString!=null) {
 
 				ix = x + font.getWidth(drawString)+gap;
-
 			}
 
 			if ((textPosition & Graphics.VCENTER) != 0 || (textPosition & Graphics.RIGHT) != 0 || (textPosition & Graphics.LEFT) != 0 ) {
 
 				iy = y + (combinedheight - getIconHeight())/2;
-
 			}
 			else if ((textPosition & Graphics.TOP) != 0 && font!=null && drawString!=null) {
 
 				iy = y + font.getHeight()+gap;
-
 			}
 
 			paintIcon( g, ix, iy  );
@@ -434,37 +429,30 @@ public class Label extends Component {
 			if ((textPosition & Graphics.HCENTER) != 0) {
 
 				tx = x + (combinedwidth - font.getWidth(drawString))/2;
-
 			}
 			else if ((textPosition & Graphics.RIGHT) != 0 && iconWidth>0) {
 
 				tx = x + iconWidth+gap;
-
 			}
 
 			if ((textPosition & Graphics.VCENTER) != 0) {
 
 				ty = y + (combinedheight - font.getHeight())/2;
-
 			}
 			else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth>0) {
 
 				ty = y + getIconHeight()+gap;
-
 			}
-
 
 			g.setColor( getForeground() );
                         g.setFont(font);
 			g.drawString( drawString, tx,ty );
 		}
-
 	}
 
         protected void paintIcon(Graphics2D g, int x, int y) {
             getIcon().paintIcon(this, g, x, y);
         }
-
 
         public void updateUI() {
             super.updateUI();
