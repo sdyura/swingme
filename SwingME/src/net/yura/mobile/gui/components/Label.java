@@ -66,10 +66,6 @@ public class Label extends Component {
                 textPosition = Graphics.VCENTER | Graphics.RIGHT;
 	}
 
-        protected boolean getDefaultEnabled() {
-            return false;
-        }
-
         /**
          * @param icon The image to be displayed by the label
          * @see javax.swing.JLabel#JLabel(javax.swing.Icon) JLabel.JLabel
@@ -90,6 +86,14 @@ public class Label extends Component {
                 setIcon(icon);
         }
 
+        protected String getDefaultName() {
+            return "Label";
+        }
+
+        protected boolean getDefaultEnabled() {
+            return false;
+        }
+
         /**
          * @see TextComponent#setMargin(int)
          * @see javax.swing.AbstractButton#setMargin(java.awt.Insets) AbstractButton.setMargin
@@ -107,177 +111,6 @@ public class Label extends Component {
             return padding;
         }
 
-	protected void workoutMinimumSize() {
-
-		int w = getCombinedWidth();
-		int h = getCombinedHeight();
-
-		if (w==0 && h==0) {
-			width=0;
-			height=0;
-		}
-		else {
-                    width = w + (padding*2);
-                    height = h + (padding*2);
-
-                    int max = getMaxWidth();
-                    if (width > max) {
-                        width = max;
-                    }
-		}
-
-	}
-
-	public void paintComponent(Graphics2D g) {
-
-		int x=padding;
-		int y=padding;
-                int iconWidth = getIconWidth();
-
-                String drawString = this.string;
-                if ("".equals(drawString)) { drawString=null; } // when you draw, null or empty string are the same thing
-                
-		int combinedwidth = getCombinedWidth();
-
-                if (font!=null && drawString!=null && combinedwidth > width-(padding*2)) {
-                    combinedwidth = width-(padding*2);
-                    int w = ((((textPosition & Graphics.HCENTER) == 0) && iconWidth>0)?(combinedwidth-iconWidth-gap):combinedwidth) - font.getWidth(extension);
-                    int a = TextArea.searchStringCharOffset(drawString, font, w);
-                    drawString = drawString.substring(0, a)+extension;
-                }
-
-		int combinedheight = getCombinedHeight();
-
-		if ((alignment & Graphics.HCENTER) != 0) {
-			x = (width - combinedwidth)/2;
-		}
-		else if ((alignment & Graphics.RIGHT) != 0) {
-			x = (width - combinedwidth) -padding;
-		}
-
-		if ((alignment & Graphics.VCENTER) != 0) {
-			y = (height - combinedheight)/2;
-		}
-		else if ((alignment & Graphics.BOTTOM) != 0) {
-			y = (height - combinedheight) -padding;
-		}
-
-
-		if (iconWidth>0) {
-
-			int ix=x;
-			int iy=y;
-
-			if ((textPosition & Graphics.HCENTER) != 0) {
-
-				ix = x + (combinedwidth - iconWidth)/2;
-
-			}
-			else if ((textPosition & Graphics.LEFT) != 0 && font!=null && drawString!=null) {
-
-				ix = x + font.getWidth(drawString)+gap;
-
-			}
-
-			if ((textPosition & Graphics.VCENTER) != 0 || (textPosition & Graphics.RIGHT) != 0 || (textPosition & Graphics.LEFT) != 0 ) {
-
-				iy = y + (combinedheight - getIconHeight())/2;
-
-			}
-			else if ((textPosition & Graphics.TOP) != 0 && font!=null && drawString!=null) {
-
-				iy = y + font.getHeight()+gap;
-
-			}
-
-			paintIcon( g, ix, iy  );
-		}
-
-		if (font!=null && drawString!=null) {
-
-			int tx = x;
-			int ty = y;
-
-			if ((textPosition & Graphics.HCENTER) != 0) {
-
-				tx = x + (combinedwidth - font.getWidth(drawString))/2;
-
-			}
-			else if ((textPosition & Graphics.RIGHT) != 0 && iconWidth>0) {
-
-				tx = x + iconWidth+gap;
-
-			}
-
-			if ((textPosition & Graphics.VCENTER) != 0) {
-
-				ty = y + (combinedheight - font.getHeight())/2;
-
-			}
-			else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth>0) {
-
-				ty = y + getIconHeight()+gap;
-
-			}
-
-
-			g.setColor( getForeground() );
-                        g.setFont(font);
-			g.drawString( drawString, tx,ty );
-		}
-
-	}
-
-        protected void paintIcon(Graphics2D g, int x, int y) {
-            getIcon().paintIcon(this, g, x, y);
-        }
-
-	protected int getCombinedWidth() {
-            return getCombinedWidth(string,getIconWidth());
-	}
-
-        protected int getCombinedWidth(String string,int iconWidth) {
-            	int fw = (font!=null&&string!=null)?font.getWidth(string):0;
-		if ((textPosition & Graphics.HCENTER) != 0) {
-			if (iconWidth<=0 && font == null) return 0;
-			if (iconWidth>0) {
-				return (iconWidth > fw)?iconWidth:fw;
-			}
-			return fw;
-		}
-		else {
-			if (iconWidth>0) { fw=    ((fw==0)?0:gap)     +fw+iconWidth; }
-			return fw;
-		}
-        }
-
-        protected int getCombinedHeight() {
-            return getCombinedHeight(getIconHeight());
-        }
-
-	protected int getCombinedHeight(int iconHeight) {
-
-            // how to work out height based on Text Position
-            //  M=Max S=Sum
-
-            //    M--S--M
-            //    M--M--M
-            //    M--S--M
-
-		int fw = (font!=null && !"".equals(string) && string != null)?font.getHeight():0;
-		if ((textPosition & Graphics.VCENTER)!= 0 || ((textPosition & Graphics.RIGHT)!= 0) || ((textPosition & Graphics.LEFT)!= 0) ) {
-			if (iconHeight<=0 && font == null) return 0;
-			if (iconHeight>0) {
-				return (iconHeight > fw)?iconHeight:fw;
-			}
-			return fw;
-		}
-                else { // only add if HCENTER AND (TOP OR BOTTOM)
-			if (iconHeight>0) { fw=    ((fw==0)?0:gap)     +fw+iconHeight; }
-			return fw;
-		}
-	}
-
         /**
          * @param a The text of the label
          * @see javax.swing.JLabel#setText(java.lang.String) JLabel.setText
@@ -291,6 +124,38 @@ public class Label extends Component {
             }
 	}
 
+        public void setValue(Object obj) {
+
+            String drawString=null;
+            Icon image=null;
+            String tip=null;
+
+            if (obj instanceof Option) {
+                Option option = ((Option)obj);
+                drawString = option.getValue();
+                image = option.getIcon();
+                tip = option.getToolTip();
+            }
+            else if (obj!=null) {
+                drawString = String.valueOf(obj);
+            }
+
+//            if (drawString!=null) {
+//                int a = getCombinedWidth(drawString, image!=null?image.getWidth():0);
+//                int w = getMaxTextWidth();
+//
+//                if (a > w) {
+//                    int maxCharacters = Math.min((w/getFont().getWidth('0')),drawString.length());
+//                    drawString = drawString.substring(0, maxCharacters) + extension;
+//                }
+//            }
+
+            // calling setText causes thing like spinner that throw in the setText to stop working
+            string = drawString; // dont want to recalc everything twice
+            setIcon(image);
+            setToolTipText(tip);
+        }
+        
         /**
          * @return The text of the label
          * @see javax.swing.JLabel#getText() JLabel.getText
@@ -408,60 +273,83 @@ public class Label extends Component {
             return ((alignment&Graphics.TOP)!=0?Graphics.TOP:((alignment&Graphics.BOTTOM)!=0?Graphics.BOTTOM:Graphics.VCENTER));
         }
 
-        public void setValue(Object obj) {
+	protected void workoutMinimumSize() {
 
-            String drawString=null;
-            Icon image=null;
-            String tip=null;
+		int w = getCombinedWidth();
+		int h = getCombinedHeight();
 
-            if (obj instanceof Option) {
-                Option option = ((Option)obj);
-                drawString = option.getValue();
-                image = option.getIcon();
-                tip = option.getToolTip();
-            }
-            else if (obj!=null) {
-                drawString = String.valueOf(obj);
-            }
+		if (w==0 && h==0) {
+			width=0;
+			height=0;
+		}
+		else {
+                    width = w + (padding*2);
+                    height = h + (padding*2);
 
-//            if (drawString!=null) {
-//                int a = getCombinedWidth(drawString, image!=null?image.getWidth():0);
-//                int w = getMaxTextWidth();
-//
-//                if (a > w) {
-//                    int maxCharacters = Math.min((w/getFont().getWidth('0')),drawString.length());
-//                    drawString = drawString.substring(0, maxCharacters) + extension;
-//                }
-//            }
+                    int max = getMaxWidth();
+                    if (width > max) {
+                        width = max;
+                    }
+		}
+	}
 
-            // calling setText causes thing like spinner that throw in the setText to stop working
-            string = drawString; // dont want to recalc everything twice
-            setIcon(image);
-            setToolTipText(tip);
-        }
-
+        /**
+         * @see javax.swing.JComponent#getMaximumSize() JComponent.getMaximumSize
+         */
         public int getMaxWidth() {
-
             // if the width has not been set yet
             // we will assume as can take the default amount
-
             Border b = getInsets();
-
             int resonableTextLength = getDesktopPane().getWidth() - ( b.getLeft()+b.getRight() );
             int minimumIconWidth = getIconWidth() + padding *2;
-
             return Math.max(resonableTextLength,minimumIconWidth);
-
         }
 
-        public void updateUI() {
-            super.updateUI();
-            font = theme.getFont(Style.ALL);
-            Integer iconTextGap = (Integer)theme.getProperty("iconTextGap", Style.ALL);
-            if (iconTextGap!=null) {
-                gap = iconTextGap.intValue();
-            }
+	protected int getCombinedWidth() {
+            return getCombinedWidth(string,getIconWidth());
+	}
+
+        protected int getCombinedWidth(String string,int iconWidth) {
+            	int fw = (font!=null&&string!=null)?font.getWidth(string):0;
+		if ((textPosition & Graphics.HCENTER) != 0) {
+			if (iconWidth<=0 && font == null) return 0;
+			if (iconWidth>0) {
+				return (iconWidth > fw)?iconWidth:fw;
+			}
+			return fw;
+		}
+		else {
+			if (iconWidth>0) { fw=    ((fw==0)?0:gap)     +fw+iconWidth; }
+			return fw;
+		}
         }
+
+        protected int getCombinedHeight() {
+            return getCombinedHeight(getIconHeight());
+        }
+
+	protected int getCombinedHeight(int iconHeight) {
+
+            // how to work out height based on Text Position
+            //  M=Max S=Sum
+
+            //    M--S--M
+            //    M--M--M
+            //    M--S--M
+
+		int fw = (font!=null && !"".equals(string) && string != null)?font.getHeight():0;
+		if ((textPosition & Graphics.VCENTER)!= 0 || ((textPosition & Graphics.RIGHT)!= 0) || ((textPosition & Graphics.LEFT)!= 0) ) {
+			if (iconHeight<=0 && font == null) return 0;
+			if (iconHeight>0) {
+				return (iconHeight > fw)?iconHeight:fw;
+			}
+			return fw;
+		}
+                else { // only add if HCENTER AND (TOP OR BOTTOM)
+			if (iconHeight>0) { fw=    ((fw==0)?0:gap)     +fw+iconHeight; }
+			return fw;
+		}
+	}
 
         private int getIconWidth() {
             Icon icon = getIcon();
@@ -473,8 +361,118 @@ public class Label extends Component {
             return icon!=null?icon.getIconHeight():0;
         }
 
-        protected String getDefaultName() {
-            return "Label";
+	public void paintComponent(Graphics2D g) {
+
+		int x=padding;
+		int y=padding;
+                int iconWidth = getIconWidth();
+
+                String drawString = this.string;
+                if ("".equals(drawString)) { drawString=null; } // when you draw, null or empty string are the same thing
+                
+		int combinedwidth = getCombinedWidth();
+
+                if (font!=null && drawString!=null && combinedwidth > width-(padding*2)) {
+                    combinedwidth = width-(padding*2);
+                    int w = ((((textPosition & Graphics.HCENTER) == 0) && iconWidth>0)?(combinedwidth-iconWidth-gap):combinedwidth) - font.getWidth(extension);
+                    int a = TextArea.searchStringCharOffset(drawString, font, w);
+                    drawString = drawString.substring(0, a)+extension;
+                }
+
+		int combinedheight = getCombinedHeight();
+
+		if ((alignment & Graphics.HCENTER) != 0) {
+			x = (width - combinedwidth)/2;
+		}
+		else if ((alignment & Graphics.RIGHT) != 0) {
+			x = (width - combinedwidth) -padding;
+		}
+
+		if ((alignment & Graphics.VCENTER) != 0) {
+			y = (height - combinedheight)/2;
+		}
+		else if ((alignment & Graphics.BOTTOM) != 0) {
+			y = (height - combinedheight) -padding;
+		}
+
+
+		if (iconWidth>0) {
+
+			int ix=x;
+			int iy=y;
+
+			if ((textPosition & Graphics.HCENTER) != 0) {
+
+				ix = x + (combinedwidth - iconWidth)/2;
+
+			}
+			else if ((textPosition & Graphics.LEFT) != 0 && font!=null && drawString!=null) {
+
+				ix = x + font.getWidth(drawString)+gap;
+
+			}
+
+			if ((textPosition & Graphics.VCENTER) != 0 || (textPosition & Graphics.RIGHT) != 0 || (textPosition & Graphics.LEFT) != 0 ) {
+
+				iy = y + (combinedheight - getIconHeight())/2;
+
+			}
+			else if ((textPosition & Graphics.TOP) != 0 && font!=null && drawString!=null) {
+
+				iy = y + font.getHeight()+gap;
+
+			}
+
+			paintIcon( g, ix, iy  );
+		}
+
+		if (font!=null && drawString!=null) {
+
+			int tx = x;
+			int ty = y;
+
+			if ((textPosition & Graphics.HCENTER) != 0) {
+
+				tx = x + (combinedwidth - font.getWidth(drawString))/2;
+
+			}
+			else if ((textPosition & Graphics.RIGHT) != 0 && iconWidth>0) {
+
+				tx = x + iconWidth+gap;
+
+			}
+
+			if ((textPosition & Graphics.VCENTER) != 0) {
+
+				ty = y + (combinedheight - font.getHeight())/2;
+
+			}
+			else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth>0) {
+
+				ty = y + getIconHeight()+gap;
+
+			}
+
+
+			g.setColor( getForeground() );
+                        g.setFont(font);
+			g.drawString( drawString, tx,ty );
+		}
+
+	}
+
+        protected void paintIcon(Graphics2D g, int x, int y) {
+            getIcon().paintIcon(this, g, x, y);
+        }
+
+
+        public void updateUI() {
+            super.updateUI();
+            font = theme.getFont(Style.ALL);
+            Integer iconTextGap = (Integer)theme.getProperty("iconTextGap", Style.ALL);
+            if (iconTextGap!=null) {
+                gap = iconTextGap.intValue();
+            }
         }
 
         //#mdebug debug
@@ -482,5 +480,4 @@ public class Label extends Component {
             return super.toString() +"("+string+")";
         }
         //#enddebug
-
 }
