@@ -33,6 +33,9 @@ import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 
 /**
+ * Even though this class extends Button, do NOT use methods {@link #setText(String)} or {@link #setIcon(Icon)}
+ * use {@link #setValue(Object)} instead
+ *
  * @author Yura Mamyrin
  * @see javax.swing.JSpinner
  */
@@ -346,17 +349,6 @@ public class Spinner extends Label {
 	    repaint();
 	}
 */
-
-	//#mdebug debug
-	/**
-	 * This throws an IllegalArgumentException and you should use the
-	 * setIndex method instead
-	 */
-	public void setText(String a) {
-		throw new IllegalArgumentException();
-	}
-        //#enddebug
-
         public String getDefaultName() {
             return "Spinner";
         }
@@ -468,7 +460,6 @@ public class Spinner extends Label {
                 chl.changeEvent(this,index);
             }
             repaint();
-
         }
 
 	/**

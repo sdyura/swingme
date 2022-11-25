@@ -30,6 +30,9 @@ import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.util.Option;
 
 /**
+ * Even though this class extends Button, do NOT use methods {@link #setText(String)} or {@link #setIcon(Icon)}
+ * use {@link #setSelectedItem(Object)} and {@link #setSelectedIndex(int)} instead
+ *
  * @author Yura Mamyrin
  * @see javax.swing.JComboBox
  */
@@ -352,14 +355,6 @@ public class ComboBox extends Button implements ActionListener{
 	public Object getSelectedItem() {
             int index = getSelectedIndex();
             return index==-1?null:list.getElementAt(index);
-	}
-        
-	/**
-	 * This throws an IllegalArgumentException and you should use the
-	 * setIndex method instead
-	 */
-	public void setText(String a) {
-            throw new IllegalArgumentException();
 	}
 
 	public void setScrollMode(int m) {

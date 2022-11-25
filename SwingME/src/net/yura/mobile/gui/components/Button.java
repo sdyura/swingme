@@ -419,6 +419,7 @@ public class Button extends Label implements ActionListener {
          * On Android and blackberry nothing special will be done with this button
          * </p>
          * @see javax.swing.AbstractButton#setMnemonic(int) AbstractButton.setMnemonic
+         * @see javax.swing.JLabel#setDisplayedMnemonic(int)
          *
          * @see net.yura.mobile.gui.KeyEvent#KEY_MENU
          * @see net.yura.mobile.gui.KeyEvent#KEY_END

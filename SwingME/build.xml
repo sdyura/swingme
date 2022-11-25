@@ -2,7 +2,7 @@
 <!-- You may freely edit this file. See commented blocks below for -->
 <!-- some examples of how to customize the build. -->
 <!-- (If you delete it and reopen the project it will be recreated.) -->
-<project name="SwingME" default="jar" basedir=".">
+<project name="SwingME" default="demo" basedir=".">
     <description>Builds, tests, and runs the project .</description>
     <import file="nbproject/build-impl.xml"/>
 
@@ -12,6 +12,13 @@
     </target>
 
     <target name="demo" description="demo compile" depends="demo-setup">
+        <!--
+            if no special config is set, ant will try and use
+            /usr/local/opt/openjdk/bin/java
+        -->
+            <echo>Java/JVM version: ${ant.java.version}</echo>
+            <echo>Java/JVM detail version: ${java.version}</echo>
+
             <delete dir="build" includeemptydirs="true"/>
             <delete dir="dist" includeemptydirs="true"/>
 
