@@ -254,7 +254,7 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
   public void paint(java.awt.Graphics g) {
     Log.log(Log.DRAW_EVENTS, "AWT paint entered: " + g.getClipRect());
 
-      if (offScreenCache==null) {
+      if (offScreenCache == null || invalid) {
           update(g);
       }
       else {
@@ -263,7 +263,7 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
         //    (int) (size.width / scale), (int) (size.height / scale), this)) {
 
         // YURA for some crazy reason that makes no sense, this is a LOT faster on JavaSE Windows then what is above!
-        // even though really it is doing the sxact same thing!
+        // even though really it is doing the exact same thing!
         g.getClipBounds(clip);
         
         Graphics2D g2 = ((Graphics2D)g);
