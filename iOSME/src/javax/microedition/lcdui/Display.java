@@ -150,6 +150,8 @@ public class Display {
     }
 
     /**
+     * https://stackoverflow.com/questions/26455880/how-to-make-iphone-vibrate-using-swift
+     *
      * @return true if the vibrator can be controlled by the application and this display is in the foreground, false otherwise
      */
     public boolean vibrate(int duration) {

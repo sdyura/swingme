@@ -199,13 +199,7 @@ public class Image {
         //UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
         //CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
 
-        // we try and create a Context as close as we can to using UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
-        CGColorSpaceRef space = CoreGraphics.CGColorSpaceCreateDeviceRGB();
-        // min bytesPerRow is "width * (CoreGraphics.CGColorSpaceGetNumberOfComponents(space) + 1)" passing a value of 0 causes the value to be calculated automatically
-        CGContextRef context = CoreGraphics.CGBitmapContextCreate(null, width, height, 8, 0, space, CGBitmapInfo.ByteOrder32Little | CGImageAlphaInfo.PremultipliedFirst);
-        CoreGraphics.CGColorSpaceRelease(space);
-        CoreGraphics.CGContextTranslateCTM(context, 0, height);
-        CoreGraphics.CGContextScaleCTM(context, 1.0, -1.0);
+        CGContextRef context = threadsafeUIGraphicsBeginImageContext(width, height);
 
         //System.out.println("BitmapContext2 BitsPerPixel=" +CoreGraphics.CGBitmapContextGetBitsPerPixel(context) + " BitsPerComponent=" +CoreGraphics.CGBitmapContextGetBitsPerComponent(context) + " BytesPerRow=" +CoreGraphics.CGBitmapContextGetBytesPerRow(context) + " AlphaInfo=" +CoreGraphics.CGBitmapContextGetAlphaInfo(context) + " BitmapInfo=" +CoreGraphics.CGBitmapContextGetBitmapInfo(context));
 
@@ -215,6 +209,26 @@ public class Image {
         g.fillRect(0, 0, width, height);
 
         return new Image(context);
+    }
+
+    /**
+     * we can NEVER use {@link UIKit#UIGraphicsBeginImageContext(CGSize)} as it does not seem to be truly thread safe in MOE
+     */
+    private static CGContextRef threadsafeUIGraphicsBeginImageContext(int width, int height) {
+/*      // this does not work in some situations
+        return iOSUtil.callOnMainThread(() -> {
+            UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
+            return UIKit.UIGraphicsGetCurrentContext();
+        });
+*/
+        // we try and create a Context as close as we can to using UIKit.UIGraphicsBeginImageContext(new CGSize(width, height));
+        CGColorSpaceRef space = CoreGraphics.CGColorSpaceCreateDeviceRGB();
+        // min bytesPerRow is "width * (CoreGraphics.CGColorSpaceGetNumberOfComponents(space) + 1)" passing a value of 0 causes the value to be calculated automatically
+        CGContextRef context = CoreGraphics.CGBitmapContextCreate(null, width, height, 8, 0, space, CGBitmapInfo.ByteOrder32Little | CGImageAlphaInfo.PremultipliedFirst);
+        CoreGraphics.CGColorSpaceRelease(space);
+        CoreGraphics.CGContextTranslateCTM(context, 0, height);
+        CoreGraphics.CGContextScaleCTM(context, 1.0, -1.0);
+        return context;
     }
 
     public static final Image createRGBImage(int[] rgb, int width, int height, boolean processAlpha) {
@@ -319,14 +333,14 @@ public class Image {
     }
 
     private void releaseCGContext() {
-        CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
-        if (current == null || !current.getPeer().equals(context.getPeer())) {
-            UIKit.UIGraphicsPushContext(context);
-
-        }
-        UIKit.UIGraphicsEndImageContext(); // this seems to do the same as CGContextRelease, maybe it does something more
+        //CGContextRef current = UIKit.UIGraphicsGetCurrentContext();
+        //if (current == null || !current.getPeer().equals(context.getPeer())) {
+        //    UIKit.UIGraphicsPushContext(context);
+        //}
+        //UIKit.UIGraphicsEndImageContext(); // this seems to do the same as CGContextRelease, maybe it does something more
         // has the same effect on memory, and causes a crash if we call CGContextRelease after UIGraphicsEndImageContext
-        //CoreGraphics.CGContextRelease(context);
+
+        CoreGraphics.CGContextRelease(context);
         context = null;
     }
 
@@ -345,6 +359,11 @@ public class Image {
         //org.moe.GCUtil.gc(); // force anything still around to be GCed
     }
 
+    /**
+     * WARNING! do NOT try to log {@link #uiImage} from this method, it will crash MOE!
+     * WARNING! do NOT call {@link #toString()} from this method as that toStrings uiImage
+     * WARNING! do NOT try and call {@link #getWidth()} or {@link #getHeight()} either
+     */
     @Override
     protected void finalize() throws Throwable {
         if (context != null) {
@@ -383,13 +402,18 @@ public class Image {
             // if the image has already been loaded into the context, do nothing
             if (context == null) {
                 // load the current image into the context
-                UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
-                context = UIKit.UIGraphicsGetCurrentContext();
+
+                // this causes crashes when called from background threads if that thread finishes while the image has still not been GCed
+                //UIKit.UIGraphicsBeginImageContext(new CGSize(getWidth(), getHeight()));
+                //context = UIKit.UIGraphicsGetCurrentContext();
+                context = threadsafeUIGraphicsBeginImageContext(getWidth(), getHeight());
 
                 // this is needed for 9-patches to load correctly
                 CoreGraphics.CGContextSetInterpolationQuality(context, CGInterpolationQuality.None);
 
+                UIKit.UIGraphicsPushContext(context);
                 uiImage.drawAtPoint(CoreGraphics.CGPointZero());
+                UIKit.UIGraphicsPopContext();
             }
         }
 

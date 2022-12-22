@@ -105,6 +105,14 @@ public class iOSUtil {
             thing.run();
         }
         else {
+/*
+            Globals.dispatch_async(Globals.dispatch_get_main_queue(), new Globals.Block_dispatch_async() {
+                @Override
+                public void call_dispatch_async() {
+                    thing.run();
+                }
+            });
+*/
             NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
                 @Override
                 public void call_addOperationWithBlock() {

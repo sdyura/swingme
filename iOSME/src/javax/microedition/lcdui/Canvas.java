@@ -335,6 +335,7 @@ public abstract class Canvas extends Displayable {
 
     public void serviceRepaints() {
         NSOperationQueue.mainQueue().waitUntilAllOperationsAreFinished();
+        //CoreGraphics.CGContextFlush(canvasView.graphics.getContext());
     }
 
     public String getKeyName(int keyCode) {

@@ -39,7 +39,19 @@ public class AppController extends UIViewController {
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillShow:"), UIKit.UIKeyboardWillShowNotification(), null);
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillHide:"), UIKit.UIKeyboardWillHideNotification(), null);
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillChange:"), UIKit.UIKeyboardWillChangeFrameNotification(), null);
-
+/*
+        // uncomment to enable force GC swipe from right to left along the top of the app gesture
+        UISwipeGestureRecognizer swipeLeft = UISwipeGestureRecognizer.alloc().initWithTargetAction(this, new SEL("respondToSwipeGesture:"));
+        swipeLeft.setDirection(UISwipeGestureRecognizerDirection.Left);
+        view().addGestureRecognizer(swipeLeft);
+        swipeLeft.setDelegate(new UIGestureRecognizerDelegate() {
+            @Override
+            public boolean gestureRecognizerShouldBegin(UIGestureRecognizer gestureRecognizer) {
+                CGPoint locationInView = gestureRecognizer.locationInView(view());
+                return locationInView.y() < 44; // DesktopPane.getDesktopPane().minimumTouchTarget
+            }
+        });
+*/
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
         display.setController(this);
     }
@@ -58,7 +70,14 @@ public class AppController extends UIViewController {
     public void keyboardWillChange(NSNotification notification) {
         setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, getAdditionalSafeAreaBottom(notification), 0));
     }
-
+/*
+    @Selector("respondToSwipeGesture:")
+    public void respondToSwipeGesture(UIGestureRecognizer recognizer) {
+        System.out.println("########### Debug Swipe detected " + recognizer);
+        GCUtil.gc();
+        Display.getDisplay(MIDlet.DEFAULT_MIDLET).vibrate(1); // AudioToolbox.AudioServicesPlayAlertSound(Enums.kSystemSoundID_Vibrate);
+    }
+*/
     private double getAdditionalSafeAreaBottom(NSNotification notification) {
         double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
         double bottomPadding = UIApplication.sharedApplication().keyWindow().safeAreaInsets().bottom();
