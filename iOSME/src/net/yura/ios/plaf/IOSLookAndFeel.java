@@ -49,7 +49,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
             data.close();
         }
         catch (Exception ex) {
-            throw new IllegalStateException("can't find synth file 'iOS_theme.xml' for ios theme");
+            throw new IllegalStateException("can't find synth file 'iOS_theme.xml' for ios theme", ex);
         }
 
         //UIImage info = UIImage.systemImageNamed("info"); // info.circle info.circle.fill
