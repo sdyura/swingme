@@ -324,6 +324,8 @@ public abstract class Application extends MIDlet {
             return Image.createImage(name);
         }
         catch (Exception ex) {
+            //#debug info
+            Logger.info("unable to createImage " + name, ex);
             return null;
         }
     }
