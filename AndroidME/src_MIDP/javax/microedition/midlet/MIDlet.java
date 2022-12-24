@@ -14,6 +14,7 @@ import net.yura.mobile.util.Url;
 import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
@@ -158,6 +159,9 @@ public abstract class MIDlet {
                         activity.startActivityForResult(i, reqCode);
                     }
                 }
+            }
+            else if (url.equals(PROTOCOL_NOTIFY + "//requestAuthorization")) {
+                createNotificationChannel();
             }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
                 // there is a bug on android older versions so we use our Url to decode.
@@ -341,6 +345,35 @@ public abstract class MIDlet {
         return 0;
     }
 
+    /**
+     * @see NotificationChannel#DEFAULT_CHANNEL_ID
+     */
+    public static final String CHANNEL_ID = "default-notification-channel";
+
+    /**
+     * This triggers a popup that asks the user if they want to enable notifications
+     */
+    private void createNotificationChannel() {
+        try {
+            // Create the NotificationChannel, but only on API 26+ because
+            // the NotificationChannel class is new and not in the support library
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                CharSequence name = "Notification Channel";
+                String description = "Default Notification Channel";
+                int importance = NotificationManager.IMPORTANCE_DEFAULT;
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+                channel.setDescription(description);
+                // Register the channel with the system; you can't change the importance
+                // or other notification behaviors after this
+                NotificationManager notificationManager = AndroidMeApp.getContext().getSystemService(NotificationManager.class);
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+        catch (Throwable th) {
+            Logger.warn("failed to create NotificationChannel: " + CHANNEL_ID, th);
+        }
+    }
+
     private void showNotification(String title,String num,String message,String icon,String onlyBackground, Map<String, ? extends Object> options) {
         if (    onlyBackground==null ||
                 !onlyBackground.equals("true") ||
@@ -423,7 +456,7 @@ public abstract class MIDlet {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
             Notification.Builder builder;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder = new Notification.Builder(context, AndroidMeApp.CHANNEL_ID);
+                builder = new Notification.Builder(context, CHANNEL_ID);
             }
             else {
                 builder = new Notification.Builder(context);
