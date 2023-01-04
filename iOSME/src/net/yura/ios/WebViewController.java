@@ -17,19 +17,19 @@ import apple.webkit.enums.WKUserScriptInjectionTime;
 import apple.webkit.protocol.WKNavigationDelegate;
 import apple.webkit.protocol.WKUIDelegate;
 
-public class WebViewControllear extends UIViewController implements WKUIDelegate, WKNavigationDelegate {
+public class WebViewController extends UIViewController implements WKUIDelegate, WKNavigationDelegate {
 
     public static final String PROTOCOL_ASSET = "file:///android_asset/";
 
     private WKWebView myWebView;
     private String url;
 
-    public static native WebViewControllear alloc();
+    public static native WebViewController alloc();
 
     @Override
-    public native WebViewControllear init();
+    public native WebViewController init();
 
-    protected WebViewControllear(Pointer peer) {
+    protected WebViewController(Pointer peer) {
         super(peer);
     }
 

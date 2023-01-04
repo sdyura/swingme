@@ -1,7 +1,7 @@
 package javax.microedition.midlet;
 
 import net.yura.ios.iOSNotifications;
-import net.yura.ios.WebViewControllear;
+import net.yura.ios.WebViewController;
 import net.yura.ios.iOSUtil;
 import net.yura.mobile.util.Url;
 import java.io.File;
@@ -190,9 +190,9 @@ public abstract class MIDlet {
                     }
                 });
             }
-            else if (url.startsWith(WebViewControllear.PROTOCOL_ASSET)) {
+            else if (url.startsWith(WebViewController.PROTOCOL_ASSET)) {
 
-                WebViewControllear webViewController = WebViewControllear.alloc().init();
+                WebViewController webViewController = WebViewController.alloc().init();
                 webViewController.setURL(url);
 
                 UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
