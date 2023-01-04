@@ -46,6 +46,14 @@ public class iOSUtil {
         return NSData.dataWithBytesLength(ptr, length);
     }
 
+    /**
+     * for converting a collection to a NSArray, just use:
+     * <code>
+     *     NSMutableArray<T> stuff = (NSMutableArray<T>)NSMutableArray.arrayWithCapacity(items.size());
+     *     stuff.addAll(items);
+     *     stuff.add(item);
+     * </code>
+     */
     public static <T> NSArray<T> arrayWithObjects(T... items) {
         if (items.length == 0) {
             return (NSArray<T>)NSArray.array();
