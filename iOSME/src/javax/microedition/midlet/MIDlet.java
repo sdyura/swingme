@@ -21,6 +21,7 @@ import apple.uikit.UIActivityViewController;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIPasteboard;
+import apple.uikit.UIViewController;
 import apple.uikit.enums.UIApplicationState;
 
 public abstract class MIDlet {
@@ -118,8 +119,13 @@ public abstract class MIDlet {
             boolean isProtoNative = url.startsWith(PROTOCOL_NATIVE);
             boolean isProtoNativeForRes = url.startsWith(PROTOCOL_NATIVE_FOR_RESULT);
 
-            if (isProtoNative || isProtoNativeForRes) {
-
+            if (isProtoNative) {
+                Class<?> myClass = Class.forName(nsUrl.host());
+                UIViewController viewController = ((UIViewController)myClass.getMethod("alloc").invoke(null)).init();
+                UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
+                rootViewController.pushViewControllerAnimated(viewController, true);
+            }
+            else if (isProtoNativeForRes) {
                 // TODO launch native stuff
                 throw new UnsupportedOperationException();
             }
@@ -186,12 +192,12 @@ public abstract class MIDlet {
             }
             else if (url.startsWith(WebViewControllear.PROTOCOL_ASSET)) {
 
-                WebViewControllear webViewControllear = WebViewControllear.alloc().init();
-                webViewControllear.setURL(url);
+                WebViewControllear webViewController = WebViewControllear.alloc().init();
+                webViewController.setURL(url);
 
                 UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
                 //presentViewControllerAnimatedCompletion
-                rootViewController.pushViewControllerAnimated(webViewControllear, true);
+                rootViewController.pushViewControllerAnimated(webViewController, true);
             }
             else if (url.startsWith("mailto:") && containsQueryParameter(url, "attachment")) {
 
