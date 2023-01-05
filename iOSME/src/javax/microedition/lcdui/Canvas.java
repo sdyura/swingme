@@ -2,6 +2,7 @@ package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
 import net.yura.ios.CanvasView;
+import net.yura.ios.iOSUtil;
 import java.util.ArrayList;
 import java.util.List;
 import apple.coregraphics.struct.CGPoint;
@@ -171,7 +172,7 @@ public abstract class Canvas extends Displayable {
 
                 if (repaintsQueue.isEmpty()) {
                     repaintsQueue.add(rect);
-                    NSOperationQueue.mainQueue().addOperationWithBlock(backgroundRepaint);
+                    iOSUtil.MAIN_QUEUE.addOperationWithBlock(backgroundRepaint);
                 }
                 else {
                     repaintsQueue.add(rect);
@@ -192,7 +193,7 @@ public abstract class Canvas extends Displayable {
 
                     fullRepaint = true;
                     if (repaintsQueue.isEmpty()) {
-                        NSOperationQueue.mainQueue().addOperationWithBlock(backgroundRepaint);
+                        iOSUtil.MAIN_QUEUE.addOperationWithBlock(backgroundRepaint);
                     }
                 }
             }
@@ -334,7 +335,7 @@ public abstract class Canvas extends Displayable {
     }
 
     public void serviceRepaints() {
-        NSOperationQueue.mainQueue().waitUntilAllOperationsAreFinished();
+        iOSUtil.MAIN_QUEUE.waitUntilAllOperationsAreFinished();
         //CoreGraphics.CGContextFlush(canvasView.graphics.getContext());
     }
 

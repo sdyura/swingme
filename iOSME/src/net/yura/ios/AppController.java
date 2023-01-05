@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.objc.SEL;
 import org.moe.natj.objc.ann.Selector;
@@ -163,7 +164,7 @@ public class AppController extends UIViewController {
 
         System.gc();
         Thread.yield();
-        System.gc();
+        GCUtil.gc();
     }
 
     @Override

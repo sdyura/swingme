@@ -1,6 +1,7 @@
 package javax.microedition.lcdui;
 
 import net.yura.ios.AppController;
+import net.yura.ios.iOSUtil;
 import org.moe.natj.objc.SEL;
 import java.util.Hashtable;
 import java.util.logging.Level;
@@ -144,7 +145,7 @@ public class Display {
         //});
 
         // do not use lambda "Runnable::run" that gives the "Lookup not found error"
-        NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
+        iOSUtil.MAIN_QUEUE.addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
             @Override
             public void call_addOperationWithBlock() {
                 // we do not want to throw into the iOS main thread as that will crash the whole app

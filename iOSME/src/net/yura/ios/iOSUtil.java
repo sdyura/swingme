@@ -16,6 +16,8 @@ import apple.foundation.NSThread;
 
 public class iOSUtil {
 
+    public static final NSOperationQueue MAIN_QUEUE = NSOperationQueue.mainQueue();
+
     /**
      *  Convert a Java [Map] to [NSDictionary].
      */
@@ -121,7 +123,7 @@ public class iOSUtil {
                 }
             });
 */
-            NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
+            MAIN_QUEUE.addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
                 @Override
                 public void call_addOperationWithBlock() {
                     thing.run();
