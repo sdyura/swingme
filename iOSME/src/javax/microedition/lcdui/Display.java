@@ -3,6 +3,8 @@ package javax.microedition.lcdui;
 import net.yura.ios.AppController;
 import org.moe.natj.objc.SEL;
 import java.util.Hashtable;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.microedition.midlet.MIDlet;
 import apple.audiotoolbox.c.AudioToolbox;
 import apple.audiotoolbox.enums.Enums;
@@ -128,6 +130,7 @@ public class Display {
     }
 
     /**
+     * This is a standard J2ME method
      * @see apple.c.Globals#dispatch_main()
      */
     public void callSerially(Runnable runner) {
@@ -144,7 +147,13 @@ public class Display {
         NSOperationQueue.mainQueue().addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
             @Override
             public void call_addOperationWithBlock() {
-                runner.run();
+                // we do not want to throw into the iOS main thread as that will crash the whole app
+                try {
+                    runner.run();
+                }
+                catch (Exception ex) {
+                    Logger.getLogger(Display.class.getName()).log(Level.WARNING, "Exception in iOS main thread!", ex);
+                }
             }
         });
     }
