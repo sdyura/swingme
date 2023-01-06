@@ -1,11 +1,10 @@
 package javax.microedition.lcdui;
 
-import net.yura.ios.iOSUtil;
 import java.util.Hashtable;
 import java.util.Map;
 import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSDictionary;
-import apple.foundation.NSString;
+import apple.foundation.NSMutableString;
 import apple.uikit.UIFont;
 import apple.uikit.UIFontDescriptor;
 import apple.uikit.c.UIKit;
@@ -195,6 +194,13 @@ public final class Font {
 		return stringWidth(new String(ch, offset, length));
 	}
 
+	private static final ThreadLocal<NSMutableString> nsStrings = new ThreadLocal<NSMutableString>() {
+		@Override
+		protected NSMutableString initialValue() {
+			return NSMutableString.string();
+		}
+	};
+
 	public int stringWidth(String str) {
 		if (str == null) {
 			throw new NullPointerException();
@@ -203,13 +209,19 @@ public final class Font {
 			return 0;
 		}
 
-                NSString string = iOSUtil.toNSString(str);
-                CGSize size = string.sizeWithAttributes(getAsNSDictionary());
+		//apple.foundation.NSString nsString = net.yura.ios.iOSUtil.toNSString(str);
+		NSMutableString nsString = nsStrings.get();
+		nsString.setString(str);
+		CGSize size = nsString.sizeWithAttributes(getAsNSDictionary()); // sizeWithFont is deprecated
                 return (int) size.width();
 	}
 
+	private NSDictionary<String, ?> nsDictionary;
 	public NSDictionary<String, ?> getAsNSDictionary() {
-		return (NSDictionary<String, ?>)NSDictionary.dictionaryWithObjectForKey(font, UIKit.NSFontAttributeName());
+		if (nsDictionary == null) {
+		    nsDictionary = (NSDictionary<String, ?>)NSDictionary.dictionaryWithObjectForKey(font, UIKit.NSFontAttributeName());
+		}
+		return nsDictionary;
 	}
 
 	public int substringWidth(String str, int offset, int len) {

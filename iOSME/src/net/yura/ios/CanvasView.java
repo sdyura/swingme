@@ -44,7 +44,7 @@ public class CanvasView extends UIView implements UIKeyInput {
     }
 
     private Canvas canvas;
-    private Graphics graphics = new Graphics();
+    private final Graphics graphics = new Graphics();
 
     public void setCanvas(Canvas canvas) {
         this.canvas = canvas;

@@ -69,12 +69,18 @@ public class iOSUtil {
         }
     }
 
+    /**
+     * @deprecated this method causes crash because of MOE bug: https://github.com/multi-os-engine/multi-os-engine/issues/189
+     */
+    @Deprecated
     public static NSString toNSString(String str) {
         if (str.isEmpty()) {
             return NSString.string();
         }
 
         try {
+            // these methods will return either a NSString, or if it is 10 chars or longer then NSMutableString
+            // NSString.alloc().initWithString(str)
             return NSString.stringWithString(str);
         }
         catch (RuntimeException ex) {

@@ -14,8 +14,8 @@ import apple.coreimage.CIFilter;
 import apple.coreimage.CIImage;
 import apple.coreimage.c.CoreImage;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSMutableString;
 import apple.foundation.NSNumber;
-import apple.foundation.NSString;
 import apple.imageio.enums.CGImagePropertyOrientation;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
@@ -26,7 +26,6 @@ import apple.uikit.enums.UIImageOrientation;
 import apple.uikit.enums.UIRectCorner;
 import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
-import net.yura.ios.iOSUtil;
 import org.moe.natj.general.ptr.NFloatPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ObjCRuntime;
@@ -52,6 +51,8 @@ public class Graphics {
     // we keep a cache.
     private CGRect clipBounds = new CGRect();
     private boolean dirtyClip = true;
+
+    private final NSMutableString nsString = NSMutableString.string();
 
     public Graphics() {
 
@@ -326,11 +327,13 @@ public class Graphics {
             attributes.put(UIKit.NSUnderlineStyleAttributeName(), NSNumber.numberWithInteger(NSUnderlineStyle.Single));
         }
 
-        NSString string = iOSUtil.toNSString(str);
+        //apple.foundation.NSString nsString = net.yura.ios.iOSUtil.toNSString(str);
+        nsString.setString(str);
+
         boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
-        string.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), attributes); // this method handles new lines in the text
+        nsString.drawAtPointWithAttributes(new CGPoint(tx + newx, ty + newy), attributes); // this method handles new lines in the text
         if (!same) UIKit.UIGraphicsPopContext();
 
         //if (str.indexOf('\n')<0) {
