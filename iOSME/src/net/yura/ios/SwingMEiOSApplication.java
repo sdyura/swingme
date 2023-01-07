@@ -137,11 +137,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         NSProcessInfo processInfo = NSProcessInfo.processInfo();
 
-        String model = Libcore.os.uname().machine; // iPhone13,1
-        if ("x86_64".equals(model)) {
-            model = processInfo.environment().get("SIMULATOR_MODEL_IDENTIFIER");
-        }
+        String model = Libcore.os.uname().machine; // on real device "iPhone13,1", on macOS "iPad8,6" on simulator "x86_64" or "arm64"
 
+        //String currentDeviceModel = UIDevice.currentDevice().model(); // simulator returns just "iPhone"
+        String simulatorModelIdentifier = processInfo.environment().get("SIMULATOR_MODEL_IDENTIFIER");
+        if (simulatorModelIdentifier != null) {
+            model = simulatorModelIdentifier;
+        }
 
         System.setProperty("isiOSAppOnMac", String.valueOf(isiOSAppOnMac()));
         System.setProperty("isMacCatalystApp", String.valueOf(isMacCatalystApp()));
