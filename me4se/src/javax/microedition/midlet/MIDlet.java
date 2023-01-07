@@ -406,7 +406,7 @@ public abstract class MIDlet {
    * Internal message to open a webbrowser if platformRequest with an http url is called.
    * @param url The url to be opened in the browser.
    */
-  private void openURL(String url) {
+  private void openURL(String url) throws Exception {
     String osName = System.getProperty("os.name");
     try {
       if (osName.startsWith("Mac OS")) {
@@ -430,6 +430,11 @@ public abstract class MIDlet {
       }
     } catch (Exception e) {
       System.out.println("Error attempting to launch web browser\n" + e.toString());
+      
+      // java.awt.Desktop added in 1.6
+      if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+        java.awt.Desktop.getDesktop().browse(new java.net.URI(url));
+      }
     }
   }
 
