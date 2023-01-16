@@ -1,7 +1,9 @@
 package net.yura.ios;
 
 import org.moe.natj.general.ptr.BytePtr;
+import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
+import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -70,35 +72,26 @@ public class iOSUtil {
     }
 
     /**
-     * @deprecated this method causes crash because of MOE bug: https://github.com/multi-os-engine/multi-os-engine/issues/189
+     * The code below will convert the Java String array to native pointers.
+     * from: https://github.com/multi-os-engine/moe-samples-java/blob/moe-master/LocalizedString/src/main/java/org/moe/samples/localizedstring/Main.java
      */
-    @Deprecated
-    public static NSString toNSString(String str) {
-        if (str.isEmpty()) {
-            return NSString.string();
+    public static Ptr<BytePtr> toPtr(String[] args) {
+        @SuppressWarnings("unchecked") Ptr<BytePtr> argsPtr = (Ptr<BytePtr>) PtrFactory.newPointerPtr(Byte
+                .class, 2, args.length, true, false);
+        Ptr<BytePtr> argsPtrIt = argsPtr;
+        for (String arg : args) {
+            final byte[] bytes;
+            try {
+                bytes = arg.getBytes("UTF-8");
+            } catch (UnsupportedEncodingException e) {
+                throw new RuntimeException(e);
+            }
+            final BytePtr ptr = PtrFactory.newWeakByteArray(bytes.length + 1);
+            ptr.copyFrom(bytes);
+            argsPtrIt.set(ptr);
+            argsPtrIt = (Ptr<BytePtr>) argsPtrIt.ofs(1);
         }
-
-        try {
-            // these methods will return either a NSString, or if it is 10 chars or longer then NSMutableString
-            // NSString.alloc().initWithString(str)
-            return NSString.stringWithString(str);
-        }
-        catch (RuntimeException ex) {
-            // ios does not like (throws exception on some devices) strings with misplaced HighSurrogate
-            // org.moe.natj.objc.ObjCException: *** -[NSPlaceholderString initWithString:]: nil argument
-            // this can happen when we are inserting text and we send the high surrogate first as a key event.
-            System.err.println("error in toNSString >" + str + "< length=" + str.length() + " chars=" + escapeUnicode(str));
-            throw ex;
-        }
-    }
-
-    private static String escapeUnicode(String text) {
-        final StringBuilder out = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            char ch = text.charAt(i);
-            out.append("\\u").append(String.format("%04x", (int)ch));
-        }
-        return out.toString();
+        return argsPtr;
     }
 
     public static Locale toLocale(NSLocale iOSlocale) {
@@ -136,5 +129,37 @@ public class iOSUtil {
                 }
             });
         }
+    }
+
+    /**
+     * @deprecated this method causes crash because of MOE bug: https://github.com/multi-os-engine/multi-os-engine/issues/189
+     */
+    @Deprecated
+    public static NSString toNSString(String str) {
+        if (str.isEmpty()) {
+            return NSString.string();
+        }
+
+        try {
+            // these methods will return either a NSString, or if it is 10 chars or longer then NSMutableString
+            // NSString.alloc().initWithString(str)
+            return NSString.stringWithString(str);
+        }
+        catch (RuntimeException ex) {
+            // ios does not like (throws exception on some devices) strings with misplaced HighSurrogate
+            // org.moe.natj.objc.ObjCException: *** -[NSPlaceholderString initWithString:]: nil argument
+            // this can happen when we are inserting text and we send the high surrogate first as a key event.
+            System.err.println("error in toNSString >" + str + "< length=" + str.length() + " chars=" + escapeUnicode(str));
+            throw ex;
+        }
+    }
+
+    private static String escapeUnicode(String text) {
+        final StringBuilder out = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            out.append("\\u").append(String.format("%04x", (int)ch));
+        }
+        return out.toString();
     }
 }
