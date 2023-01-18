@@ -17,6 +17,10 @@ import apple.webkit.enums.WKUserScriptInjectionTime;
 import apple.webkit.protocol.WKNavigationDelegate;
 import apple.webkit.protocol.WKUIDelegate;
 
+/**
+ * WARNING!! this ViewController needs to work in Light and Dark theme on iOS!
+ * All changes must be tested in both Light and Dark!
+ */
 public class WebViewController extends UIViewController implements WKUIDelegate, WKNavigationDelegate {
 
     public static final String PROTOCOL_ASSET = "file:///android_asset/";
@@ -38,12 +42,21 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
     }
 
     @Override
+    public void viewWillAppear(boolean animated) {
+        super.viewWillAppear(animated);
+
+        navigationController().setNavigationBarHidden(false);
+    }
+
+    @Override
     public void viewDidLoad() {
         super.viewDidLoad();
 
         // this UserScript is needed as otherwise the font is teeny tiny when the page opens, and zooming only causes side scrolling.
         // https://stackoverflow.com/questions/26295277/wkwebview-equivalent-for-uiwebviews-scalespagetofit
-        String jScript = "var meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); meta.setAttribute('content', 'width=device-width'); document.getElementsByTagName('head')[0].appendChild(meta);";
+        String jScript = "var meta = document.createElement('meta'); meta.setAttribute('name', 'viewport'); meta.setAttribute('content', 'width=device-width'); document.getElementsByTagName('head')[0].appendChild(meta);\n" +
+                // support light and dark theme in standard pages and text files.
+                "var style = document.createElement('style'); style.innerHTML = ':root {color-scheme: light dark;}'; document.head.appendChild(style);";
         WKUserScript wkUScript = WKUserScript.alloc().initWithSourceInjectionTimeForMainFrameOnly(jScript, WKUserScriptInjectionTime.End, true);
 
         WKUserContentController wkUController = WKUserContentController.alloc().init();
@@ -62,13 +75,6 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
         view().addSubview(myWebView);
 
         openURL(url);
-    }
-
-    @Override
-    public void viewWillAppear(boolean animated) {
-        super.viewWillAppear(animated);
-
-        navigationController().setNavigationBarHidden(false);
     }
 
     private void openURL(String url) {

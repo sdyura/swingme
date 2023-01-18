@@ -2,6 +2,7 @@ package net.yura.ios;
 
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
+import org.moe.natj.general.ann.RegisterOnStartup;
 import org.moe.natj.objc.SEL;
 import org.moe.natj.objc.ann.Selector;
 import javax.microedition.lcdui.Canvas;
@@ -19,6 +20,7 @@ import apple.uikit.c.UIKit;
 import apple.uikit.enums.UIStatusBarStyle;
 import apple.uikit.struct.UIEdgeInsets;
 
+@RegisterOnStartup
 public class AppController extends UIViewController {
 
     private UIView renderer;
