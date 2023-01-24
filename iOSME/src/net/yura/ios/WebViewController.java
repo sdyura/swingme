@@ -5,8 +5,10 @@ import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
+import apple.uikit.UINavigationBarAppearance;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
+import apple.uikit.enums.UIUserInterfaceStyle;
 import apple.uikit.enums.UIViewAutoresizing;
 import apple.webkit.WKNavigation;
 import apple.webkit.WKUserContentController;
@@ -104,6 +106,7 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
                 // we want to load text as UTF-8, as by default iOS seems to use some other encoding
                 NSData data = NSData.dataWithContentsOfURL(htmlFileUrl);
                 myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", mainBundle.resourceURL());
+                setTitle(name);
             }
             else {
                 myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
@@ -129,10 +132,30 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
                 @Override
                 public void call_evaluateJavaScriptCompletionHandler(Object title, NSError error) {
                     if (error == null) {
-                        setTitle(String.valueOf(title));
+                        String titleString = String.valueOf(title);
+                        if (!"".equals(titleString)) {
+                            setTitle(titleString);
+                        }
                     }
                     else {
                         System.err.println("Error getting title: " + error);
+                    }
+                }
+            });
+        }
+
+        // if we are in dark mode, check if page is white, as we may get white title on white background
+        if (traitCollection().userInterfaceStyle() == UIUserInterfaceStyle.Dark) {
+            myWebView.evaluateJavaScriptCompletionHandler("window.getComputedStyle(document.body, null).getPropertyValue('background-color')", new WKWebView.Block_evaluateJavaScriptCompletionHandler() {
+                @Override
+                public void call_evaluateJavaScriptCompletionHandler(Object color, NSError error) {
+                    // if the background is hard coded to white
+                    if ("rgb(255, 255, 255)".equals(color)) {
+                        // we do NOT want the 'TransparentBackground' as then we will get white title on white background
+                        UINavigationBarAppearance appearance = UINavigationBarAppearance.alloc().init();
+                        appearance.configureWithOpaqueBackground();
+                        //appearance.setTitleTextAttributes((NSDictionary<String, ?>) NSDictionary.dictionaryWithObjectForKey(UIColor.blackColor(), UIKit.NSForegroundColorAttributeName()));
+                        navigationItem().setScrollEdgeAppearance(appearance);
                     }
                 }
             });
