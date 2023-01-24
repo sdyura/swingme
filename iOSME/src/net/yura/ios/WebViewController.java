@@ -42,13 +42,6 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
     }
 
     @Override
-    public void viewWillAppear(boolean animated) {
-        super.viewWillAppear(animated);
-
-        navigationController().setNavigationBarHidden(false);
-    }
-
-    @Override
     public void viewDidLoad() {
         super.viewDidLoad();
 
@@ -75,6 +68,13 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
         view().addSubview(myWebView);
 
         openURL(url);
+    }
+
+    @Override
+    public void viewWillAppear(boolean animated) {
+        super.viewWillAppear(animated);
+
+        navigationController().setNavigationBarHidden(false);
     }
 
     private void openURL(String url) {

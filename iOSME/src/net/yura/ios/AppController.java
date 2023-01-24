@@ -87,6 +87,10 @@ public class AppController extends UIViewController {
         return keyboardHeight - bottomPadding;
     }
 
+    /**
+     * Note that preferredStatusBarStyle will in fact get called on the child view controller if
+     * you hide the navigation bar (set navigationBarHidden to YES), exactly as appropriate.
+     */
     @Override
     public long preferredStatusBarStyle() {
         // BlackOpaque is Deprecated and does not work on new devices
@@ -127,6 +131,7 @@ public class AppController extends UIViewController {
         view().addConstraints(constrs);
 */
 
+        // TODO when running on M1 mac there is a bug: https://github.com/th3rdwave/react-native-safe-area-context/issues/210
         renderer.bottomAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().bottomAnchor()).setActive(true);
         renderer.topAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().topAnchor()).setActive(true);
         renderer.rightAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().rightAnchor()).setActive(true);

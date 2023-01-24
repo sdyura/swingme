@@ -170,6 +170,10 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         }
     }
 
+    /**
+     * currently it looks like MOE does not support building a Mac Catalyst App
+     * https://github.com/multi-os-engine/moe-plugin-gradle/blob/master/src/main/java/org/moe/gradle/MoePlatform.java
+     */
     private static boolean isMacCatalystApp() {
         try {
             return NSProcessInfo.processInfo().isMacCatalystApp();
