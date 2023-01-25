@@ -7,5 +7,4 @@ public class TestCase extends AndroidTestCase {
     public TestCase(int num,String name) {
         
     }
-    
 }

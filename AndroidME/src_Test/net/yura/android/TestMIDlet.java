@@ -1,6 +1,6 @@
 package net.yura.android;
 
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.test.MainPane;
@@ -8,7 +8,7 @@ import net.yura.mobile.test.MainPane;
 /**
  * @author Yura Mamyrin
  */
-public class TestMIDlet extends Midlet {
+public class TestMIDlet extends Application {
 
 	protected DesktopPane makeNewRootPane() {
 		return new MainPane(this);

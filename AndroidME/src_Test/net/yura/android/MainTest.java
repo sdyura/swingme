@@ -8,7 +8,7 @@ import javax.wireless.messaging.MessageConnection;
 import javax.wireless.messaging.TextMessage;
 
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.Midlet;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.ComboBox;
 import net.yura.mobile.gui.components.Label;
@@ -72,7 +72,7 @@ public class MainTest extends Section {
             addToScrollPane(this, null, exit);
         }
         else if ("exit".equals(actionCommand)) {
-            Midlet.exit();
+            Application.exit();
         }
         else if ("sms".equals(actionCommand)) {
 
@@ -102,7 +102,7 @@ public class MainTest extends Section {
         else if ("notification".equals(actionCommand)) {
             String url = "notify://dummyServer?title=test&num=4&message=Some Message&icon=notify_new_msgs";
             try {
-                Midlet.getMidlet().platformRequest(url);
+                Application.getInstance().platformRequest(url);
             } catch (Throwable e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
@@ -111,7 +111,7 @@ public class MainTest extends Section {
         else if ("nativePopup".equals(actionCommand)) {
             String url = "native://net.yura.android.TestTimePickerActivity";
             try {
-                Midlet.getMidlet().platformRequest(url);
+                Application.getInstance().platformRequest(url);
             }
             catch (Throwable e) {
                 e.printStackTrace();
@@ -120,12 +120,11 @@ public class MainTest extends Section {
         else if ("datepicker".equals(actionCommand)) {
 
             try {
-                Midlet.getMidlet().platformRequest("native://net.yura.android.datepicker.CalendarPickerActivity/1984-04-12");
+                Application.getInstance().platformRequest("native://net.yura.android.datepicker.CalendarPickerActivity/1984-04-12");
             }
             catch (Throwable e) {
                 e.printStackTrace();
             }
-
         }
         else {
             throw new RuntimeException("unknown command: "+actionCommand);
