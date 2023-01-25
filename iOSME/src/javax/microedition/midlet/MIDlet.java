@@ -5,6 +5,7 @@ import net.yura.ios.WebViewController;
 import net.yura.ios.iOSUtil;
 import net.yura.mobile.util.Url;
 import java.io.File;
+import java.lang.reflect.Method;
 import java.net.URLConnection;
 import java.util.Map;
 import javax.microedition.io.ConnectionNotFoundException;
@@ -122,6 +123,14 @@ public abstract class MIDlet {
             if (isProtoNative) {
                 Class<?> myClass = Class.forName(nsUrl.host());
                 UIViewController viewController = ((UIViewController)myClass.getMethod("alloc").invoke(null)).init();
+
+                if (nsUrl.query() != null) {
+                    Map<String, String> options = Url.toHashtable(nsUrl.query());
+                    for (Map.Entry<String, String> entry : options.entrySet()) {
+                        setProperty(viewController, entry.getKey(), entry.getValue());
+                    }
+                }
+
                 UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
                 rootViewController.pushViewControllerAnimated(viewController, true);
             }
@@ -295,6 +304,12 @@ public abstract class MIDlet {
         }
 
         return false;
+    }
+
+    private static void setProperty(Object viewController, String key, String value) throws Exception {
+        Class<?> objClass = viewController.getClass();
+        Method setter = objClass.getMethod("set" + key.substring(0, 1).toUpperCase() + key.substring(1), String.class);
+        setter.invoke(viewController, value);
     }
 
     private static boolean canSendMail() {
