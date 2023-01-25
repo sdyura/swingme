@@ -8,7 +8,6 @@ import javax.microedition.io.Connector;
 import javax.microedition.io.StreamConnection;
 import jmunit.framework.cldc11.*;
 import net.yura.mobile.gui.DesktopPane;
-import net.yura.mobile.gui.Midlet;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.Panel;
@@ -81,12 +80,10 @@ public class JMUnitTest extends TestCase {
             Object obj2 = RMSUtil.load("Test1");
 
             assertTrue( SystemUtil.equals(obj, obj2) );
-
     }
     
     
     public void testSocketGet() throws Exception {
-        
 /*
         StreamConnection socket = (StreamConnection)Connector.open("socket://google.com:80");
         //Socket socket = SSLSocketFactory.getDefault().createSocket("google.com", 443 );
@@ -113,7 +110,6 @@ public class JMUnitTest extends TestCase {
         String result = new String(bytes,"ISO-8859-1");
         System.out.println( result );
 */
-        
     }
     
     public void testShowing() {
@@ -168,5 +164,4 @@ public class JMUnitTest extends TestCase {
 
         System.out.println("testShowing done");
     }
-    
 }
