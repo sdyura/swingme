@@ -725,16 +725,26 @@ Logger.debug("START: "+name);
             //#enddebug
         }
 
+        /**
+         * this is for decoding escaped html
+         * e.g. &amp; &lt; &gt; &nbsp; &quot; &pound; &divide; &euro;
+         * @see KXmlParser#peekType()
+         */
         private void processRef(KXmlParser parser) {
+            String refName = parser.getName();
             //#debug debug
-            Logger.debug("ref: "+parser.getName());
+            Logger.debug("ref: " + refName);
             if (currentComponent instanceof TextPane) { // should be TextComponent
                 TextPane inlineText = (TextPane)XHTMLLoader.this.currentComponent;
-                inlineText.append( parser.getName() );
+                String text = parser.getText();
+                if (text == null) {
+                    Logger.info("WARNING! unable to decode ref: " + refName);
+                }
+                inlineText.append(text == null ? refName : text);
             }
             //#mdebug info
             else {
-                Logger.info("strange place for ref");
+                Logger.info("strange place for ref: " + refName);
             }
             //#enddebug
         }
