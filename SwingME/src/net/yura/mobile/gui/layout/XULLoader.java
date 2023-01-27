@@ -298,7 +298,7 @@ public class XULLoader {
 
             panel = readPanel(parser,panel,listener);
 
-            return readUIObject(parser, panel,listener,properties);
+            return readUIObject(parser, panel, listener);
         }
         else if (name.equals("dialog")) {
 
@@ -356,7 +356,7 @@ public class XULLoader {
                 frame.setTitle( getPropertyText(title,i18n) );
             }
 
-            return readUIObject(parser, frame,listener,properties);
+            return readUIObject(parser, frame, listener);
         }
         else if (name.equals("tabbedpane")) {
             TabbedPane tabbedpane = (TabbedPane)newComponent(TabbedPane.class,properties);
@@ -377,7 +377,7 @@ public class XULLoader {
 //            }
             tabbedpane.setTabPlacement(placement);
 
-            return readUIObject(parser, tabbedpane,listener,properties);
+            return readUIObject(parser, tabbedpane, listener);
         }
         else if (name.equals("tab")) {
             Tab tab = new Tab();
@@ -402,7 +402,7 @@ public class XULLoader {
                 progress.setIndeterminate("true".equals(indeterminate));
             }
 
-            return readUIObject(parser, progress,listener,properties);
+            return readUIObject(parser, progress, listener);
         }
         else if (name.equals("spinbox")) {
             Spinner spinner = (Spinner)newComponent(Spinner.class,properties);
@@ -423,31 +423,31 @@ public class XULLoader {
                 }
             }
 
-            return readUIObject(parser, spinner,listener,properties);
+            return readUIObject(parser, spinner, listener);
         }
         else if (name.equals("datespinbox")) {
             Spinner spinner = (Spinner)newComponent(Spinner.class,properties);
 
             // TODO do a date spinner
 
-            return readUIObject(parser, spinner,listener,properties);
+            return readUIObject(parser, spinner, listener);
         }
         else if (name.equals("button") || "menuitem".equals(name) || "togglebutton".equals(name)) {
             Button button = (Button)newComponent(Button.class,properties);
 
             readButton(parser,button,listener,properties);
 
-            return readUIObject(parser, button,listener,properties);
+            return readUIObject(parser, button, listener);
         }
         else if (name.equals("checkbox") || "checkboxmenuitem".equals(name)) {
 
             Button checkbox = readCheckbox(parser, listener,properties);
 
-            return readUIObject(parser, checkbox,listener,properties);
+            return readUIObject(parser, checkbox, listener);
         }
         else if (name.equals("separator")) {
             Component separator = Menu.makeSeparator();
-            return readUIObject(parser, separator,listener,properties);
+            return readUIObject(parser, separator, listener);
         }
         else if (name.equals("combobox")) {
             ComboBox combobox = (ComboBox)newComponent(ComboBox.class,properties);
@@ -459,7 +459,7 @@ public class XULLoader {
             String selected = parser.getAttributeValue(null, "selected");
             int selectedIndex = (selected == null) ? - 1 : Integer.parseInt(selected);
 
-            GridBagConstraints constraints = readUIObject(parser, combobox,listener,properties);
+            GridBagConstraints constraints = readUIObject(parser, combobox, listener);
 
             if (combobox.getItemCount() > selectedIndex && selectedIndex != -1) {
                 combobox.setSelectedIndex(selectedIndex);
@@ -487,48 +487,48 @@ public class XULLoader {
                 list.setFixedCellHeight( adjustSizeToDensity(fixedCellHeight) );
             }
 
-            return readUIObject(parser, list,listener,properties);
+            return readUIObject(parser, list, listener);
         }
         else if (name.equals("textfield")) {
             TextField textfield = (TextField)newComponent(TextField.class,properties);
             readTextComponent(parser,textfield,listener,properties);
-            return readUIObject(parser, textfield,listener,properties);
+            return readUIObject(parser, textfield, listener);
         }
         else if (name.equals("passwordfield")) {
             TextField textfield = (TextField)newComponent(TextField.class,properties);
             textfield.setConstraints( TextField.PASSWORD );
             readTextComponent(parser,textfield,listener,properties);
-            return readUIObject(parser, textfield,listener,properties);
+            return readUIObject(parser, textfield, listener);
         }
         else if (name.equals("numericfield")) {
             TextField textfield = (TextField)newComponent(TextField.class,properties);
             textfield.setConstraints( TextField.NUMERIC );
             readTextComponent(parser,textfield,listener,properties);
-            return readUIObject(parser, textfield,listener,properties);
+            return readUIObject(parser, textfield, listener);
         }
         else if (name.equals("textarea")) {
             Component textarea = newComponent( properties.get("halign")!=null?TextPane.class:TextArea.class ,properties);
             readTextComponent(parser,textarea,listener,properties);
-            return readUIObject(parser, textarea,listener,properties);
+            return readUIObject(parser, textarea, listener);
         }
         else if (name.equals("label")) {
             Label label = (Label)newComponent(Label.class,properties);
 
             readLabel(parser, label, properties);
 
-            return readUIObject(parser, label, listener, properties);
+            return readUIObject(parser, label, listener);
         }
         else if (name.equals("menubar")) {
             MenuBar menubar = (MenuBar)newComponent(MenuBar.class,properties);
 
-            return readUIObject(parser, menubar,listener,properties);
+            return readUIObject(parser, menubar, listener);
         }
         else if (name.equals("menu")) {
             Menu menu = (Menu)newComponent(Menu.class,properties);
 
             readButton(parser,menu,listener,properties);
 
-            return readUIObject(parser, menu,listener,properties);
+            return readUIObject(parser, menu, listener);
         }
         // TODO add more components
         else if (name.equals("choice") || name.equals("item") ) {
@@ -539,7 +539,7 @@ public class XULLoader {
         }
         else if (name.equals("table")) {
             Table table = (Table)newComponent(Table.class,properties);
-            return readUIObject(parser, table,listener,properties);
+            return readUIObject(parser, table, listener);
         }
         else if (name.equals("slider")) {
             Slider slider = (Slider)newComponent(Slider.class,properties);
@@ -553,22 +553,21 @@ public class XULLoader {
                 }
             }
 
-            return readUIObject(parser, slider,listener,properties);
+            return readUIObject(parser, slider, listener);
         }
         else if ("popupmenu".equals(name)) {
 
             Window popupmenu = Menu.makePopup(); // TODO can not subclass
 
-            return readUIObject(parser, popupmenu,listener,properties);
+            return readUIObject(parser, popupmenu, listener);
         }
         else {
             //#debug debug
             Logger.debug("unknown object found: "+name);
 
             Component unknown = new Label("unknown item: "+name);
-            return readUIObject(parser, unknown,listener,properties);
+            return readUIObject(parser, unknown, listener);
         }
-
     }
 
     public static Component newComponent(Class theClass,Hashtable properties) throws Exception {
@@ -695,7 +694,6 @@ public class XULLoader {
 
             readLabel(parser, button, properties);
     }
-
 
     protected Button readCheckbox(KXmlParser parser, ActionListener listener,Hashtable properties) throws Exception {
         Class theClass;
@@ -848,7 +846,6 @@ public class XULLoader {
             }
 
             return new GridBagLayout(columns,gap,top,bottom,left,right);
-
     }
 
     protected void readTextComponent(KXmlParser parser, Component text,ActionListener listener,Hashtable properties) {
@@ -1011,7 +1008,7 @@ public class XULLoader {
         }
     }
 
-    public GridBagConstraints readUIObject(KXmlParser parser,Component comp,ActionListener listener,Hashtable properties) throws Exception {
+    public GridBagConstraints readUIObject(KXmlParser parser, Component comp, ActionListener listener) throws Exception {
 
         GridBagConstraints uiobject = new GridBagConstraints();
         uiobject.component = comp;
@@ -1126,7 +1123,6 @@ public class XULLoader {
         }
 
         return uiobject;
-
     }
 
     class Tab extends Option {
