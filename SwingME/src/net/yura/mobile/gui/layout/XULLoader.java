@@ -576,8 +576,16 @@ public class XULLoader {
         if (otherClass!=null) {
             theClass = Class.forName( otherClass );
         }
-        return (Component)theClass.newInstance();
 
+        Component comp = (Component)theClass.newInstance();
+
+        // we want to set the plafname before we set anything else, otherwise we may lose our component customisations
+        String plafname = (String)properties.get("plafname");
+        if (plafname!=null) {
+            comp.setName( plafname );
+        }
+
+        return comp;
     }
 
     protected Panel readPanel(KXmlParser parser, Panel panel, ActionListener listener) {
@@ -1055,11 +1063,6 @@ public class XULLoader {
             else if ("enabled".equals(key)) {
                 comp.setFocusable( "true".equals(value) );
             }
-        }
-
-        String plafname = (String)properties.get("plafname");
-        if (plafname!=null) {
-            comp.setName( plafname );
         }
 
         if (uiobject.weightx > 0 && uiobject.weighty > 0 && comp instanceof Frame) {
