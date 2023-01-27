@@ -35,7 +35,7 @@ import net.yura.mobile.test.MainPane.Section;
  */
 public class TextTest extends Section {
 
-    private String someHtml = "<html><center>Bob <b>the</b> <i>builder</i>. <a href=\"link\">link</a> some very very long text here, lalalala, bob the builder, ok, now i cant think of anything to write</center></html>";
+    private String someHtml = "<html><center>Bob <b>the</b> <i>builder</i>. <a href=\"link\">link</a> some very very long text here, lalalala, bob the builder, ok, now i cant think of anything to write &amp; &lt; &gt; &nbsp; &quot; &pound; &divide; &euro;</center></html>";
 
     Panel componentTest2;
     TextArea viewText;
