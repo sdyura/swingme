@@ -458,8 +458,13 @@ public class Label extends Component {
             super.updateUI();
             font = theme.getFont(Style.ALL);
             Integer iconTextGap = (Integer)theme.getProperty("iconTextGap", Style.ALL);
-            if (iconTextGap!=null) {
+            if (iconTextGap != null) {
                 gap = iconTextGap.intValue();
+            }
+            // Swing synth: <property key="Button.margin" type="insets" value="0 10 0 10"/>
+            Integer margin = (Integer)theme.getProperty("margin", Style.ALL);
+            if (margin != null) {
+                padding = margin.intValue();
             }
         }
 
