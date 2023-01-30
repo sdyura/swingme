@@ -347,6 +347,7 @@ public class Graphics2D {
     }
 
     /**
+     * WARNING! unlike swing, this method draws from top-left and NOT the baseline like Swing
      * @see java.awt.Graphics#drawString(java.lang.String, int, int) Graphics.drawString
      */
     public void drawString(String drawString, int tx, int ty) {
