@@ -980,6 +980,7 @@ public class XULLoader {
 
     private void readOption(KXmlParser parser, Option op) {
         String label = null;
+        String tip = null;
         boolean i18n = false;
 
         int count = parser.getAttributeCount();
@@ -996,7 +997,7 @@ public class XULLoader {
                 op.setKey(value);
             }
             else if ("tooltip".equals(key)) {
-                op.setTip(value);
+                tip = value;
             }
             else if ("icon".equals(key)) {
                 op.setIcon( loadIcon(value) );
@@ -1004,11 +1005,16 @@ public class XULLoader {
         }
 
         if (label != null) {
-            op.setValue( getPropertyText(label,i18n) );
+            op.setValue(getPropertyText(label,i18n));
+        }
+        if (tip != null) {
+            op.setTip(getPropertyText(tip,i18n));
         }
     }
 
     public GridBagConstraints readUIObject(KXmlParser parser, Component comp, ActionListener listener) throws Exception {
+        String tip = null;
+        boolean i18n = false;
 
         GridBagConstraints uiobject = new GridBagConstraints();
         uiobject.component = comp;
@@ -1052,7 +1058,10 @@ public class XULLoader {
                 components.put(value, comp);
             }
             else if ("tooltip".equals(key)) {
-                comp.setToolTipText(value);
+                tip = value;
+            }
+            else if ("i18n".equals(key)) {
+                i18n = ("true".equals(value));
             }
             else if ("visible".equals(key)) {
                 comp.setVisible( "true".equals(value) );
@@ -1060,6 +1069,10 @@ public class XULLoader {
             else if ("enabled".equals(key)) {
                 comp.setFocusable( "true".equals(value) );
             }
+        }
+
+        if (tip != null) {
+            comp.setToolTipText( getPropertyText(tip,i18n) );
         }
 
         if (uiobject.weightx > 0 && uiobject.weighty > 0 && comp instanceof Frame) {
