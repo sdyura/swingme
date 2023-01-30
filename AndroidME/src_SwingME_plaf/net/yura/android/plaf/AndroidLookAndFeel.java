@@ -1,6 +1,5 @@
 package net.yura.android.plaf;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -28,6 +27,7 @@ import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.CompoundBorder;
 import net.yura.mobile.gui.border.EmptyBorder;
+import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.CheckBox;
@@ -36,6 +36,7 @@ import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.gui.components.RadioButton;
 import net.yura.mobile.gui.components.TextArea;
 import net.yura.mobile.gui.components.TextField;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
 import javax.microedition.lcdui.Image;
@@ -391,8 +392,19 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         // --- Tooltip ---
         Style tooltipStyle = new Style(defaultStyle);
         Drawable toastFrame = getDrawable(ctx, 0, android.R.drawable.toast_frame);
-        tooltipStyle.addBorder(new AndroidBorder(toastFrame), Style.ALL);
-        tooltipStyle.addForeground(getTextColorFor(getColorAtCenter(toastFrame)), Style.ALL);
+        int toastFrameColor = getColorAtCenter(toastFrame);
+        if (toastFrameColor == 0) {
+            // if we failed to get a drawable we are able to paint, then fallback to something sensible
+            int toolTipPadding = XULLoader.adjustSizeToDensity(5);
+            MatteBorder toolTipBorder = new MatteBorder(toolTipPadding,toolTipPadding,toolTipPadding,toolTipPadding,Color.WHITE);
+            toolTipBorder.paintCenter = true;
+            tooltipStyle.addBorder(toolTipBorder, Style.ALL);
+            tooltipStyle.addForeground(Color.BLACK, Style.ALL);
+        }
+        else {
+            tooltipStyle.addBorder(new AndroidBorder(toastFrame), Style.ALL);
+            tooltipStyle.addForeground(getTextColorFor(toastFrameColor), Style.ALL);
+        }
         setStyleFor("ToolTip", tooltipStyle);
 
 
