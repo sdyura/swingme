@@ -12,8 +12,10 @@ import javax.microedition.lcdui.Image;
 import apple.foundation.NSBundle;
 import apple.uikit.UIButton;
 import apple.uikit.UIColor;
+import apple.uikit.UIDevice;
 import apple.uikit.UIImage;
 import apple.uikit.enums.UIImageResizingMode;
+import apple.uikit.enums.UIUserInterfaceIdiom;
 import apple.uikit.struct.UIEdgeInsets;
 
 public class IOSLookAndFeel extends SynthLookAndFeel {
@@ -132,6 +134,9 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         setLocalizedString(bundle, "pasteText", "Paste");
         setLocalizedString(bundle, "deleteText", "Delete");
         setLocalizedString(bundle, "selectAllText", "Select All");
+
+        long userInterfaceIdiom = UIDevice.currentDevice().userInterfaceIdiom();
+        DesktopPane.getDesktopPane().VERY_BIG_SCREEN = userInterfaceIdiom == UIUserInterfaceIdiom.Pad || userInterfaceIdiom == UIUserInterfaceIdiom.Mac;
     }
 
     /**
