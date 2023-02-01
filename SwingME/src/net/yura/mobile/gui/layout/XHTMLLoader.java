@@ -296,7 +296,7 @@ public class XHTMLLoader {
     private void startInlineSection() {
         TextPane it = new TextPane();
         it.setActionListener(al);
-        //TextArea it = new TextArea(); it.setLineWrap(true);
+        //TextArea it = new TextArea(); it.setLineWrap(true); it.setFocusable(false);
         //#mdebug debug
         if (DesktopPane.debug) {
             it.setBorder( new LineBorder(0xFFFF0000) );
@@ -328,7 +328,6 @@ public class XHTMLLoader {
         startInlineSection();
     }
     private void insertPanel(Panel p,GridBagConstraints con) {
-        con.weightx = 1;
         ((Panel)currentComponent).add(p,con);
         currentComponent = p;
         startInlineSection();
@@ -402,7 +401,6 @@ Logger.debug("START: "+name);
 
                     style = linkStyle;
                 }
-
             }
             else if ("br".equals(name)) {
                 if (currentComponent instanceof TextPane) { // should be TextComponent
@@ -541,7 +539,9 @@ Logger.debug("START: "+name);
                 // we did insertComponent with a panel, so now we know we have a panel here
                 ((Panel)currentComponent).add(l, new GridBagConstraints());
 
-                insertPanel(new Panel(new FlowLayout(Graphics.VCENTER,0)), new GridBagConstraints());
+                GridBagConstraints gbc = new GridBagConstraints();
+                gbc.weightx = 1;
+                insertPanel(new Panel(new FlowLayout(Graphics.VCENTER,0)), gbc);
             }
             else if ("tr".equals(name)) { // row
                 if (parent!=null && parent.rows!=null) {
@@ -555,7 +555,18 @@ Logger.debug("START: "+name);
             }
             else if ("table".equals(name)) {
                 rows = new Vector();
-                insertComponent(new Panel(new GridBagLayout(000, 2, 2, 2, 2, 2)) );
+                int gap = 0;
+                String border = parser.getAttributeValue(null,"border");
+                if (border != null) {
+                    gap = XULLoader.adjustSizeToDensity(Integer.parseInt(border));
+                }
+
+                Panel table = new Panel(new GridBagLayout(000, gap, 2, 2, 2, 2));
+                if (gap != 0) {
+                    table.setBorder(new LineBorder(0xFF000000, gap));
+                }
+
+                insertComponent(table);
             }
             else if ("th".equals(name) || "td".equals(name)) { // col
                 String colspan = parser.getAttributeValue(null,"colspan");
@@ -599,7 +610,6 @@ Logger.debug("START: "+name);
                 //c.weightx = 1;
                 //c.weighty = 1;
                 insertPanel(p, c);
-
             }
             //#mdebug info
             else if ("b".equals(name)) {
@@ -644,6 +654,21 @@ Logger.debug("START: "+name);
             option.setValue(current==null?text:current+text);
         }
 
+        private int getTextLength(Component component) {
+            if (component instanceof TextPane) {
+                return ((TextPane) component).getText().length();
+            }
+            if (component instanceof Panel) {
+                Panel panel = (Panel) component;
+                int total = 0;
+                for (int c = 0; c < panel.getComponentCount(); c++) {
+                    total = total + getTextLength((Component)panel.getComponents().get(c));
+                }
+                return total;
+            }
+            return 0;
+        }
+
         public void processEndElement(KXmlParser parser) {
 
             if ("select".equals(name)) {
@@ -661,6 +686,28 @@ Logger.debug("START: "+name);
             else if ("tr".equals(name)) {
                 // TODO set marker for end of row, we will need to insert a empty panl
                 // at this marker if the row does not have enough elements to fill it up
+
+                Vector components = ((Panel)currentComponent).getComponents();
+                Vector lengths = new Vector();
+                int totalWidth = 0;
+                for (int c = components.size() - 1; c >= 0; c--) {
+                    Component component = (Component)components.get(c);
+                    GridBagConstraints constraint = (GridBagConstraints) ((Panel)currentComponent).getConstraints().get(component);
+                    if (constraint.weightx != 0) {
+                        break;
+                    }
+                    int textLength = getTextLength(component);
+                    lengths.add(new Integer(textLength));
+                    totalWidth = totalWidth + textLength;
+                }
+                if (totalWidth != 0) {
+                    for (int c = 0; c < lengths.size(); c++) {
+                        int length = ((Integer)lengths.get(c)).intValue();
+                        Component component = (Component) components.get(components.size() - 1 - c);
+                        GridBagConstraints constraint = (GridBagConstraints) ((Panel) currentComponent).getConstraints().get(component);
+                        constraint.weightx = length * 100 / totalWidth;
+                    }
+                }
             }
             else if ("th".equals(name) || "td".equals(name)) {
                 endPanel();
@@ -676,7 +723,7 @@ Logger.debug("START: "+name);
                 GridBagLayout layout = (GridBagLayout)((Panel)currentComponent).getLayout();
                 layout.columns = biggest;
                 //#debug debug
-                Logger.debug("bigget "+rows+" "+biggest);
+                Logger.debug("biggest "+rows+" "+biggest);
                 endComponent();
             }
             else if ("li".equals(name)) {
@@ -806,12 +853,12 @@ Logger.debug("START: "+name);
         }
 
 
-        void addToRow(int a, int num) {
+        void addToRow(int a, int colspan) {
             int currentRow = row + a;
             while (rows.size()<=currentRow) {
                 rows.addElement(new Integer(0));
             }
-            int cols = ((Integer)rows.elementAt(currentRow)).intValue() + num;
+            int cols = ((Integer)rows.elementAt(currentRow)).intValue() + colspan;
             rows.setElementAt(new Integer(cols), currentRow);
         }
 

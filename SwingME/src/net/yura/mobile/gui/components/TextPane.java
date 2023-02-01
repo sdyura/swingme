@@ -48,8 +48,14 @@ public class TextPane extends Component {
         return "TextPane";
     }
 
+    /**
+     * This component is almost always used for text display and not text entry editing like {@link TextArea}
+     * It is used by the {@link XHTMLLoader} to display html, so should not expand to minimum touch size
+     * clickable items in the text are themselves responsible for there size, so expanding the component
+     * itself to minimum size will not actually help the links get any bigger and easier to click
+     */
     protected boolean getDefaultEnabled() {
-        return true;
+        return false;
     }
 
     // Overwrites Component.paintComponent()
@@ -137,7 +143,6 @@ public class TextPane extends Component {
             heightUsed = height;
 
             if (oldh != height) {
-
                     DesktopPane.mySizeChanged(this);
             }
         }
@@ -800,6 +805,12 @@ public class TextPane extends Component {
 
         return f;
     }
+
+    //#mdebug debug
+    public String toString() {
+        return super.toString()+"["+text+"]";
+    }
+    //#enddebug
 
  // ------------ Inner classes ---------------
 
