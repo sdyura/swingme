@@ -96,7 +96,7 @@ public class XHTMLLoader {
      * do not default
      * @return style for this tag if found, otherwise null
      */
-    private TextStyle getStyleForTag(String name) {
+    private TextStyle getStyleForTag(String name, KXmlParser parser) {
 
 /* TODO
         final int count = parser.getAttributeCount();
@@ -114,6 +114,23 @@ public class XHTMLLoader {
             }
         }
 */
+        // in J2SE Swing text and panel style can be controlled with this basic css
+        String style = parser.getAttributeValue(null,"style");
+        Hashtable properties = (style == null) ? null : getAsHashtable(style);
+        if (properties != null) {
+            String color = (String)properties.get("color");
+            String backgroundColor = (String)properties.get("background-color");
+
+            TextStyle textStyle = new TextStyle();
+            if (color != null) {
+                textStyle.setForeground(Graphics2D.parseColor(color, 16));
+            }
+            if (backgroundColor != null) {
+                textStyle.setBackground(Graphics2D.parseColor(backgroundColor, 16));
+            }
+            return textStyle;
+        }
+
         Style skinStyle = DesktopPane.getDesktopPane().getLookAndFeel().getStyle(name);
 
         if (skinStyle!=null) {
@@ -124,6 +141,25 @@ public class XHTMLLoader {
         }
 
         return (TextStyle)htmlTextStyles.get(name);
+    }
+
+    private static Hashtable getAsHashtable(String style) {
+        String[] cProperties = StringUtil.split(style, ';');
+        Hashtable properties = new Hashtable(cProperties.length);
+        if( 0 < cProperties.length ) {
+            for (int x = 0; x < cProperties.length; x++) {
+                String[] aproperty = StringUtil.split(cProperties[x], ':');
+                if (2 == aproperty.length) {
+                    properties.put(aproperty[0].trim(), aproperty[1].trim());
+                }
+                //#mdebug warn
+                else {
+                    Logger.warn("property does not have a key and value: " + cProperties[x]);
+                }
+                //#enddebug
+            }
+        }
+        return properties;
     }
 
     protected void read(KXmlParser parser) throws Exception {
@@ -137,7 +173,7 @@ public class XHTMLLoader {
                 TagHandler tag = new TagHandler(name);
 
                 tag.setParant(currentTag);
-                tag.style = getStyleForTag(name);
+                tag.style = getStyleForTag(name, parser);
 
                 currentTag = tag;
                 currentTag.processStartElement(parser);
@@ -318,6 +354,13 @@ public class XHTMLLoader {
 
         TagHandler(String name) {
             this.name = name;
+        }
+
+        public TextStyle getStyle() {
+            if (style == null && parent != null) {
+                return parent.getStyle();
+            }
+            return style;
         }
 
         public void processStartElement(KXmlParser parser) throws Exception {
@@ -532,6 +575,19 @@ Logger.debug("START: "+name);
                 //#enddebug
 
                 Panel p = new Panel(new FlowLayout(Graphics.VCENTER,0));
+
+                Style style = getStyle();
+                if (style != null) {
+                    int foreground = style.getForeground(Style.ALL);
+                    if (foreground != Style.NO_COLOR) {
+                        p.setForeground(foreground);
+                    }
+                    int background = style.getBackground(Style.ALL);
+                    if (background != Style.NO_COLOR) {
+                        p.setBackground(background);
+                    }
+                }
+
                 //#mdebug debug
                 if (DesktopPane.debug) {
                     p.setBorder( new LineBorder(0xFF0000FF) );
