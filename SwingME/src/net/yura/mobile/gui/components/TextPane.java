@@ -176,7 +176,6 @@ public class TextPane extends Component {
         else {
             text = text1;
         }
-
     }
 
     public void setValue(Object obj) {
