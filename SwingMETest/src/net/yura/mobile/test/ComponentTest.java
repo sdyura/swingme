@@ -54,6 +54,7 @@ import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.BorderLayout;
 import net.yura.mobile.gui.layout.BoxLayout;
 import net.yura.mobile.gui.layout.FlowLayout;
+import net.yura.mobile.gui.layout.GridLayout;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.io.HTTPClient;
@@ -76,6 +77,7 @@ public class ComponentTest  extends Section{
 
     public void createTests() {
         addTest("Component Test","componentTest");
+        addTest("Label Test","labelTest");
         addTest("Tab Test","tabTest");
         addTest("Window Test","windowTest1");
         addTest("Option Pane Test 1","optionPaneTest1");
@@ -278,11 +280,104 @@ public class ComponentTest  extends Section{
 
                 menu.add(new Button("bob test 1"));
                 menu.add(new Button("bob test 2"));
-
             }
 
             addToScrollPane(componentTest, menu );
+        }
+        else if ("labelTest".equals(actionCommand)) {
 
+            final Panel p = new Panel( new FlowLayout(Graphics.VCENTER) );
+            Image newImg = Image.createImage(XULLoader.adjustSizeToDensity(50), XULLoader.adjustSizeToDensity(50));
+
+            final Label label = new Button("hello world", new Icon(newImg));
+            p.add(label);
+
+            final Label label2 = new Button("hello world", new Icon(newImg));
+            label2.setPreferredSize(200, 200);
+            p.add(label2);
+
+            final Label label3 = new Button("hello world", new Icon(newImg));
+            label3.setPreferredSize(400, 400);
+            p.add(label3);
+
+            for (int a=0; a<2; a++) {
+                final boolean textPositionMode = a == 0;
+                p.add(new Label(textPositionMode ? "Text Position" : "Content Alignment"));
+                Panel control1 = new Panel(new GridLayout(3, 3));
+                ActionListener textPosition = new ActionListener() {
+                    public void actionPerformed(String actionCommand) {
+                        int textPosition = Integer.parseInt(actionCommand);
+                        int hpos = ((textPosition & Graphics.LEFT) != 0 ? Graphics.LEFT : ((textPosition & Graphics.RIGHT) != 0 ? Graphics.RIGHT : Graphics.HCENTER));
+                        int vpos = ((textPosition & Graphics.TOP) != 0 ? Graphics.TOP : ((textPosition & Graphics.BOTTOM) != 0 ? Graphics.BOTTOM : Graphics.VCENTER));
+                        if (textPositionMode) {
+                            label.setHorizontalTextPosition(hpos);
+                            label.setVerticalTextPosition(vpos);
+
+                            label2.setHorizontalTextPosition(hpos);
+                            label2.setVerticalTextPosition(vpos);
+
+                            label3.setHorizontalTextPosition(hpos);
+                            label3.setVerticalTextPosition(vpos);
+                        }
+                        else {
+                            label.setHorizontalAlignment(hpos);
+                            label.setVerticalAlignment(vpos);
+
+                            label2.setHorizontalAlignment(hpos);
+                            label2.setVerticalAlignment(vpos);
+
+                            label3.setHorizontalAlignment(hpos);
+                            label3.setVerticalAlignment(vpos);
+                        }
+                        p.revalidate();
+                        p.repaint();
+                    }
+                };
+                ButtonGroup group = new ButtonGroup();
+                for (int c = 0; c < 9; c++) {
+                    int position;
+                    switch (c) {
+                        case 0:
+                            position = Graphics.TOP | Graphics.LEFT;
+                            break;
+                        case 1:
+                            position = Graphics.TOP | Graphics.HCENTER;
+                            break;
+                        case 2:
+                            position = Graphics.TOP | Graphics.RIGHT;
+                            break;
+                        case 3:
+                            position = Graphics.VCENTER | Graphics.LEFT;
+                            break;
+                        case 4:
+                            position = Graphics.VCENTER | Graphics.HCENTER;
+                            break;
+                        case 5:
+                            position = Graphics.VCENTER | Graphics.RIGHT;
+                            break;
+                        case 6:
+                            position = Graphics.BOTTOM | Graphics.LEFT;
+                            break;
+                        case 7:
+                            position = Graphics.BOTTOM | Graphics.HCENTER;
+                            break;
+                        case 8:
+                            position = Graphics.BOTTOM | Graphics.RIGHT;
+                            break;
+                        default:
+                            throw new RuntimeException();
+                    }
+                    RadioButton controlButton = new RadioButton();
+                    controlButton.setHorizontalAlignment(Graphics.HCENTER);
+                    group.add(controlButton);
+                    controlButton.addActionListener(textPosition);
+                    controlButton.setActionCommand(String.valueOf(position));
+                    control1.add(controlButton);
+                }
+                p.add(control1);
+            }
+
+            addToScrollPane(p, null);
         }
         else if ("scrollTest1".equals(actionCommand)) {
             Panel p = new Panel( new FlowLayout(Graphics.VCENTER) );
