@@ -500,25 +500,18 @@ public class TextArea extends TextComponent {
         return "TextArea";
     }
 
-
-    public int getStringWidth(Font f,String s) {
-        return f.getWidth(s);
-    }
-    public int getStringCharOffset(String text, Font font,int xPixelOffset) {
-        return searchStringCharOffset(text, font,xPixelOffset);
-    }
-
     public int[] getLines(String str,Font f,int startPos,int w) {
         return getLines(str, f, startPos, w, w);
     }
+
 	/**
 	 * If w == Integer.MAX_VALUE, then it wont wrap on words
 	 */
-        public int[] getLines(String str,Font f,int startPos,int startW, int w) {
+        public static int[] getLines(String str,Font f,int startPos,int startW, int w) {
 
-  //#debug debug
-  Logger.debug("getLines start="+startPos +" w="+w+" stringLength="+str.length());
-// this is here as this is quite a CPU intensive method
+                //#debug debug
+                Logger.debug("getLines start="+startPos +" w="+w+" stringLength="+str.length());
+                // this is here as this is quite a CPU intensive method
 
 		final Vector parts = new Vector();
 
@@ -556,7 +549,7 @@ public class TextArea extends TextComponent {
                                 // start to remove 1 char at a time,
                                 // and checking if we can fit the string into the width
 
-                                int a = getStringCharOffset( str.substring(lineStart, end), f, startW );
+                                int a = searchStringCharOffset(str.substring(lineStart, end), f, startW);
 
                                 // this is bad, this means the width of 1 letter is still too wide
                                 // so we must add this letter anyway
@@ -600,5 +593,7 @@ public class TextArea extends TextComponent {
                 return array;
         }
 
-
+        public static int getStringWidth(Font f, String s) {
+                return f.getWidth(s);
+        }
 }

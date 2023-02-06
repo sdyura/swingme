@@ -300,8 +300,6 @@ public class TextPane extends Component {
     // Overloads Component.updateUI()
     public void updateUI() {
         super.updateUI();
-        if(ta!=null)
-        ta.updateUI(); // TODO get rid of this hack
 
         if (sortedElemsList != null) {
             for (int i = 0; i < sortedElemsList.size(); i++) {
@@ -722,14 +720,8 @@ public class TextPane extends Component {
         return paragStyle;
     }
 
-
-    // TODO: ChatTextArea needs TextArea to make getLines() an instance method,
-    // instead of static method... For now we create an object of TextArea so
-    // we can access the getLines() method.
-    TextArea ta = new TextArea();
     private int[] getLines(String str, Font f, int startX, int w) {
-
-        return ta.getLines(str, f, 0, w - startX, w);
+        return TextArea.getLines(str, f, 0, w - startX, w);
     }
 
     /**
