@@ -88,10 +88,8 @@ public class ComboBox extends Button implements ActionListener{
 
                         Icon img = (obj instanceof Option)?((Option)obj).getIcon():null;
                         String objString = String.valueOf(obj);
-                        int fw = font != null && objString != null ? font.getWidth(objString) : 0;
-                        int lenW = getCombinedWidth(fw, img != null ? img.getIconWidth() : 0);
-                        int lenH = getCombinedHeight(img!=null?img.getIconHeight():0);
-
+                        int lenW = getCombinedWidth(getTextWidth(objString), getIconWidth(img));
+                        int lenH = getCombinedHeight(getTextHeight(objString), getIconHeight(img));
 
                         if (count < lenW){
                             count = lenW;

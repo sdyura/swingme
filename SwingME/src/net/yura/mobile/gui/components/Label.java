@@ -274,16 +274,16 @@ public class Label extends Component {
 
 	protected void workoutMinimumSize() {
 
-		int w = getCombinedWidth();
-		int h = getCombinedHeight();
+            int w = getCombinedWidth(getTextWidth(string), getIconWidth(getIcon()));
+            int h = getCombinedHeight(getTextHeight(string), getIconHeight(getIcon()));
 
 		if (w==0 && h==0) {
 			width=0;
 			height=0;
 		}
 		else {
-                    width = w + (padding*2);
-                    height = h + (padding*2);
+                    width = w + (padding * 2);
+                    height = h + (padding * 2);
 
                     int max = getMaxWidth();
                     if (width > max) {
@@ -300,13 +300,9 @@ public class Label extends Component {
             // we will assume as can take the default amount
             Border b = getInsets();
             int resonableTextLength = getDesktopPane().getWidth() - ( b.getLeft()+b.getRight() );
-            int minimumIconWidth = getIconWidth() + padding *2;
+            int minimumIconWidth = getIconWidth(getIcon()) + padding *2;
             return Math.max(resonableTextLength,minimumIconWidth);
         }
-
-	protected int getCombinedWidth() {
-            return getCombinedWidth(getTextWidth(), getIconWidth());
-	}
 
         protected int getCombinedWidth(int textWidth, int iconWidth) {
 		if ((textPosition & Graphics.HCENTER) != 0) {
@@ -323,11 +319,7 @@ public class Label extends Component {
                 return textWidth;
         }
 
-        protected int getCombinedHeight() {
-            return getCombinedHeight(getIconHeight());
-        }
-
-	protected int getCombinedHeight(int iconHeight) {
+        protected int getCombinedHeight(int textHeight, int iconHeight) {
 
             // how to work out height based on Text Position
             //  M=Max S=Sum
@@ -336,54 +328,49 @@ public class Label extends Component {
             //    M--M--M
             //    M--S--M
 
-		int fw = getTextHeight();
 		if ((textPosition & Graphics.VCENTER)!= 0 || ((textPosition & Graphics.RIGHT)!= 0) || ((textPosition & Graphics.LEFT)!= 0) ) {
 			if (iconHeight<=0 && font == null) return 0;
 			if (iconHeight>0) {
-				return (iconHeight > fw)?iconHeight:fw;
+				return (iconHeight > textHeight)?iconHeight:textHeight;
 			}
-			return fw;
-		}
+                }
                 else { // only add if HCENTER AND (TOP OR BOTTOM)
-			if (iconHeight>0) { fw=    ((fw==0)?0:gap)     +fw+iconHeight; }
-			return fw;
-		}
-	}
-
-        private int getIconWidth() {
-            Icon icon = getIcon();
-            return icon!=null?icon.getIconWidth():0;
+			if (iconHeight>0) {
+                            textHeight=    ((textHeight==0)?0:gap)     +textHeight+iconHeight;
+                        }
+                }
+                return textHeight;
         }
 
-        private int getIconHeight() {
-            Icon icon = getIcon();
-            return icon!=null?icon.getIconHeight():0;
+        protected int getIconWidth(Icon icon) {
+            return icon == null ? 0 : icon.getIconWidth();
         }
 
-        protected int getTextWidth() {
+        protected int getIconHeight(Icon icon) {
+            return icon == null ? 0 : icon.getIconHeight();
+        }
+
+        protected int getTextWidth(String string) {
             // when you draw, null or empty string are the same thing
-            if (font == null || string == null || "".equals(string)) {
-                return 0;
-            }
-            return font.getWidth(string);
+            return (font == null || string == null || "".equals(string)) ? 0 : font.getWidth(string);
         }
 
-        protected int getTextHeight() {
+        protected int getTextHeight(String string) {
             // when you draw, null or empty string are the same thing
-            if (font == null || string == null || "".equals(string)) {
-                return 0;
-            }
-            return font.getHeight();
+            return (font == null || string == null || "".equals(string)) ? 0 : font.getHeight();
         }
 
 	public void paintComponent(Graphics2D g) {
 		int x = padding;
 		int y = padding;
-                int iconWidth = getIconWidth();
-                int textWidth = getTextWidth();
+                int textWidth = getTextWidth(string);
+                int iconWidth = getIconWidth(getIcon());
+
+                int textHeight = getTextHeight(string);
+                int iconHeight = getIconHeight(getIcon());
 
 		int combinedWidth = getCombinedWidth(textWidth, iconWidth);
-                int combinedHeight = getCombinedHeight();
+                int combinedHeight = getCombinedHeight(textHeight, iconHeight);
 
                 int availableTextWidth = textWidth;
                 // if we do not fit into the space available, set combinedWidth to the maximum available
@@ -418,10 +405,10 @@ public class Label extends Component {
 			}
 
 			if ((textPosition & Graphics.VCENTER) != 0 || (textPosition & Graphics.RIGHT) != 0 || (textPosition & Graphics.LEFT) != 0 ) {
-				iy = y + (combinedHeight - getIconHeight())/2;
+				iy = y + (combinedHeight - iconHeight)/2;
 			}
 			else if ((textPosition & Graphics.TOP) != 0 && availableTextWidth > 0) {
-				iy = y + getTextHeight() + gap;
+				iy = y + textHeight + gap;
 			}
 
 			paintIcon(g, ix, iy);
@@ -439,10 +426,10 @@ public class Label extends Component {
                     }
 
                     if ((textPosition & Graphics.VCENTER) != 0) {
-                        ty = y + (combinedHeight - getTextHeight()) / 2;
+                        ty = y + (combinedHeight - textHeight) / 2;
                     }
                     else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth > 0) {
-                        ty = y + combinedHeight - getTextHeight();
+                        ty = y + combinedHeight - textHeight;
                     }
 
                     paintText(g, tx, ty, textWidth, availableTextWidth);

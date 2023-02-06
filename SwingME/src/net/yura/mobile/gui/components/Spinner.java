@@ -179,23 +179,20 @@ public class Spinner extends Label {
             if (list!=null && !list.isEmpty()) {
 
                     int maxWidth = 0;
-                    int maxHeight=0;
+                    int maxHeight = 0;
 
                     for (int i = 0; i < list.size(); i ++){
 
                         Object obj = list.elementAt(i);
-
                         Icon img = (obj instanceof Option)?((Option)obj).getIcon():null;
-
                         String objString = String.valueOf(obj);
-                        int fw = font != null && objString != null ? font.getWidth(objString) : 0;
-                        int len = getCombinedWidth(fw, img != null ? img.getIconWidth() : 0);
+                        int len = getCombinedWidth(getTextWidth(objString), getIconWidth(img));
 
                         if (maxWidth < len){
                             maxWidth = len;
                         }
 
-                        int hi = getCombinedHeight( img!=null?img.getIconHeight():0 );
+                        int hi = getCombinedHeight(getTextHeight(objString), getIconHeight(img));
 
                         if (maxHeight < hi){
                             maxHeight = hi;
@@ -222,7 +219,6 @@ public class Spinner extends Label {
                 height = getFont().getHeight() + padding*2;
                 width = getFont().getWidth("999") + padding*2;
             }
-
 	}
 
 //        private int getArrowWidth() {
