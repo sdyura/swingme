@@ -87,7 +87,9 @@ public class ComboBox extends Button implements ActionListener{
                         Object obj = list.getElementAt(i);
 
                         Icon img = (obj instanceof Option)?((Option)obj).getIcon():null;
-                        int lenW = getCombinedWidth(String.valueOf(obj),img!=null?img.getIconWidth():0);
+                        String objString = String.valueOf(obj);
+                        int fw = font != null && objString != null ? font.getWidth(objString) : 0;
+                        int lenW = getCombinedWidth(fw, img != null ? img.getIconWidth() : 0);
                         int lenH = getCombinedHeight(img!=null?img.getIconHeight():0);
 
 
@@ -97,7 +99,6 @@ public class ComboBox extends Button implements ActionListener{
                         if (hi < lenH){
                             hi = lenH;
                         }
-
                     }
 
                     // if there are no icons set, the border must be handling the icon

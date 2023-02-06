@@ -187,7 +187,9 @@ public class Spinner extends Label {
 
                         Icon img = (obj instanceof Option)?((Option)obj).getIcon():null;
 
-                        int len = getCombinedWidth(String.valueOf(obj),img!=null?img.getIconWidth():0);
+                        String objString = String.valueOf(obj);
+                        int fw = font != null && objString != null ? font.getWidth(objString) : 0;
+                        int len = getCombinedWidth(fw, img != null ? img.getIconWidth() : 0);
 
                         if (maxWidth < len){
                             maxWidth = len;
@@ -198,7 +200,6 @@ public class Spinner extends Label {
                         if (maxHeight < hi){
                             maxHeight = hi;
                         }
-
                     }
 
                     // ((normalBorder==null)?getArrowWidth()*2:0)

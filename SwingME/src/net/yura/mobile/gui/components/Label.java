@@ -305,22 +305,22 @@ public class Label extends Component {
         }
 
 	protected int getCombinedWidth() {
-            return getCombinedWidth(string,getIconWidth());
+            return getCombinedWidth(getTextWidth(), getIconWidth());
 	}
 
-        protected int getCombinedWidth(String string,int iconWidth) {
-            	int fw = (font!=null&&string!=null)?font.getWidth(string):0;
+        protected int getCombinedWidth(int textWidth, int iconWidth) {
 		if ((textPosition & Graphics.HCENTER) != 0) {
 			if (iconWidth<=0 && font == null) return 0;
 			if (iconWidth>0) {
-				return (iconWidth > fw)?iconWidth:fw;
+				return (iconWidth > textWidth) ? iconWidth : textWidth;
 			}
-			return fw;
-		}
+                }
 		else {
-			if (iconWidth>0) { fw=    ((fw==0)?0:gap)     +fw+iconWidth; }
-			return fw;
-		}
+			if (iconWidth>0) {
+                            textWidth = (textWidth == 0 ? 0 : gap) + textWidth + iconWidth;
+                        }
+                }
+                return textWidth;
         }
 
         protected int getCombinedHeight() {
@@ -336,7 +336,7 @@ public class Label extends Component {
             //    M--M--M
             //    M--S--M
 
-		int fw = (font!=null && !"".equals(string) && string != null)?font.getHeight():0;
+		int fw = getTextHeight();
 		if ((textPosition & Graphics.VCENTER)!= 0 || ((textPosition & Graphics.RIGHT)!= 0) || ((textPosition & Graphics.LEFT)!= 0) ) {
 			if (iconHeight<=0 && font == null) return 0;
 			if (iconHeight>0) {
@@ -360,97 +360,112 @@ public class Label extends Component {
             return icon!=null?icon.getIconHeight():0;
         }
 
+        protected int getTextWidth() {
+            // when you draw, null or empty string are the same thing
+            if (font == null || string == null || "".equals(string)) {
+                return 0;
+            }
+            return font.getWidth(string);
+        }
+
+        protected int getTextHeight() {
+            // when you draw, null or empty string are the same thing
+            if (font == null || string == null || "".equals(string)) {
+                return 0;
+            }
+            return font.getHeight();
+        }
+
 	public void paintComponent(Graphics2D g) {
-
-		int x=padding;
-		int y=padding;
+		int x = padding;
+		int y = padding;
                 int iconWidth = getIconWidth();
+                int textWidth = getTextWidth();
 
-                String drawString = this.string;
-                if ("".equals(drawString)) { drawString=null; } // when you draw, null or empty string are the same thing
-                
-		int combinedwidth = getCombinedWidth();
+		int combinedWidth = getCombinedWidth(textWidth, iconWidth);
+                int combinedHeight = getCombinedHeight();
 
-                if (font!=null && drawString!=null && combinedwidth > width-(padding*2)) {
-                    combinedwidth = width-(padding*2);
-                    int w = ((((textPosition & Graphics.HCENTER) == 0) && iconWidth>0)?(combinedwidth-iconWidth-gap):combinedwidth) - font.getWidth(extension);
-                    int a = TextArea.searchStringCharOffset(drawString, font, w);
-                    drawString = drawString.substring(0, a)+extension;
+                int availableTextWidth = textWidth;
+                // if we do not fit into the space available, set combinedWidth to the maximum available
+                if (availableTextWidth > 0 && combinedWidth > width - (padding * 2)) {
+                    combinedWidth = width - (padding * 2);
+                    availableTextWidth = ((((textPosition & Graphics.HCENTER) == 0) && iconWidth > 0) ? (combinedWidth - iconWidth - gap) : combinedWidth);
                 }
 
-		int combinedheight = getCombinedHeight();
-
 		if ((alignment & Graphics.HCENTER) != 0) {
-			x = (width - combinedwidth)/2;
+			x = (width - combinedWidth)/2;
 		}
 		else if ((alignment & Graphics.RIGHT) != 0) {
-			x = (width - combinedwidth) -padding;
+			x = (width - combinedWidth) -padding;
 		}
 
 		if ((alignment & Graphics.VCENTER) != 0) {
-			y = (height - combinedheight)/2;
+			y = (height - combinedHeight)/2;
 		}
 		else if ((alignment & Graphics.BOTTOM) != 0) {
-			y = (height - combinedheight) -padding;
+			y = (height - combinedHeight) -padding;
 		}
 
-		if (iconWidth>0) {
-
+		if (iconWidth > 0) {
 			int ix=x;
 			int iy=y;
 
 			if ((textPosition & Graphics.HCENTER) != 0) {
-
-				ix = x + (combinedwidth - iconWidth)/2;
+				ix = x + (combinedWidth - iconWidth)/2;
 			}
-			else if ((textPosition & Graphics.LEFT) != 0 && font!=null && drawString!=null) {
-
-				ix = x + font.getWidth(drawString)+gap;
+			else if ((textPosition & Graphics.LEFT) != 0 && availableTextWidth > 0) {
+				ix = x + availableTextWidth + gap;
 			}
 
 			if ((textPosition & Graphics.VCENTER) != 0 || (textPosition & Graphics.RIGHT) != 0 || (textPosition & Graphics.LEFT) != 0 ) {
-
-				iy = y + (combinedheight - getIconHeight())/2;
+				iy = y + (combinedHeight - getIconHeight())/2;
 			}
-			else if ((textPosition & Graphics.TOP) != 0 && font!=null && drawString!=null) {
-
-				iy = y + font.getHeight()+gap;
+			else if ((textPosition & Graphics.TOP) != 0 && availableTextWidth > 0) {
+				iy = y + getTextHeight() + gap;
 			}
 
-			paintIcon( g, ix, iy  );
+			paintIcon(g, ix, iy);
 		}
 
-		if (font!=null && drawString!=null) {
+                if (availableTextWidth > 0) {
+                    int tx = x;
+                    int ty = y;
 
-			int tx = x;
-			int ty = y;
+                    if ((textPosition & Graphics.HCENTER) != 0) {
+                        tx = x + (combinedWidth - availableTextWidth) / 2;
+                    }
+                    else if ((textPosition & Graphics.RIGHT) != 0 && iconWidth > 0) {
+                        tx = x + iconWidth + gap;
+                    }
 
-			if ((textPosition & Graphics.HCENTER) != 0) {
+                    if ((textPosition & Graphics.VCENTER) != 0) {
+                        ty = y + (combinedHeight - getTextHeight()) / 2;
+                    }
+                    else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth > 0) {
+                        ty = y + combinedHeight - getTextHeight();
+                    }
 
-				tx = x + (combinedwidth - font.getWidth(drawString))/2;
-			}
-			else if ((textPosition & Graphics.RIGHT) != 0 && iconWidth>0) {
-
-				tx = x + iconWidth+gap;
-			}
-
-			if ((textPosition & Graphics.VCENTER) != 0) {
-
-				ty = y + (combinedheight - font.getHeight())/2;
-			}
-			else if ((textPosition & Graphics.BOTTOM) != 0 && iconWidth>0) {
-
-				ty = y + getIconHeight()+gap;
-			}
-
-			g.setColor( getForeground() );
-                        g.setFont(font);
-			g.drawString( drawString, tx,ty );
-		}
+                    paintText(g, tx, ty, textWidth, availableTextWidth);
+                }
 	}
 
         protected void paintIcon(Graphics2D g, int x, int y) {
             getIcon().paintIcon(this, g, x, y);
+        }
+
+        protected void paintText(Graphics2D g, int x, int y, int textWidth, int availableTextWidth) {
+            String drawString = string;
+
+            // if we do not fit into the space available, truncate the text and add ellipsis
+            if (textWidth > availableTextWidth) {
+                int w = availableTextWidth - font.getWidth(extension);
+                int a = TextArea.searchStringCharOffset(drawString, font, w);
+                drawString = drawString.substring(0, a) + extension;
+            }
+
+            g.setColor(getForeground());
+            g.setFont(font);
+            g.drawString(drawString, x, y);
         }
 
         public void updateUI() {

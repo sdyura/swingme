@@ -24,6 +24,7 @@ import java.util.Hashtable;
 import java.util.Vector;
 import javax.microedition.lcdui.Graphics;
 import net.yura.mobile.gui.ActionListener;
+import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.ButtonGroup;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Graphics2D;
@@ -971,6 +972,12 @@ public class XULLoader {
                     }
                 }
             }
+        }
+
+        // negative font sizes are only supported on android and ios
+        if (size < 0 && Application.getPlatform() != Application.PLATFORM_IOS && Application.getPlatform() != Application.PLATFORM_ANDROID) {
+            Logger.warn("This platform does not support integer font sizes: " + -size);
+            size = 0;
         }
 
         return new Font(SynthLookAndFeel.getFontName(name),
