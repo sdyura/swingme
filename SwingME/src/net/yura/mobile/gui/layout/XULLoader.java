@@ -275,7 +275,7 @@ public class XULLoader {
                     }
                     //#mdebug warn
                     else {
-                        Logger.warn("property does not have a key and value: "+cProperties[x]);
+                        Logger.warn("XUL property does not have a key and value: "+cProperties[x] + " in " + property);
                     }
                     //#enddebug
                 }

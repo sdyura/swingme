@@ -148,15 +148,17 @@ public class XHTMLLoader {
         Hashtable properties = new Hashtable(cProperties.length);
         if( 0 < cProperties.length ) {
             for (int x = 0; x < cProperties.length; x++) {
-                String[] aproperty = StringUtil.split(cProperties[x], ':');
-                if (2 == aproperty.length) {
-                    properties.put(aproperty[0].trim(), aproperty[1].trim());
+                if (!"".equals(cProperties[x])) {
+                    String[] aproperty = StringUtil.split(cProperties[x], ':');
+                    if (2 == aproperty.length) {
+                        properties.put(aproperty[0].trim(), aproperty[1].trim());
+                    }
+                    //#mdebug warn
+                    else {
+                        Logger.warn("XHTML property does not have a key and value: " + cProperties[x] + " in " + style);
+                    }
+                    //#enddebug
                 }
-                //#mdebug warn
-                else {
-                    Logger.warn("property does not have a key and value: " + cProperties[x]);
-                }
-                //#enddebug
             }
         }
         return properties;
