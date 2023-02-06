@@ -154,7 +154,7 @@ public class GraphicsTest extends Section {
                     try {
                         final Label l1 = new Label();
 
-                        String url = "http://swingme.sourceforge.net/swingme_logo.png";
+                        String url = "https://swingme.sourceforge.net/swingme_logo.png";
 
                         Image img = loadImage(url);
                         l1.setIcon( new Icon(img) ) ;

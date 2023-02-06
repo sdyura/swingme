@@ -200,15 +200,13 @@ public class ComponentTest  extends Section{
 
                 Vector items = new Vector();
                 items.addElement("One");
-                items.addElement(new Option("2","Two",mainPane.image));
-                items.addElement(new Option("3","Three option"));
+                items.addElement(new Option("2","Two"));
+                items.addElement(new Option("3","Three option", mainPane.image));
                 items.addElement(new Option("4",null,mainPane.image,"(no text)"));
                 items.addElement("");
                 items.addElement(null);
                 return items;
-
     }
-
 
     public void openTest(String actionCommand) {
 
