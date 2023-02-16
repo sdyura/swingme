@@ -33,8 +33,10 @@ import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 
 /**
- * Even though this class extends Button, do NOT use methods {@link #setText(String)} or {@link #setIcon(Icon)}
+ * Even though this class extends Label, do NOT use methods {@link #setText(String)} or {@link #setIcon(Icon)}
  * use {@link #setValue(Object)} instead
+ *
+ * spinbox in thinlet XML http://swingme.org/thinlet/spinbox.html
  *
  * @author Yura Mamyrin
  * @see javax.swing.JSpinner

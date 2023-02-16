@@ -64,6 +64,11 @@ public class Label extends Component {
                 alignment = Graphics.VCENTER | Graphics.LEFT;
 
                 textPosition = Graphics.VCENTER | Graphics.RIGHT;
+
+                // hack we HAVE to call update UI again here (constructor of Component already calls it)
+                // as otherwise theme settings for gap and padding that are called in the constructor of Component
+                // will get overridden by the constructor of this class, as it is called AFTER constructor of Component
+                updateUI();
 	}
 
         /**

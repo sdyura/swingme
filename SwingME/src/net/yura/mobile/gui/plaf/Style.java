@@ -30,6 +30,9 @@ import net.yura.mobile.util.SystemUtil;
  */
 public class Style {
 
+    /**
+     * This means that no color is set, if you want to specifically set a transparent color, use "0x00FFFFFF"
+     */
     public static final int NO_COLOR = 0;
 
     public static final int ALL = 0;
