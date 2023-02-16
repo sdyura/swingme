@@ -282,13 +282,13 @@ public class Graphics {
     }
 
     public void setFont(Font font) {
-        // Use ObjCRuntime.cast or CRuntime.cast to cast between c types and oc types
-        // https://www.noisyfox.io/moe-native-types.html
         if (font == null) {
             font = Font.getDefaultFont();
         }
         // TODO i think this is not being used, as we always set the font on the NSString object anyway
-        CoreGraphics.CGContextSetFont(context, ObjCRuntime.cast(font.font, CGFontRef.class));
+        // Use ObjCRuntime.cast or CRuntime.cast to cast between c types and oc types
+        // https://www.noisyfox.io/moe-native-types.html
+        //CoreGraphics.CGContextSetFont(context, ObjCRuntime.cast(font.font, CGFontRef.class));
         this.font = font;
     }
 
