@@ -18,6 +18,7 @@ import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
 import apple.foundation.enums.NSSearchPathDomainMask;
+import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.UIApplication;
 import apple.uikit.UIDevice;
 import apple.uikit.UINavigationController;
@@ -126,6 +127,11 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         System.setProperty("isiOSAppOnMac", String.valueOf(isiOSAppOnMac()));
         System.setProperty("isMacCatalystApp", String.valueOf(isMacCatalystApp()));
+
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(13, 0, 0))) {
+            // calling a static method that does not exist will crash MOE
+            System.setProperty("shouldDifferentiateWithoutColor", String.valueOf(UIKit.UIAccessibilityShouldDifferentiateWithoutColor()));
+        }
 
         System.setProperty("appStoreReceiptURL", String.valueOf(NSBundle.mainBundle().appStoreReceiptURL()));
 
