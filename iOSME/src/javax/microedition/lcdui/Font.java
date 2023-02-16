@@ -65,16 +65,36 @@ public final class Font {
 		this.face = face;
 		this.size = size;
 
+		// these sizes change if the user puts the font up
+		// more info https://developer.apple.com/design/human-interface-guidelines/foundations/typography/
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleCaption2()).pointSize() = 11
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleCaption1()).pointSize() = 12
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleFootnote()).pointSize() = 13
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleSubheadline()).pointSize() = 15
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleCallout()).pointSize() = 16
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleBody()).pointSize() = 17
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleHeadline()).pointSize() = 17
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleTitle3()).pointSize() = 20
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleTitle2()).pointSize() = 22
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleTitle1()).pointSize() = 28
+		// UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleLargeTitle()).pointSize() = 34
+
+		// these sizes seem to always stay the same
+		// UIFont.smallSystemFontSize() = 12
+		// UIFont.systemFontSize() = 14
+		// UIFont.labelFontSize() = 17
+		// UIFont.buttonFontSize() = 18
+
 		double fontSize;
 		switch (size) {
-			case SIZE_SMALL:
-				fontSize = 12d;
+			case SIZE_SMALL: // 12d
+				fontSize = UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleCaption1()).pointSize();
 				break;
-			case SIZE_MEDIUM:
-				fontSize = 17d;
+			case SIZE_MEDIUM: // 17d;
+				fontSize = UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleBody()).pointSize();
 				break;
-			case SIZE_LARGE:
-				fontSize = 22d;
+			case SIZE_LARGE: // 22d
+				fontSize = UIFont.preferredFontForTextStyle(UIKit.UIFontTextStyleTitle2()).pointSize();
 				break;
 			default:
 				fontSize = - size;
