@@ -128,7 +128,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.setProperty("isiOSAppOnMac", String.valueOf(isiOSAppOnMac()));
         System.setProperty("isMacCatalystApp", String.valueOf(isMacCatalystApp()));
 
-        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(13, 0, 0))) {
+        if (processInfo.isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(13, 0, 0))) {
             // calling a static method that does not exist will crash MOE
             System.setProperty("shouldDifferentiateWithoutColor", String.valueOf(UIKit.UIAccessibilityShouldDifferentiateWithoutColor()));
         }
