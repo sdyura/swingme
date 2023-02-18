@@ -22,6 +22,7 @@ import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.util.Option;
 
@@ -37,8 +38,8 @@ public class Label extends Component {
 
 	protected String string;
 	protected Icon icon;
-	protected int padding=2;
-	protected int gap=2;
+	protected int padding = XULLoader.adjustSizeToDensity(2);
+	protected int gap = XULLoader.adjustSizeToDensity(2);
 
         protected int alignment;
         protected int textPosition;
