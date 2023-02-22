@@ -64,6 +64,7 @@ public class XHTMLLoader {
 
             KXmlParser parser = new KXmlParser();
             parser.setInput(resultsStream, null);
+            parser.setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true);
 
             startInlineSection();
 
@@ -583,7 +584,7 @@ Logger.debug("START: "+name);
                 }
                 //#mdebug info
                 else {
-                    Logger.info("strange place for th/td tag, th/td can not go here");
+                    Logger.info("strange place for th/td tag, th/td can not go here " + this);
                 }
                 //#enddebug
 
@@ -871,5 +872,11 @@ Logger.debug("START: "+name);
         private void setParant(TagHandler currentTag) {
             parent = currentTag;
         }
+
+        //#mdebug debug
+        public String toString() {
+            return "TagHandler{name=" + name + ", parent=" + parent + '}';
+        }
+        //#enddebug
     }
 }
