@@ -130,7 +130,7 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
             window.setFormat(PixelFormat.RGBA_8888);
         }
 
-        Logger.debug("[AndroidMeActivity] onResume");
+        Logger.info("[AndroidMeActivity] onResume");
         foreground = true;
 
         if (wl!=null) {
@@ -142,7 +142,7 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     protected void onPause() {
         super.onPause();
 
-        Logger.debug("[AndroidMeActivity] onPause");
+        Logger.info("[AndroidMeActivity] onPause");
         foreground = false;
 
         if (wl!=null) {
@@ -300,7 +300,7 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     protected void onDestroy() {
         super.onDestroy();
 
-        Logger.debug("[AndroidMeActivity] onDestroy");
+        Logger.info("[AndroidMeActivity] onDestroy");
 
         if (DEFAULT_ACTIVITY == this) {
 //            closeMIDlet();
