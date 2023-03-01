@@ -300,6 +300,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     protected void onDestroy() {
         super.onDestroy();
 
+        Logger.debug("[AndroidMeActivity] onDestroy");
+
         if (DEFAULT_ACTIVITY == this) {
 //            closeMIDlet();
 
