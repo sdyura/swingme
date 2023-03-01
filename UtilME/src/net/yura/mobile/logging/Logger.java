@@ -50,14 +50,22 @@ public class Logger {
       level = DEBUG;
     }
 
-    public static void setLogger(Logger logger)
-    {
+    public static void setLogger(Logger logger) {
       Logger.logger = logger;
     }
 
-    public static void setLevel(int level)
-    {
+    /**
+     * @see java.util.logging.Logger#setLevel(java.util.logging.Level)
+     */
+    public static void setLevel(int level) {
       Logger.level = level;
+    }
+
+    /**
+     * @see java.util.logging.Logger#getLevel()
+     */
+    public static int getLevel() {
+        return level;
     }
 
     /**
@@ -179,14 +187,12 @@ public class Logger {
       return "[" + LEVEL_NAMES[level] + "] ";
     }
 
-    protected synchronized void log(String message, int level)
-    {
+    protected synchronized void log(String message, int level) {
       PrintStream out = level<WARN ? System.out : System.err;
       out.println(toString(level) + message);
     }
 
-    protected synchronized void log(String error, Throwable throwable, int level)
-    {
+    protected synchronized void log(String error, Throwable throwable, int level) {
       System.err.println(toString(level) + (error == null ? "" : " " + error) + " " + throwable);
       throwable.printStackTrace();
     }
