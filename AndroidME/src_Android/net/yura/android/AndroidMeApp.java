@@ -56,9 +56,6 @@ public class AndroidMeApp extends Application {
                 try {
                     Class<?> midletClass = Class.forName(className);
                     instance.midlet = (MIDlet) midletClass.newInstance();
-
-                    // set this after creating the SwingME Application, as static initializer in Application set it to default
-                    Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
                 } catch (Exception ex) {
                     throw new RuntimeException("unable to start MIDlet: "
                             + className, ex);
@@ -339,6 +336,10 @@ public class AndroidMeApp extends Application {
         catch (Exception ex) {
             ex.printStackTrace();
         }
+
+        // we HAVE to call any static method first to make sure the static initializer in Application sets the default
+        net.yura.mobile.gui.Application.getPlatform();
+        Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
     }
 
     private boolean hasPermission(String permission) {

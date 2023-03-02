@@ -166,6 +166,10 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
         // this can be removed when we switch to MOE 1.9
         Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));
+
+        // we HAVE to call any static method first to make sure the static initializer in Application sets the default
+        net.yura.mobile.gui.Application.getPlatform();
+        Logger.setLevel("true".equals(System.getProperty("debug")) ? Logger.DEBUG : Logger.INFO);
     }
 
     private static boolean isiOSAppOnMac() {
@@ -195,9 +199,6 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             Class myClass = Class.forName(className);
 
             MIDlet midlet = (MIDlet)myClass.newInstance();
-
-            // set this after creating the SwingME Application, as static initializer in Application set it to default
-            Logger.setLevel("true".equals(System.getProperty("debug")) ? Logger.DEBUG : Logger.INFO);
 
             midlet.doStartApp();
         }
