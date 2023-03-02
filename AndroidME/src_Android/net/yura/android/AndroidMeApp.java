@@ -56,6 +56,9 @@ public class AndroidMeApp extends Application {
                 try {
                     Class<?> midletClass = Class.forName(className);
                     instance.midlet = (MIDlet) midletClass.newInstance();
+
+                    // set this after creating the SwingME Application, as static initializer in Application set it to default
+                    Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
                 } catch (Exception ex) {
                     throw new RuntimeException("unable to start MIDlet: "
                             + className, ex);
@@ -319,7 +322,7 @@ public class AndroidMeApp extends Application {
         }
 
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
-        Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
+
 
         // HTTP connection reuse which was buggy pre-froyo
         // http://android-developers.blogspot.dk/2011/09/androids-http-clients.html

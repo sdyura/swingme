@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import net.yura.mobile.logging.Logger;
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
@@ -194,6 +195,9 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             Class myClass = Class.forName(className);
 
             MIDlet midlet = (MIDlet)myClass.newInstance();
+
+            // set this after creating the SwingME Application, as static initializer in Application set it to default
+            Logger.setLevel("true".equals(System.getProperty("debug")) ? Logger.DEBUG : Logger.INFO);
 
             midlet.doStartApp();
         }
