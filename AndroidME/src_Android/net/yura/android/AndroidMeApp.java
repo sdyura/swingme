@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
 import android.webkit.WebView;
@@ -335,6 +336,15 @@ public class AndroidMeApp extends Application {
         }
         catch (Exception ex) {
             ex.printStackTrace();
+        }
+
+        int daltonizerEnabled = 0;
+        try {
+            daltonizerEnabled = Settings.Secure.getInt(this.getContentResolver(), "accessibility_display_daltonizer_enabled");
+        }
+        catch (Throwable e) { }
+        if (daltonizerEnabled != 0) {
+            System.setProperty("shouldDifferentiateWithoutColor", "true");
         }
 
         // we HAVE to call any static method first to make sure the static initializer in Application sets the default

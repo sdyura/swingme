@@ -87,6 +87,7 @@ public class LoadingDialog extends Activity implements Runnable {
             }
             else if ("show".equals(action)) {
                 if (dialog!=null) {
+                    // TODO this can cause out of memory errors
                     dialog.show();
                 }
             }
