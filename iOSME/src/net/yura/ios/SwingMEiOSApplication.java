@@ -75,7 +75,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         iOSNotifications.init();
         NativeTextEntry.init();
-        //ScrollToTopGestureRecognizer.init(vc);
+        ScrollToTopGestureRecognizer.init(vc);
 
         NSBundle mainBundle = NSBundle.mainBundle();
         String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
