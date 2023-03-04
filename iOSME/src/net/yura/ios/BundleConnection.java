@@ -183,9 +183,12 @@ public class BundleConnection implements FileConnection {
         throw new SecurityException("not not write here");
     }
 
+    /**
+     * @return -1 if the file system is not accessible.
+     */
     @Override
     public long totalSize() {
-        return path.getTotalSpace();
+        return -1; // path.getTotalSpace();
     }
 
     @Override
@@ -198,7 +201,7 @@ public class BundleConnection implements FileConnection {
      */
     @Override
     public long usedSize() {
-        return -1;
+        return -1; // path.getTotalSpace() - path.getFreeSpace();
     }
 
     @Override

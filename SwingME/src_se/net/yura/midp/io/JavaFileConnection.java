@@ -295,17 +295,27 @@ public class JavaFileConnection implements FileConnection {
 
     // Override
     public long totalSize() {
-        return this.file.length();
+        try {
+            return this.file.getTotalSpace();
+        }
+        catch (Throwable th) {
+            return -1;
+        }
+    }
+
+    // Override
+    public long usedSize() {
+        try {
+            return this.file.getTotalSpace() - this.file.getFreeSpace();
+        }
+        catch (Throwable th) {
+            return -1;
+        }
     }
 
     // Override
     public void truncate(long byteOffset) throws IOException {
         throw new IOException("unsupported");
-    }
-
-    // Override
-    public long usedSize() {
-        return this.file.length();
     }
 
     // Override
