@@ -38,8 +38,8 @@ public abstract class Canvas extends Displayable {
     public static final int KEY_STAR = 42;
     public static final int KEY_POUND = 35;
 
-    CanvasView canvasView;
-    boolean showFPS = "true".equals(System.getProperty("debug"));
+    private CanvasView canvasView;
+    private boolean showFPS = "true".equals(System.getProperty("debug"));
 
     protected Canvas() {
 
@@ -313,12 +313,12 @@ public abstract class Canvas extends Displayable {
         if (canvasView == null) {
             canvasView = CanvasView.alloc().initWithFrame(controller.view().bounds());
             canvasView.setCanvas(this);
-            controller.setRendererView(canvasView);
         }
+        controller.setRendererView(canvasView);
     }
 
     @Override
-    public UIView getView() {
+    public CanvasView getView() {
         return canvasView;
     }
 

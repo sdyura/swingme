@@ -97,6 +97,7 @@ public class Display {
     public void setController(AppController appController) {
         this.appController = appController;
 
+        // if we ALREADY have a canvas, e.g. we created it in the midlet constrctor
         if (current instanceof Canvas) {
             current.initDisplayable(appController);
         }
@@ -112,11 +113,13 @@ public class Display {
 
         // Hide Keyboard, any time a new Displayable is set
         if (!(newCurrent instanceof TextBox) && current instanceof Canvas) {
-            ((Canvas) current).canvasView.closeTextEntry();
+            ((Canvas) current).getView().closeTextEntry();
         }
 
         if (newCurrent != current) {
 
+            // if we call setCurrent early (midlet constructor) and the controller is not set yet
+            // but its ok, when we set the controller in setController we will call initDisplayable
             if (appController != null) {
                 newCurrent.initDisplayable(appController);
             }

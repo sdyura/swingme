@@ -39,12 +39,12 @@ public class TextBox extends Screen {
      * @see net.yura.ios.NativeTextEntry
      */
     @Override
-    public void initDisplayable(AppController midlet) {
-
-        Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
-        CanvasView canvas = ((Canvas) display.getCurrent()).canvasView;
-
-        canvas.openTextEntry();
+    public void initDisplayable(AppController controller) {
+        Displayable displayable = Display.getDisplay(MIDlet.DEFAULT_MIDLET).getCurrent();
+        if (displayable instanceof Canvas) {
+            CanvasView canvas = ((Canvas) displayable).getView();
+            canvas.openTextEntry();
+        }
     }
 
     public int getMaxSize() {

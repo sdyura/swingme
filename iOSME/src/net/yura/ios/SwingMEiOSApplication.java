@@ -75,6 +75,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         iOSNotifications.init();
         NativeTextEntry.init();
+        //ScrollToTopGestureRecognizer.init(vc);
 
         NSBundle mainBundle = NSBundle.mainBundle();
         String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
@@ -83,7 +84,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         }
         startSwingMEApp(mainClass); // swingme canvas (DesktopPane) is created and set when the main class is instantiated
 
-        window.makeKeyAndVisible(); // this will call AppController.viewDidLoad
+        window.makeKeyAndVisible(); // this may call AppController.viewDidLoad
 
         return true;
     }

@@ -34,9 +34,13 @@ public class AppController extends UIViewController {
         super(peer);
     }
 
+    /**
+     * this method can be called at a random time, it should not rely on anything
+     * it should just set up the views it needs (midlet may be null)
+     */
     @Override
-    public void viewDidLoad() {
-        super.viewDidLoad();
+    public void loadView() {
+        super.loadView();
 
         NSNotificationCenter notificationCenter = NSNotificationCenter.defaultCenter();
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillShow:"), UIKit.UIKeyboardWillShowNotification(), null);
@@ -55,8 +59,6 @@ public class AppController extends UIViewController {
             }
         });
 */
-        Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
-        display.setController(this);
     }
 
     @Selector("keyboardWillShow:")
@@ -100,8 +102,16 @@ public class AppController extends UIViewController {
     /**
      * @see CanvasView
      */
-    public void setRendererView(UIView renderer) {
-        this.renderer = renderer;
+    public void setRendererView(UIView canvasView) {
+        if (this.renderer == canvasView) {
+            return;
+        }
+
+        if (this.renderer != null) {
+            this.renderer.removeFromSuperview();
+        }
+
+        this.renderer = canvasView;
         view().addSubview(renderer);
         renderer.setTranslatesAutoresizingMaskIntoConstraints(false);
 
@@ -147,6 +157,10 @@ public class AppController extends UIViewController {
         navigationController().setNavigationBarHidden(true);
 
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
+
+        // only now do we know for SURE that we have BOTH the renderer AND the midlet
+        display.setController(this);
+
         Displayable displayable = display.getCurrent();
         if (displayable instanceof Canvas) {
             ((Canvas)displayable).fireShowNotify();

@@ -59,6 +59,7 @@ public class CanvasView extends UIView implements UIKeyInput {
             UIColor.orangeColor().set();
             CGPoint cgPoint = new CGPoint(100, 100);
             UIBezierPath.bezierPathWithArcCenterRadiusStartAngleEndAngleClockwise(cgPoint, 10, 0, 2 * Math.PI, true).fill();
+            return;
         }
 
         CGRect bounds = bounds();
