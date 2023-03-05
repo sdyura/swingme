@@ -29,7 +29,7 @@ public class AndroidAssetConnection implements FileConnection {
 
     @Override
     public long availableSize() {
-        return 0;
+        return -1;
     }
 
     @Override
@@ -206,7 +206,7 @@ public class AndroidAssetConnection implements FileConnection {
 
     @Override
     public long totalSize() {
-        return 0;
+        return -1;
     }
 
     @Override
@@ -216,7 +216,7 @@ public class AndroidAssetConnection implements FileConnection {
 
     @Override
     public long usedSize() {
-        return 0;
+        return -1;
     }
 
     private static AssetManager getAssetManager() {

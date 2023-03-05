@@ -66,8 +66,13 @@ public class JavaFileConnection implements FileConnection {
 
     // Override
     public long availableSize() {
-        // this isn't available
-        return -1;
+        try {
+            return this.file.getUsableSpace();
+        }
+        catch (Throwable th) {
+            // this isn't available
+            return -1;
+        }
     }
 
     // Override

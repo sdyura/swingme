@@ -28,7 +28,7 @@ public class BundleConnection implements FileConnection {
      */
     @Override
     public long availableSize() {
-        return -1;
+        return -1; // path.getUsableSpace();
     }
 
     @Override
