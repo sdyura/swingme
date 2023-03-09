@@ -95,6 +95,8 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String documentsDirectory = (String)appData.objectAtIndex(0);
         System.setProperty("user.home", documentsDirectory);
 
+        // issue: https://github.com/multi-os-engine/multi-os-engine/issues/183
+        // maybe this should be apple.foundation.c.Foundation.NSTemporaryDirectory();
         NSArray tmpData = Foundation.NSSearchPathForDirectoriesInDomains(NSSearchPathDirectory.CachesDirectory, NSSearchPathDomainMask.UserDomainMask, true);
         String cachesDirectory = (String)tmpData.objectAtIndex(0);
         System.setProperty("java.io.tmpdir", cachesDirectory);

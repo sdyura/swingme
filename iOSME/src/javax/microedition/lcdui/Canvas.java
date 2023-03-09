@@ -5,12 +5,10 @@ import net.yura.ios.CanvasView;
 import net.yura.ios.iOSUtil;
 import java.util.ArrayList;
 import java.util.List;
-import apple.coregraphics.struct.CGPoint;
+import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.struct.CGRect;
-import apple.coregraphics.struct.CGSize;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSThread;
-import apple.uikit.UIView;
 
 public abstract class Canvas extends Displayable {
 
@@ -157,7 +155,7 @@ public abstract class Canvas extends Displayable {
     private final List<CGRect> repaintsQueue = new ArrayList();
 
     public void repaint(int x, int y, int w, int h) {
-        CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(w, h));
+        CGRect rect = CoreGraphics.CGRectMake(x, y, w, h);
         // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (NSThread.isMainThread_static() && !painting) {
             canvasView.setNeedsDisplayInRect(rect);
@@ -266,7 +264,7 @@ public abstract class Canvas extends Displayable {
             Font font = graphics.getFont();
             int fontH = font.getHeight() + 4;
             int fontW = font.stringWidth("99.9fps") + 4;
-            fpsRect = new CGRect(new CGPoint(x, y), new CGSize(fontW, fontH));
+            fpsRect = CoreGraphics.CGRectMake(x, y, fontW, fontH);
         }
 
         graphics.setColor(0xFF000000);

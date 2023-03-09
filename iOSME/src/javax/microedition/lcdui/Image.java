@@ -150,7 +150,7 @@ public class Image {
             CGContextRef context = UIKit.UIGraphicsGetCurrentContext();
 
             CGRect oldClip = CoreGraphics.CGContextGetClipBoundingBox(context);
-            CGRect clip = new CGRect(new CGPoint(xDst, yDst), new CGSize(width, height));
+            CGRect clip = CoreGraphics.CGRectMake(xDst, yDst, width, height);
             CoreGraphics.CGContextClipToRect(context, clip);
 
             img.drawAtPoint(new CGPoint(xDst - xSrc, yDst - ySrc));
@@ -307,7 +307,7 @@ public class Image {
     public UIImage getUIImage(int xSrc, int ySrc, int width, int height, int transform) {
         UIImage start = getUIImage();
         double scale = start.scale();
-        CGRect srcRect = new CGRect(new CGPoint(scale * xSrc, scale * ySrc), new CGSize(scale * width, scale * height));
+        CGRect srcRect = CoreGraphics.CGRectMake(scale * xSrc, scale * ySrc, scale * width, scale * height);
         CGImageRef cropped = CoreGraphics.CGImageCreateWithImageInRect(start.CGImage(), srcRect);
 
         UIImage transformed;

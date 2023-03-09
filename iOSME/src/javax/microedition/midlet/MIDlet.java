@@ -9,7 +9,9 @@ import java.lang.reflect.Method;
 import java.net.URLConnection;
 import java.util.Map;
 import javax.microedition.io.ConnectionNotFoundException;
+import javax.microedition.lcdui.Display;
 import apple.c.Globals;
+import apple.coregraphics.c.CoreGraphics;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
@@ -22,6 +24,8 @@ import apple.uikit.UIActivityViewController;
 import apple.uikit.UIApplication;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIPasteboard;
+import apple.uikit.UIPopoverPresentationController;
+import apple.uikit.UIView;
 import apple.uikit.UIViewController;
 import apple.uikit.enums.UIApplicationState;
 
@@ -280,11 +284,22 @@ public abstract class MIDlet {
                 else {
                     // no idea how to make this work
                     //UIDocumentInteractionController docController = UIDocumentInteractionController.interactionControllerWithURL(attachment);
-                    //boolean worked = docController.presentOptionsMenuFromRectInViewAnimated(new CGRect(new CGPoint(150,150), new CGSize(320, 568)), UIApplication.sharedApplication().keyWindow(), true);
+                    //boolean worked = docController.presentOptionsMenuFromRectInViewAnimated(CoreGraphics.CGRectMake(150, 150, 320, 568), UIApplication.sharedApplication().keyWindow(), true);
 
                     // TODO this works well, but we can also add other info into it like subject, etc.
                     NSURL attachment = NSURL.fileURLWithPath(query.get("attachment"));
                     UIActivityViewController activityViewController = UIActivityViewController.alloc().initWithActivityItemsApplicationActivities(NSArray.arrayWithObject(attachment), null);
+
+                    // This is NEEDED for iPad! or else it will crash!
+                    UIPopoverPresentationController popoverPresentationController = activityViewController.popoverPresentationController();
+                    if (popoverPresentationController != null) {
+                        UIView view = Display.getDisplay(this).getCurrent().getView();
+                        popoverPresentationController.setSourceView(view);
+                        // because this view is fullscreen, it is not good enough and will confuse the iOS constraints system
+                        // so instead we give it an area that will for sure always be both onscreen and have space near it
+                        popoverPresentationController.setSourceRect(CoreGraphics.CGRectMake(0, 0, 50, 50));
+                    }
+
                     rootViewController.presentViewControllerAnimatedCompletion(activityViewController, true, null);
                 }
             }

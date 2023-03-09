@@ -3,7 +3,6 @@ package javax.microedition.lcdui;
 import apple.coregraphics.c.CoreGraphics;
 import apple.coregraphics.opaque.CGColorRef;
 import apple.coregraphics.opaque.CGContextRef;
-import apple.coregraphics.opaque.CGFontRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.coregraphics.struct.CGAffineTransform;
 import apple.coregraphics.struct.CGPoint;
@@ -28,7 +27,6 @@ import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import org.moe.natj.general.ptr.NFloatPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-import org.moe.natj.objc.ObjCRuntime;
 
 public class Graphics {
     public static final int BASELINE = 64;
@@ -194,11 +192,11 @@ public class Graphics {
     }
 
     private CGRect getDestRect(int x, int y, int width, int height) {
-        return new CGRect(new CGPoint(tx + x, ty + y), new CGSize(width, height));
+        return CoreGraphics.CGRectMake(tx + x, ty + y, width, height);
     }
 
     private CGRect getDrawRect(int x, int y, int width, int height) {
-        return new CGRect(new CGPoint(tx + x + 0.5, ty + y + 0.5), new CGSize(width, height));
+        return CoreGraphics.CGRectMake(tx + x + 0.5, ty + y + 0.5, width, height);
     }
 
     public void drawRect(int x, int y, int width, int height) {
@@ -485,7 +483,7 @@ public class Graphics {
     }
 
     public void drawInRect(UIImage uiImageToDraw, int x, int y, int width, int height, CGAffineTransform affineTransform) {
-        CGRect rect = new CGRect(new CGPoint(x, y), new CGSize(width, height));
+        CGRect rect = CoreGraphics.CGRectMake(x, y, width, height);
         boolean same = isCurrentContext();
 
         if (!same) UIKit.UIGraphicsPushContext(context);
