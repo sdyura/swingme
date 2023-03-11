@@ -4,9 +4,11 @@ import java.util.Map;
 import javax.microedition.midlet.MIDlet;
 import apple.foundation.NSError;
 import apple.foundation.NSNumber;
+import apple.foundation.NSURL;
 import apple.uikit.UIApplication;
 import apple.usernotifications.UNMutableNotificationContent;
 import apple.usernotifications.UNNotification;
+import apple.usernotifications.UNNotificationAttachment;
 import apple.usernotifications.UNNotificationContent;
 import apple.usernotifications.UNNotificationRequest;
 import apple.usernotifications.UNNotificationResponse;
@@ -24,11 +26,18 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
     public static final String NOTIFICATION_AUTHORIZATION_STATUS = "iosNotificationSetting";
 
     public static void init() {
-        // this is needed to allow showing local notifications when the app is in foreground.
-        UNUserNotificationCenter notificationCenter = UNUserNotificationCenter.currentNotificationCenter();
-        notificationCenter.setDelegate(new iOSNotifications());
+        try {
+            // if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(10, 0, 0))) {
+            // this is needed to allow showing local notifications when the app is in foreground.
+            UNUserNotificationCenter notificationCenter = UNUserNotificationCenter.currentNotificationCenter(); // iOS 10
+            notificationCenter.setDelegate(new iOSNotifications());
 
-        checkNotificationAuthorization();
+            checkNotificationAuthorization();
+        }
+        catch (Throwable th) {
+            // if anything goes wrong with starting the notification system, we do not want to kill the whole app
+            th.printStackTrace();
+        }
     }
 
     /**

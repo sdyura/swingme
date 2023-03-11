@@ -9,10 +9,13 @@ import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
+import apple.foundation.NSArray;
 import apple.foundation.NSCoder;
+import apple.foundation.NSDictionary;
 import apple.foundation.NSNotification;
 import apple.foundation.NSNotificationCenter;
 import apple.foundation.NSValue;
+import apple.uikit.NSLayoutConstraint;
 import apple.uikit.UIApplication;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
@@ -131,21 +134,25 @@ public class AppController extends UIViewController {
         view().addConstraint(constraint);
 */
 
-/*
-        NSDictionary views = NSDictionary.dictionaryWithObjectForKey(renderer, "renderer");
-        NSArray constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
-                "|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
-        view().addConstraints(constrs);
-        constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
-                "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
-        view().addConstraints(constrs);
-*/
-
-        // TODO when running on M1 mac there is a bug: https://github.com/th3rdwave/react-native-safe-area-context/issues/210
-        renderer.bottomAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().bottomAnchor()).setActive(true);
-        renderer.topAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().topAnchor()).setActive(true);
-        renderer.rightAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().rightAnchor()).setActive(true);
-        renderer.leftAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().leftAnchor()).setActive(true);
+        try {
+            // safeAreaLayoutGuide was added in iOS 11
+            // TODO when running on M1 mac there is a bug: https://github.com/th3rdwave/react-native-safe-area-context/issues/210
+            renderer.bottomAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().bottomAnchor()).setActive(true);
+            renderer.topAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().topAnchor()).setActive(true);
+            renderer.rightAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().rightAnchor()).setActive(true);
+            renderer.leftAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().leftAnchor()).setActive(true);
+        }
+        catch (Throwable th) {
+            // fallback for old iOS
+            // code taken from MOE Planets sample: https://github.com/multi-os-engine/moe-samples-java/blob/moe-master/Planets/ios/src/main/java/org/moe/samples/planets/ios/PlanetsController.java
+            NSDictionary views = NSDictionary.dictionaryWithObjectForKey(renderer, "renderer");
+            NSArray constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
+                    "|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
+            view().addConstraints(constrs);
+            constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
+                    "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
+            view().addConstraints(constrs);
+        }
 
         view().layoutSubviews();
     }
