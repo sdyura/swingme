@@ -14,7 +14,9 @@ import apple.foundation.NSCoder;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSNotification;
 import apple.foundation.NSNotificationCenter;
+import apple.foundation.NSProcessInfo;
 import apple.foundation.NSValue;
+import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.NSLayoutConstraint;
 import apple.uikit.UIApplication;
 import apple.uikit.UIView;
@@ -25,6 +27,8 @@ import apple.uikit.struct.UIEdgeInsets;
 
 @RegisterOnStartup
 public class AppController extends UIViewController {
+
+    private static final NSOperatingSystemVersion IOS_11 = new NSOperatingSystemVersion(11, 0, 0);
 
     private UIView renderer;
 
@@ -66,17 +70,28 @@ public class AppController extends UIViewController {
 
     @Selector("keyboardWillShow:")
     public void keyboardWillShow(NSNotification notification) {
-        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, getAdditionalSafeAreaBottom(notification), 0));
+        double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+            setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+        }
+        // TODO
     }
 
     @Selector("keyboardWillHide:")
     public void keyboardWillHide(NSNotification notification) {
-        setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+            setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
+        }
+        // TODO
     }
 
     @Selector("keyboardWillChange:")
     public void keyboardWillChange(NSNotification notification) {
-        setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, getAdditionalSafeAreaBottom(notification), 0));
+        double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+            setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+        }
+        // TODO
     }
 /*
     @Selector("respondToSwipeGesture:")
@@ -88,7 +103,13 @@ public class AppController extends UIViewController {
 */
     private double getAdditionalSafeAreaBottom(NSNotification notification) {
         double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
-        double bottomPadding = UIApplication.sharedApplication().keyWindow().safeAreaInsets().bottom();
+        double bottomPadding;
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+            bottomPadding = UIApplication.sharedApplication().keyWindow().safeAreaInsets().bottom();
+        }
+        else {
+            bottomPadding = 0;
+        }
         return keyboardHeight - bottomPadding;
     }
 
@@ -145,12 +166,12 @@ public class AppController extends UIViewController {
         catch (Throwable th) {
             // fallback for old iOS
             // code taken from MOE Planets sample: https://github.com/multi-os-engine/moe-samples-java/blob/moe-master/Planets/ios/src/main/java/org/moe/samples/planets/ios/PlanetsController.java
-            NSDictionary views = NSDictionary.dictionaryWithObjectForKey(renderer, "renderer");
+            NSDictionary views = UIKit._NSDictionaryOfVariableBindings("topGuide,renderer", topLayoutGuide(), renderer);
             NSArray constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
                     "|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
             view().addConstraints(constrs);
             constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
-                    "V:|-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
+                    "V:|[topGuide]-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
             view().addConstraints(constrs);
         }
 
