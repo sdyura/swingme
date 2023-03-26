@@ -380,6 +380,10 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
     if (ev.getKeyCode() != KeyEvent.VK_ALT) {
         menu = false;
     }
+
+    // YURA we need to consume all keys, or this event will go to our parent,
+    // and if our parent is a tabbed pane, it may want to switch tab
+    ev.consume();
   }
   boolean keyDown;
   boolean menu;
