@@ -32,6 +32,11 @@ public class AppController extends UIViewController {
 
     private UIView renderer;
 
+    /**
+     * this is only used oon old versions of iOS, where setAdditionalSafeAreaInsets is not supported.
+     */
+    private NSLayoutConstraint bottomConstraint;
+
     public static native AppController alloc();
 
     @Override
@@ -71,27 +76,33 @@ public class AppController extends UIViewController {
     @Selector("keyboardWillShow:")
     public void keyboardWillShow(NSNotification notification) {
         double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
-        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+        if (bottomConstraint == null) {
             setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
         }
-        // TODO
+        else {
+            bottomConstraint.setConstant(additionalSafeAreaBottom);
+        }
     }
 
     @Selector("keyboardWillHide:")
     public void keyboardWillHide(NSNotification notification) {
-        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+        if (bottomConstraint == null) {
             setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
         }
-        // TODO
+        else {
+            bottomConstraint.setConstant(0.0);
+        }
     }
 
     @Selector("keyboardWillChange:")
     public void keyboardWillChange(NSNotification notification) {
         double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
-        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
+        if (bottomConstraint == null) {
             setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
         }
-        // TODO
+        else {
+            bottomConstraint.setConstant(additionalSafeAreaBottom);
+        }
     }
 /*
     @Selector("respondToSwipeGesture:")
@@ -164,6 +175,21 @@ public class AppController extends UIViewController {
             renderer.leftAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().leftAnchor()).setActive(true);
         }
         catch (Throwable th) {
+            /*
+
+H: (Horizontal) //horizontal direction
+V: (Vertical) //vertical direction
+| (pipe) //superview
+- (dash) //standard spacing (generally 8 points)
+[] (brackets) //name of the object (uilabel, unbutton, uiview, etc.)
+() (parentheses) //size of the object
+== equal widths //can be omitted
+-16- non standard spacing (16 points)
+<= less than or equal to
+>= greater than or equal to
+@250 priority of the constraint //can have any value between 0 and 1000
+
+             */
             // fallback for old iOS
             // code taken from MOE Planets sample: https://github.com/multi-os-engine/moe-samples-java/blob/moe-master/Planets/ios/src/main/java/org/moe/samples/planets/ios/PlanetsController.java
             NSDictionary views = UIKit._NSDictionaryOfVariableBindings("topGuide,renderer", topLayoutGuide(), renderer);
@@ -173,6 +199,7 @@ public class AppController extends UIViewController {
             constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
                     "V:|[topGuide]-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
             view().addConstraints(constrs);
+            bottomConstraint = (NSLayoutConstraint) constrs.get(2);
         }
 
         view().layoutSubviews();
