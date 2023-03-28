@@ -33,7 +33,7 @@ public class AppController extends UIViewController {
     private UIView renderer;
 
     /**
-     * this is only used oon old versions of iOS, where setAdditionalSafeAreaInsets is not supported.
+     * this is only used on old versions of iOS, where setAdditionalSafeAreaInsets is not supported.
      */
     private NSLayoutConstraint bottomConstraint;
 
@@ -199,7 +199,7 @@ V: (Vertical) //vertical direction
             constrs = NSLayoutConstraint.constraintsWithVisualFormatOptionsMetricsViews(
                     "V:|[topGuide]-0-[renderer]-0-|", 0, (NSDictionary<String, Object>) NSDictionary.dictionary(), views);
             view().addConstraints(constrs);
-            bottomConstraint = (NSLayoutConstraint) constrs.get(2);
+            bottomConstraint = (NSLayoutConstraint) constrs.get(constrs.size() - 1);
         }
 
         view().layoutSubviews();
