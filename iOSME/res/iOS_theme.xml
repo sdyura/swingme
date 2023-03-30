@@ -236,6 +236,6 @@
       </state>
     </style>
     <bind style="list" key="List"/>
-    <bind style="list" key="MenuBar"/>
+    <bind style="list" key="MenuRenderer"/>
 
 </synth>
