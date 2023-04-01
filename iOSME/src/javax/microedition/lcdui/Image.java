@@ -117,33 +117,49 @@ public class Image {
         double scale = img.scale();
         double extraPointsNeeded = 1.0 / scale;
 
-        // old API
-        //UIKit.UIGraphicsBeginImageContextWithOptions(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), false, scale);
-        //...
-        //img = UIKit.UIGraphicsGetImageFromCurrentImageContext();
-        //UIKit.UIGraphicsEndImageContext();
-        //return img;
+        try {
+            // use new high level API (iOS 10)
+            UIGraphicsImageRendererFormat format = UIGraphicsImageRendererFormat.alloc().init();
+            format.setScale(scale);
+            format.setOpaque(false);
+            UIGraphicsImageRenderer render = UIGraphicsImageRenderer.alloc().initWithSizeFormat(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), format);
+            return render.imageWithActions(new UIGraphicsImageRenderer.Block_imageWithActions() {
+                @Override
+                public void call_imageWithActions(UIGraphicsImageRendererContext rendererContext) {
+                    // draw center image
+                    img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
+                    // draw top
+                    drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
+                    // draw bottom
+                    drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
+                    // draw left
+                    drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
+                    // draw right
+                    drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
+                }
+            });
+        }
+        catch (Throwable th) {
+            th.printStackTrace(System.out);
+        }
 
-        // use new high level API instead
-        UIGraphicsImageRendererFormat format = UIGraphicsImageRendererFormat.alloc().init();
-        format.setScale(scale);
-        format.setOpaque(false);
-        UIGraphicsImageRenderer render = UIGraphicsImageRenderer.alloc().initWithSizeFormat(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), format);
-        return render.imageWithActions(new UIGraphicsImageRenderer.Block_imageWithActions() {
-            @Override
-            public void call_imageWithActions(UIGraphicsImageRendererContext rendererContext) {
-                // draw center image
-                img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
-                // draw top
-                drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
-                // draw bottom
-                drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
-                // draw left
-                drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
-                // draw right
-                drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
-            }
-        });
+        // fallback to old API
+        UIKit.UIGraphicsBeginImageContextWithOptions(new CGSize(img.size().width() + extraPointsNeeded * 2.0, img.size().height() + extraPointsNeeded * 2.0), false, scale);
+
+        // draw center image
+        img.drawAtPoint(new CGPoint(extraPointsNeeded, extraPointsNeeded));
+        // draw top
+        drawRegion(img, 0, 0, img.size().width(), extraPointsNeeded,                                                    extraPointsNeeded, 0);
+        // draw bottom
+        drawRegion(img, 0, img.size().height() - extraPointsNeeded, img.size().width(), extraPointsNeeded,              extraPointsNeeded, extraPointsNeeded + img.size().height());
+        // draw left
+        drawRegion(img, 0, 0, extraPointsNeeded, img.size().height(),                                                   0, extraPointsNeeded);
+        // draw right
+        drawRegion(img, img.size().width() - extraPointsNeeded, 0, extraPointsNeeded, img.size().height(),              extraPointsNeeded + img.size().width(), extraPointsNeeded);
+
+        UIImage newImg = UIKit.UIGraphicsGetImageFromCurrentImageContext();
+        UIKit.UIGraphicsEndImageContext();
+        return newImg;
     }
 
     private static void drawRegion(UIImage img, double xSrc, double ySrc, double width, double height, double xDst, double yDst) {
