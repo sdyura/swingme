@@ -125,19 +125,11 @@ public class Display {
 
                     // TextBox is special... we don't really have any UI
                     if (newCurrent instanceof TextBox) {
-                        newCurrent.initDisplayable(null);
+                        ((TextBox) newCurrent).initDisplayable();
                         return;
                     }
 
-                    Displayable old = current;
                     current = newCurrent;
-
-                    if (old != null) {
-                        old.setCurrentDisplay(null);
-                    }
-
-                    newCurrent.setCurrentDisplay(Display.this);
-                    newCurrent.initDisplayable(Display.this.midlet);
 
                     View view = newCurrent.getView();
                     if (view != null) {
@@ -156,7 +148,6 @@ public class Display {
             // Wait for the view to be set...
             //YURA: remove this AndroidMeApp.getIntance().invokeAndWait(new Thread());
         }
-
     }
 
     /**

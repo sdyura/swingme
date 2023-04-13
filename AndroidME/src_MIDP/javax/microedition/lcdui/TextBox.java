@@ -94,8 +94,7 @@ public class TextBox extends Screen {
     /**
      * this is called so start the text entry by AndroidME
      */
-    @Override
-    public void initDisplayable(MIDlet midlet) {
+    public void initDisplayable() {
 
         // we need to call this so the keyboard is opened
         if (currentCanvasView != null) {
@@ -104,7 +103,6 @@ public class TextBox extends Screen {
 
         // need to call this after we bring the keyboard up, or that does not work
         textBoxView.start(this);
-
     }
 
     public int getMaxSize() {

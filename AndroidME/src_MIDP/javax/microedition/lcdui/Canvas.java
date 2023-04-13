@@ -72,8 +72,12 @@ public abstract class Canvas extends Displayable {
 
     }
 
+    /**
+     * in MIDP-2 this controls if the system displays the {@link Command} at the bottom of the screen
+     * Only fullscreen mode is supported on android as there are no soft keys.
+     */
     public void setFullScreenMode(boolean fullScreen) {
-        // do nothing, is this possible on android?
+        // do nothing
     }
 
     public int getGameAction(int keyCode) {
@@ -420,13 +424,6 @@ public abstract class Canvas extends Displayable {
         }
 
         return linearLayout;
-    }
-
-    @Override
-    public void initDisplayable(MIDlet midlet) {
-// JP        if (this.canvasView == null) {
-//            this.canvasView = new CanvasView(midlet.getActivity());
-//        }
     }
 
     protected javax.microedition.lcdui.Graphics getGraphics() {

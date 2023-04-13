@@ -11,7 +11,6 @@ import android.view.View;
 public abstract class Displayable {
 	protected CommandListener commandListener;
 	private Vector<Command> commands = new Vector<Command>();
-	private Display currentDisplay;
 
 	public void addCommand(Command command) {
 		boolean added = false;
@@ -60,16 +59,6 @@ public abstract class Displayable {
 
                 return h;//(h <= 0) ? AndroidMeActivity.DEFAULT_ACTIVITY.getScreenHeight() : h;
 	}
-
-	public Display getCurrentDisplay() {
-		return currentDisplay;
-	}
-
-	public void setCurrentDisplay(Display currentDisplay) {
-		this.currentDisplay = currentDisplay;
-	}
-
-	public abstract void initDisplayable(MIDlet midlet);
 
 	public abstract View getView();
 

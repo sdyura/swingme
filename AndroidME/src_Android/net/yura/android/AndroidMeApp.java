@@ -48,21 +48,22 @@ public class AndroidMeApp extends Application {
         return instance.midlet;
     }
 
-    // TODO: Async
-    public static void createMIDlet(final String className) throws Exception {
+    /**
+     * Needs to run on the UI thread, otherwise some of the API's will not start
+     */
+    public static void createMIDlet(final String className) {
 
-        // Needs to run on the UI thread, otherwise some of the API's will not start
-        instance.handler.post(new Runnable() {
-            public void run() {
-                try {
-                    Class<?> midletClass = Class.forName(className);
-                    instance.midlet = (MIDlet) midletClass.newInstance();
-                } catch (Exception ex) {
-                    throw new RuntimeException("unable to start MIDlet: "
-                            + className, ex);
-                }
-            }
-        });
+        if (Thread.currentThread() != Looper.getMainLooper().getThread()) {
+            throw new IllegalStateException("not main thread");
+        }
+
+        try {
+            Class<?> midletClass = Class.forName(className);
+            instance.midlet = (MIDlet) midletClass.newInstance();
+        }
+        catch (Exception ex) {
+            throw new RuntimeException("unable to start MIDlet: " + className, ex);
+        }
     }
 
     public static void waitForMIDletCreation() {
@@ -106,7 +107,8 @@ public class AndroidMeApp extends Application {
                 String midletClassName = jadMidlets.elementAt(0)[2];
                 createMIDlet(midletClassName);
             }
-        } catch (Throwable e) {
+        }
+        catch (Throwable e) {
             Logger.warn("error starting", e);
         }
     }
