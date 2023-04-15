@@ -1,9 +1,10 @@
 package net.yura.io;
 
 import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.yura.mobile.io.json.JSONTokener;
@@ -14,6 +15,26 @@ public class JSONUtil extends net.yura.mobile.io.JSONUtil {
 
     public JSONUtil() {
         useListForArray = true;
+    }
+
+    public Object load(String text) {
+        try {
+            return load(new StringReader(text));
+        }
+        catch (IOException ex) {
+            throw new IllegalArgumentException("bad json " + text);
+        }
+    }
+
+    public String save(Object obj) {
+        StringWriter writer = new StringWriter();
+        try {
+            save(writer, obj);
+        }
+        catch (IOException ex) {
+            throw new IllegalArgumentException("bad object " + obj);
+        }
+        return writer.toString();
     }
 
     protected Object readObject(JSONTokener x) throws IOException {

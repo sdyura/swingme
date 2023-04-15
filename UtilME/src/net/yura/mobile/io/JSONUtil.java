@@ -6,8 +6,6 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Reader;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.io.Writer;
 import java.util.Enumeration;
 import java.util.Hashtable;
@@ -41,26 +39,6 @@ public class JSONUtil {
 
     public void save(OutputStream out, Object obj) throws IOException {
         save(new OutputStreamWriter(out, "UTF-8"), obj);
-    }
-
-    public Object load(String text) {
-        try {
-            return load(new StringReader(text));
-        }
-        catch (IOException ex) {
-            throw new IllegalArgumentException("bad json " + text);
-        }
-    }
-
-    public String save(Object obj) {
-        StringWriter writer = new StringWriter();
-        try {
-            save(writer, obj);
-        }
-        catch (IOException ex) {
-            throw new IllegalArgumentException("bad object " + obj);
-        }
-        return writer.toString();
     }
 
     protected void saveObject(JSONWriter serializer, Object object) throws IOException {
