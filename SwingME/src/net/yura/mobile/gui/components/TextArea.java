@@ -198,7 +198,6 @@ public class TextArea extends TextComponent {
 		this.lineSpacing = lineSpacing;
 	}
 
-
         /**
 	 * Get the line spacing
          * @see javax.swing.text.StyleConstants#getLineSpacing() StyleConstants.getLineSpacing
@@ -272,10 +271,7 @@ public class TextArea extends TextComponent {
                     setCaretPosition(text.length()); // not sure if this should be always done
                 }
             }
-
-
 	}
-
 
         protected void changedUpdate(int offset,int length) {
 
@@ -329,7 +325,6 @@ public class TextArea extends TextComponent {
                         gotoLine(line-1,caretPixelOffset);
                         return true;
                     }
-
                 }
                 else if (keyEvent.isDownAction(Canvas.DOWN)) {
 
@@ -340,7 +335,6 @@ public class TextArea extends TextComponent {
                         gotoLine(line+1,caretPixelOffset);
                         return true;
                     }
-
                 }
             }
 
@@ -358,9 +352,7 @@ public class TextArea extends TextComponent {
             int mid = searchStringCharOffset(text,font,xPixelOffset);
 
             setCaretPosition(startOfLineOffset+mid);
-
         }
-
 
         public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
             super.processMouseEvent(type, x, y, keys);

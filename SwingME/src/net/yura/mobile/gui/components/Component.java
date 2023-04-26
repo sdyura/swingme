@@ -18,7 +18,6 @@
 package net.yura.mobile.gui.components;
 
 import javax.microedition.lcdui.Canvas;
-
 import net.yura.mobile.gui.ChangeListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
@@ -484,16 +483,16 @@ public abstract class Component {
     public abstract void paintComponent(Graphics2D g);
 
     /**
+     * @return true if the event has been consumed
      * @see javax.swing.JComponent#processKeyEvent(java.awt.event.KeyEvent) JComponent.processKeyEvent
+     * @see awt.event.InputEvent#consume()
      */
     public boolean processKeyEvent(KeyEvent keypad) {
             return false;
     }
 
     /**
-     * @return true if the event has been consumed and should not trigger any more actions, usually when popupmenu is triggered.
      * @see java.awt.Component#processMouseEvent(java.awt.event.MouseEvent) Component.processMouseEvent
-     * @see awt.event.InputEvent#consume()
      */
     public void processMouseEvent(int type, int x, int y, KeyEvent buttons) {
 

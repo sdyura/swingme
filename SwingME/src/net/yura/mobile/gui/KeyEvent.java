@@ -92,7 +92,7 @@ public class KeyEvent {
 
         /**
          * MS4SE Right Click Key
-         * @see java.awt.event.MouseEvent#isPopupTrigger()
+         * also used on mobile when there is a long press event
          */
         public static final int KEY_RIGHT_CLICK = -51;
 

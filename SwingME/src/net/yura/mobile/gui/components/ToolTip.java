@@ -57,5 +57,4 @@ public class ToolTip extends Label {
     public void setShowing(boolean b) {
         showing = b;
     }
-    
 }

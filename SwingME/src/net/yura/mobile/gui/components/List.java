@@ -204,7 +204,6 @@ public class List extends Component implements ActionListener {
                         totalWidth=w;
                     }
                 }
-
             }
 
             width = totalWidth;
@@ -228,7 +227,6 @@ public class List extends Component implements ActionListener {
                 ensureIndexIsVisible(ensureIndexIsVisible);
             }
         }
-
     }
 
     /**
@@ -385,7 +383,6 @@ public class List extends Component implements ActionListener {
 
                 offset = offset + ((layoutOrientation==HORIZONTAL)?cw:ch);
             }
-
         }
 
         return new int[] {ri,roffset} ;
@@ -446,10 +443,7 @@ public class List extends Component implements ActionListener {
             }
 
             offset = offset + ((layoutOrientation==HORIZONTAL)?c.getWidthWithBorder():c.getHeightWithBorder());
-
         }
-
-
     }
 
     /**
@@ -492,7 +486,6 @@ public class List extends Component implements ActionListener {
         // this is used by android menus and all other wrapping lists
         // if we are not HORIZONTAL or VERTICAL
         return getComponentFor(a,offset); // offset is ZERO
-
     }
 
     protected Component getComponentFor(int i,int offset) {
@@ -688,12 +681,10 @@ public class List extends Component implements ActionListener {
 
                                 selectNewKey(i,keypad);
                                 return true;
-
                         }
                 }
 
                 return false;
-
         }
         else if (keypad.isDownAction(Canvas.DOWN)) {
 
@@ -713,7 +704,6 @@ public class List extends Component implements ActionListener {
 
                 return false;
             //}
-
         }
         else if (keypad.isDownAction(Canvas.UP)) {
 
@@ -732,7 +722,6 @@ public class List extends Component implements ActionListener {
                 }
                 return false;
             //}
-
         }
         else if (keypad.isDownAction(Canvas.RIGHT)) {
 
@@ -754,7 +743,6 @@ public class List extends Component implements ActionListener {
 
                 return false;
             //}
-
         }
         else if (keypad.isDownAction(Canvas.LEFT)) {
 
@@ -774,7 +762,6 @@ public class List extends Component implements ActionListener {
 
                 return false;
             //}
-
         }
         else if (keypad.justPressedAction(Canvas.FIRE) || keypad.justPressedKey('\n')) {
             if (isCtrlKeyDown(keypad)) {
@@ -799,7 +786,6 @@ public class List extends Component implements ActionListener {
             return true;
         }
         return false;
-
     }
 
     /**
@@ -819,8 +805,6 @@ public class List extends Component implements ActionListener {
     public int getSelectedIndex(){
         return current;
     }
-
-
 
     /**
      * @param a the index of the one cell to select
@@ -925,7 +909,6 @@ public class List extends Component implements ActionListener {
             Logger.warn("unknown command in List actionPerformed: " + actionCommand);
         }
         //#enddebug
-
     }
 
     public boolean isUseSelectButton() {

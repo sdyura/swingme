@@ -1416,7 +1416,6 @@ public class DesktopPane extends Canvas implements Runnable {
      * @see javax.microedition.lcdui.ScmCanvas#mouseReleased(int, int, int, int)
      */
     private void pointerEvent(int type, int x, int y) {
-
         //System.out.println("SM pointerEvent "+pointerComponent+" point="+type+" "+x+" "+y);
 
         try {
@@ -1453,6 +1452,8 @@ public class DesktopPane extends Canvas implements Runnable {
                     }
                     // check its dragged more then 5px
                     else if (!(isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
+                        // we do NOT yet have the x and y for this event inside the component (calculated further down)
+                        // we send 0,0 as there is nothing the component should be doing with the location anyway
                         pointerComponent.processMouseEvent(CANCEL, 0, 0, keypad);
                         pointerComponent = null;
 
@@ -1539,7 +1540,7 @@ public class DesktopPane extends Canvas implements Runnable {
         toast.repaint();
         animateComponent(toast);
     }
-    
+
     private void showHideToolTip(boolean show, Component comp) {
 
         // if a tooltip should be setup
