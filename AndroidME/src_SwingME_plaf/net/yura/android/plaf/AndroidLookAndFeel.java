@@ -210,7 +210,8 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         Style listCellRenderer = new Style(defaultStyle);
         Border mainBorder = getBorder(ctx, android.R.style.Widget_ListView, android.R.attr.listSelector , listExtraPadding);
         listCellRenderer.addBorder(new BorderWithDivider(mainBorder, divider2,false ),Style.ALL);
-        setStyleFor("ListRenderer",listCellRenderer);
+        setStyleFor("ListRenderer", listCellRenderer);
+        setStyleFor("CheckBoxRenderer", listCellRenderer);
 
         // --- List (No padding) ---
         Style listCellRendererCollapsed = new Style(defaultStyle);

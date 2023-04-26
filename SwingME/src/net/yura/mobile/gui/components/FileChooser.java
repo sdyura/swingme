@@ -386,13 +386,17 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
               if (gridView.isSelected()) {
                   fileTable.setSelectedIndex(-1);
                   setFileList(files);
-                  fileTable.setSelectedIndex(0);
+                  if (!getDesktopPane().DEFAULT_NO_FOCUS) {
+                      fileTable.setSelectedIndex(0);
+                  }
                   fileTable.setLocation(scroll.getViewPortX(), scroll.getViewPortY());
               }
               else {
                   fileList.setSelectedIndex(-1);
                   setFileList(files);
-                  fileList.setSelectedIndex(0);
+                  if (!getDesktopPane().DEFAULT_NO_FOCUS) {
+                      fileList.setSelectedIndex(0);
+                  }
                   fileList.setLocation(scroll.getViewPortX(), scroll.getViewPortY());
               }
 
@@ -1037,8 +1041,10 @@ public void fireActionPerformed() {
 
             setupState(list, isSelected, cellHasFocus);
 
-            if (getForeground()==Style.NO_COLOR && list!=null) {// if our theme does not give us a foreground, then fall back to parent
-                setForeground( list.getForeground() );
+            if (list != null) {
+                list.setState(getCurrentState());
+                setForeground(list.getForeground());
+                list.setState(-1);
             }
 
             return this;
