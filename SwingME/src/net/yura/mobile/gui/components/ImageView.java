@@ -108,11 +108,6 @@ public class ImageView extends Component {
     }
 
     // Override
-    public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
-        // We handle all our Mouse events
-    }
-
-    // Override
     public void processMultitouchEvent(int[] type, int[] x, int[] y) {
 
         consumingMotionEvents = (type[0] != DesktopPane.RELEASED );

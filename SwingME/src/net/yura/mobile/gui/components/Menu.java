@@ -73,6 +73,12 @@ public class Menu extends Button {
         }
 */
 
+        // Override
+        protected boolean isPopupTrigger(int type, KeyEvent buttons) {
+            // do not trigger popup menus, just open menu as normal
+            return false;
+        }
+
         public void fireActionPerformed() {
             super.fireActionPerformed();
             setPopupMenuVisible(true);

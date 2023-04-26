@@ -256,10 +256,14 @@ public class Button extends Label implements ActionListener {
                 selected = true;
                 repaint();
             }
-            else if (x>=cx && x<=(cx+cw) && y>=cy && y<=(cy+ch)) {
+            else if (x>=cx && x<=(cx+cw) && y>=cy && y<=(cy+ch)) { // inside component
 
                 if (type == DesktopPane.DRAGGED && !selected) {
                     selected = true;
+                    repaint();
+                }
+                else if (type == DesktopPane.CANCEL || isPopupTrigger(type, keys)) { // user scrolls or popup menu open
+                    selected = oldState;
                     repaint();
                 }
                 else if (type == DesktopPane.RELEASED) {
@@ -267,13 +271,11 @@ public class Button extends Label implements ActionListener {
                     fireActionPerformed();
                     repaint();
                 }
-
             }
-            else if (selected) { // && type == DesktopPane.DRAGGED
+            else if (selected) { // && type == DesktopPane.DRAGGED outside component
                 selected = oldState;
                 repaint();
             }
-
         }
 
         /**
@@ -291,9 +293,8 @@ public class Button extends Label implements ActionListener {
             }
 
             if (al!=null) {
-                    al.actionPerformed((actionCommand!=null)?actionCommand:getText());
+                    al.actionPerformed(actionCommand != null ? actionCommand : getText());
             }
-
 	}
 
         /**

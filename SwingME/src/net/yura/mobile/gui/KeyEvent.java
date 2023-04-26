@@ -92,6 +92,7 @@ public class KeyEvent {
 
         /**
          * MS4SE Right Click Key
+         * @see java.awt.event.MouseEvent#isPopupTrigger()
          */
         public static final int KEY_RIGHT_CLICK = -51;
 

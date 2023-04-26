@@ -282,7 +282,7 @@ public abstract class TextComponent extends Component implements ActionListener,
         public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
             boolean focusOwner = isFocusOwner();
             super.processMouseEvent(type, x, y, keys);
-            if (focusOwner && type==DesktopPane.PRESSED
+            if (focusOwner && type == DesktopPane.PRESSED
                 //   && Midlet.getPlatform() != Midlet.PLATFORM_ME4SE) { // hacked me4se so this would not be needed (see javadoc)
                     ) {
                 // TODO check if we have a qwerty keyboard

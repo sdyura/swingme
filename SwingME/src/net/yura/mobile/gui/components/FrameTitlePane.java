@@ -169,7 +169,6 @@ public class FrameTitlePane extends Panel implements ActionListener {
         if (type == DesktopPane.PRESSED) {
             oldX=x;
             oldY=y;
-
         }
         else if (type == DesktopPane.DRAGGED) {
             Frame owner = (Frame)getWindow();
@@ -177,7 +176,6 @@ public class FrameTitlePane extends Panel implements ActionListener {
                 move(owner,owner.getX()+(x-oldX),owner.getY()+(y-oldY));
             }
         }
-
     }
 
     private void move(Window owner,int x,int y) {

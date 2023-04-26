@@ -1350,9 +1350,23 @@ public class DesktopPane extends Canvas implements Runnable {
     //==== pointer commands ====================================================
     //°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°
 
-    public static final int DRAGGED = 0;
+    /**
+     * @see java.awt.event.MouseEvent#MOUSE_PRESSED
+     */
     public static final int PRESSED = 1;
+    /**
+     * @see java.awt.event.MouseEvent#MOUSE_DRAGGED
+     */
+    public static final int DRAGGED = 6;
+    /**
+     * @see java.awt.event.MouseEvent#MOUSE_RELEASED
+     */
     public static final int RELEASED = 2;
+    /**
+     * This is used the same way as android, when scrolling has taken over and
+     * we want to tell the component to cancel whatever it was going to do.
+     * @see android.view.MotionEvent#ACTION_CANCEL
+     */
     public static final int CANCEL = 3;
 
     private Component pointerComponent;
@@ -1397,6 +1411,10 @@ public class DesktopPane extends Canvas implements Runnable {
         return Math.abs(oldx - x) <= inaccuracy;
     }
 
+    /**
+     * On ME4SE right-click button is kept down during mouse events
+     * @see javax.microedition.lcdui.ScmCanvas#mouseReleased(int, int, int, int)
+     */
     private void pointerEvent(int type, int x, int y) {
 
         //System.out.println("SM pointerEvent "+pointerComponent+" point="+type+" "+x+" "+y);
@@ -1435,7 +1453,7 @@ public class DesktopPane extends Canvas implements Runnable {
                     }
                     // check its dragged more then 5px
                     else if (!(isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
-                        pointerComponent.processMouseEvent(CANCEL, x, y, keypad);
+                        pointerComponent.processMouseEvent(CANCEL, 0, 0, keypad);
                         pointerComponent = null;
 
                         if (DEFAULT_NO_FOCUS) {
@@ -1444,23 +1462,18 @@ public class DesktopPane extends Canvas implements Runnable {
                     }
                 }
 
+                boolean simulateRightClick = false;
                 // When pointer released, reset pointer Component/ScrollPane
                 if (type == RELEASED) {
-
                     long time = System.currentTimeMillis();
                     // TODO we need a better way to decide when to open a popup that does not wait for the user to let go
-                    if (keypad.isDownKey(KeyEvent.KEY_RIGHT_CLICK) || (time - pointerFristTime > 1000 && isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
-                        if (pointerComponent!=null) {
-                            Window popup = pointerComponent.getPopupMenu();
-                            if (popup!=null && !popup.isVisible()) {
-                                popup.show(pointerComponent, x, y);
-
-                                // as we have triggered a popup menu, we want to send this as a cancel to the component
-                                type = CANCEL;
-                            }
+                    if (!keypad.isDownKey(KeyEvent.KEY_RIGHT_CLICK) && (time - pointerFristTime > 1000 && isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
+                        if (pointerComponent != null) {
+                            // if this is a long press, simulate a right click for the component
+                            keypad.keyPressed(KeyEvent.KEY_RIGHT_CLICK);
+                            simulateRightClick = true;
                         }
                     }
-
                 }
 
                 // Handle events for pointer component
@@ -1469,6 +1482,10 @@ public class DesktopPane extends Canvas implements Runnable {
                         int pcX = x - pc.getXOnScreen();
                         int pcY = y - pc.getYOnScreen();
                         pc.processMouseEvent(type, pcX, pcY, keypad);
+                }
+
+                if (simulateRightClick) {
+                    keypad.keyReleased(KeyEvent.KEY_RIGHT_CLICK);
                 }
 
                 // Handle events for pointer ScrollPane
@@ -1492,7 +1509,7 @@ public class DesktopPane extends Canvas implements Runnable {
                 }
                 //#enddebug
 
-                if (type == RELEASED || type==CANCEL) {
+                if (type == RELEASED) {
 
                     if (DEFAULT_NO_FOCUS) {
                         currentWindow.setNothingFocused();
@@ -1500,20 +1517,17 @@ public class DesktopPane extends Canvas implements Runnable {
 
                     pointerScrollPane = null;
                     pointerComponent = null;
-
                 }
-
             }
 
-            // TODO: if dragged by only a little bit, should not hide the tooltip
-            showHideToolTip(type == PRESSED,pointerComponent);
-
+            if (type == PRESSED || type == RELEASED) {
+                showHideToolTip(type == PRESSED, pointerComponent);
+            }
         }
         catch (Throwable th) {
             //#debug warn
             Logger.warn("Exception in pointerEvent", th);
         }
-
     }
 
     public void toast(String text) {
@@ -1526,7 +1540,7 @@ public class DesktopPane extends Canvas implements Runnable {
         animateComponent(toast);
     }
     
-    private void showHideToolTip(boolean show,Component comp) {
+    private void showHideToolTip(boolean show, Component comp) {
 
         // if a tooltip should be setup
         if (show && comp != null && comp.getToolTipText() != null) {
@@ -1557,7 +1571,6 @@ public class DesktopPane extends Canvas implements Runnable {
 
             tooltip.setLocation(x, y);
             animateComponent(tooltip);
-
         }
         else if (tooltip != null) {
             // this will never be null unless this method is called
@@ -1571,8 +1584,6 @@ public class DesktopPane extends Canvas implements Runnable {
                 }
             }
         }
-
-
     }
 
     public void setIndicatorText(String txt) {
@@ -1719,7 +1730,6 @@ public class DesktopPane extends Canvas implements Runnable {
         sizeChangedImpl();
 
         repaint();
-
     }
 
     protected void hideNotify() {

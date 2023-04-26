@@ -286,7 +286,7 @@ public class Slider extends Component {
 
         if (!focusable) return;
 
-        if (type==DesktopPane.RELEASED) {
+        if (type == DesktopPane.RELEASED) {
             click = 0;
         }
         else if (type == DesktopPane.PRESSED) {
@@ -362,7 +362,6 @@ public class Slider extends Component {
                 setValue(newValue);
             }
         }
-
     }
 
     public boolean processKeyEvent(KeyEvent keypad) {

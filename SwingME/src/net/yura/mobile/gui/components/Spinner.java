@@ -142,14 +142,8 @@ public class Spinner extends Label {
                 }
                 fire();
             }
-            else if (type == DesktopPane.RELEASED) {
-                if (leftPress || rightPress) {
-                    leftPress = false;
-                    rightPress = false;
-                    repaint();
-                }
-            }
-            else if (type == DesktopPane.CANCEL) {
+            // if we started scrolling or opened a popup menu
+            else if (type == DesktopPane.CANCEL || isPopupTrigger(type, keys)) {
                 Object newVal=null;
                 if (leftPress) {
                     leftPress = false;
@@ -163,6 +157,13 @@ public class Spinner extends Label {
                     setValue(newVal);
                 }
                 repaint();
+            }
+            else if (type == DesktopPane.RELEASED) {
+                if (leftPress || rightPress) {
+                    leftPress = false;
+                    rightPress = false;
+                    repaint();
+                }
             }
         }
 

@@ -218,7 +218,7 @@ public abstract class Component {
      */
     public boolean isFocusable() {
         if (!isVisible()) return false;
-            return focusable;
+        return focusable;
     }
 
     /**
@@ -491,20 +491,43 @@ public abstract class Component {
     }
 
     /**
+     * @return true if the event has been consumed and should not trigger any more actions, usually when popupmenu is triggered.
      * @see java.awt.Component#processMouseEvent(java.awt.event.MouseEvent) Component.processMouseEvent
+     * @see awt.event.InputEvent#consume()
      */
-    public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
-        if (focusable) {
-            if (type == DesktopPane.PRESSED) {
-                if(!isFocusOwner() && isVisible()) { requestFocusInWindow(); }
+    public void processMouseEvent(int type, int x, int y, KeyEvent buttons) {
+
+        if (isPopupTrigger(type, buttons)) {
+            Window popup = getPopupMenu();
+            if (popup != null && !popup.isVisible()) {
+                // no action listener is called, if you want to customise menu, override getPopupMenu()
+                popup.show(this, x + getXOnScreen(), y + getYOnScreen());
+
+                // if we opened a popup menu, we do not want to open any parent popup menu
+                return;
             }
         }
-        else if (parent!=null) {
-            parent.processMouseEvent(type,x+posX,y+posY, keys);
+
+        if (focusable) {
+            if (type == DesktopPane.PRESSED) {
+                if(!isFocusOwner() && isVisible()) {
+                    requestFocusInWindow();
+                }
+            }
+        }
+        else if (parent != null) {
+            parent.processMouseEvent(type, posX + x, posY + y, buttons);
         }
         //else {
         //    owner.pointerEvent(type,x+getXInWindow(),y+getYInWindow());
         //}
+    }
+
+    /**
+     * @see java.awt.event.MouseEvent#isPopupTrigger()
+     */
+    protected boolean isPopupTrigger(int type, KeyEvent buttons) {
+        return type == DesktopPane.RELEASED && buttons.isDownKey(KeyEvent.KEY_RIGHT_CLICK) && popup != null;
     }
 
     public void processMultitouchEvent(int[] type, int[] x, int[] y) {
@@ -517,8 +540,11 @@ public abstract class Component {
         }
     }
 
+    /**
+     * @return if drag events should never go to a parent scrollpane, if this component wants them all
+     */
     public boolean consumesMotionEvents() {
-        if (parent!=null) {
+        if (parent != null) {
             return parent.consumesMotionEvents();
         }
         return false;
@@ -903,15 +929,18 @@ public abstract class Component {
      * in Swing this is done by adding a MouseListener that will then fire the popup menu
      * @see java.awt.Component#addMouseListener(java.awt.event.MouseListener) Component.addMouseListener
      * @see java.awt.Component#add(java.awt.PopupMenu)
+     * @see javax.swing.JComponent#setComponentPopupMenu(javax.swing.JPopupMenu)
      */
     public void setPopupMenu(Window component) {
         popup = component;
     }
+
     /**
+     * Override this method to customise the content of the popup when it is triggered
      * @see javax.swing.JMenu#getPopupMenu() JMenu.getPopupMenu
+     * @see javax.swing.JComponent#getComponentPopupMenu()
      */
     public Window getPopupMenu() {
         return popup;
     }
-
 }

@@ -251,8 +251,6 @@ public class Window extends Panel {
                     ) {
                 doClose();
             }
-
-
         }
 
         public Component getComponentAt(final int xclick,final int yclick) {

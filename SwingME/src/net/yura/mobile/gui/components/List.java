@@ -555,8 +555,10 @@ public class List extends Component implements ActionListener {
 
         if (!isFocusable()) {
             // if we are disabled then we do not do anything!
+            return;
         }
-        else if (type == DesktopPane.PRESSED || type == DesktopPane.DRAGGED) {
+
+        if (type == DesktopPane.PRESSED || type == DesktopPane.DRAGGED) {
             int i = locationToIndex(x, y)[0];
 
             if (i>=0) { // if (ri<0||ri>=size) { this check is not needed any more
@@ -566,11 +568,8 @@ public class List extends Component implements ActionListener {
                 setSelectedIndex(-1);
             }
         }
-        else if (type == DesktopPane.RELEASED) {
+        else if (type == DesktopPane.RELEASED && !isPopupTrigger(type, keys) && !isCtrlKeyDown(keys)) {
 
-            if (isCtrlKeyDown(keys)) {
-                return;
-            }
             if (doubleClick) {
                 long time = System.currentTimeMillis();
 
@@ -788,7 +787,6 @@ public class List extends Component implements ActionListener {
             //if we did not consume the event
             return false;
         }
-
     }
 
     /**
