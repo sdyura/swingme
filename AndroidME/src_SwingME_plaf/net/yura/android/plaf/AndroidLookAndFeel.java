@@ -768,6 +768,10 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
      */
     private static int isEdgeToEdgeEnabled(Context context) {
         Resources resources = context.getResources();
+        // TODO this is broken on some devices, on "(huawei) Honor 70" this value is wrong
+        // other hacks use these values: "config_showNavigationBar" "navigation_bar_height"
+        // list of all values: https://github.com/crdroidandroid/android_frameworks_base/blob/13.0/core/res/res/values/symbols.xml
+
         int resourceId = resources.getIdentifier("config_navBarInteractionMode", "integer", "android");
         if (resourceId > 0) {
             return resources.getInteger(resourceId);
