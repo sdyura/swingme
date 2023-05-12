@@ -321,7 +321,7 @@ public abstract class MIDlet {
         }
         catch (Throwable e) {
             //#debug debug
-            Logger.warn("error handling " + url, e);
+            Logger.info("error handling " + url, e);
 
             ConnectionNotFoundException connEx = new ConnectionNotFoundException(url);
             connEx.initCause(e);
