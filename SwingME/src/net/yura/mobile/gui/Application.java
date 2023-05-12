@@ -177,6 +177,7 @@ public abstract class Application extends MIDlet {
     }
 
     /**
+     * WARNING! This method will log a warning if it fails as well as return false
      * @return true for success
      */
     public static boolean openURL(String url) {
