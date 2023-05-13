@@ -44,7 +44,7 @@ There are 5 ways to Serialize/Marshall data in UtilME;
 <li><a href="#proto">Google Protocol Buffers</a></li>
 <li><a href="#csv">CSV</a></li>
 </ul>
-Any of these can be used for sending data over a network using http/https or Socket connection such as <a href="file:///E:/My_World/CSERVE/Sites/swingme.sf.net/doc/index.html?net/yura/mobile/io/SocketClient.html">SocketClient</a> or for saving data into <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/ByteArrayOutputStream.html">ByteArrayOutputStream</a> for saving to the RMS.<br />
+Any of these can be used for sending data over a network using http/https or Socket connection such as <a href="doc/index.html?net/yura/mobile/io/SocketClient.html">SocketClient</a> or for saving data into <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/ByteArrayOutputStream.html">ByteArrayOutputStream</a> for saving to the RMS.<br />
 Object that are supported out of the box:
 <ul>
 <li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Boolean.html">Boolean</a></li>
@@ -69,7 +69,7 @@ NOT supported:
 <li>arrays of primitives other then byte[]</li>
 </ul>
 <p>
-All 5 methods encode straight into a <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/OutputStream.html">OutputStream</a> and decode straight from a <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/InputStream.html">InputStream</a>, and at NO POINT create byte arrays or ByteArrayOutputStream. This means that memory usage and memory fragmentation is kept to a minimum.<br />
+All 5 methods encode straight into a <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/OutputStream.html">OutputStream</a> and decode straight from a <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/InputStream.html">InputStream</a>, and at NO POINT create byte arrays or ByteArrayOutputStream. This means that memory usage and memory fragmentation is kept to a minimum.<br />
 There are also 4 'Code Generators' for generating code to support none standard java objects,
 They can be found in the <b>ToolsME</b> repository (https://swingme.svn.sourceforge.net/svnroot/swingme/ToolsME).
 </p>
@@ -200,7 +200,7 @@ They can be found in the <b>ToolsME</b> repository (https://swingme.svn.sourcefo
 
 <a href="doc/index.html?net/yura/mobile/io/BinUtil.html">BinUtil.java</a>
 <p>
-BinUtil uses <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/DataOutputStream.html">DataOutputStream</a> and <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/DataInputStream.html">DataInputStream</a> to write data to the stream.
+BinUtil uses <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/DataOutputStream.html">DataOutputStream</a> and <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/DataInputStream.html">DataInputStream</a> to write data to the stream.
 </p>
 
 <table border="2" cellpadding="3" cellspacing="0" bgcolor="#ffffff">
@@ -323,7 +323,7 @@ BinUtil uses <a href="http://java.sun.com/javame/reference/apis/jsr118/java/io/D
 This is a 'bastardized' version of <a href="http://code.google.com/apis/protocolbuffers/docs/overview.html">Google
 Protocol Buffers</a> that allows for Anonymous Objects. No .proto file is needed to read and write basic objects
 using ProtoUtil, but if you would like to allow other objects, and also wants to be able to read and write these
-using the <a href="http://code.google.com/p/protobuf/wiki/ThirdPartyAddOns">other implementations</a> you will
+using the <a href="https://github.com/protocolbuffers/protobuf/blob/main/docs/third_party.md">other implementations</a> you will
 need a proto file that describes the basic types as well as your own objects. The Code Generator will only generate
 ONE class with no inner classes, it will map the 'messages' to Java Objects only if it can find them on the class path
 during the code generation, and if they have get and set methods already that correspond to the members of that messeage.
