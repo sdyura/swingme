@@ -89,7 +89,7 @@ Give your project a name, and tick the minimum Android API level for SwingME 1.6
 </div>
 
 <p>
-Include AndroidME as a library project. In your project properties, add the created project under the �Libraries� section of the �Android� category.
+Include AndroidME as a library project. In your project properties, add the created project under the &lsquo;Libraries&rsquo; section of the &lsquo;Android&rsquo; category.
 </p>
 
 <div align="center">
