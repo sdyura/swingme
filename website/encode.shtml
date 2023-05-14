@@ -47,17 +47,17 @@ There are 5 ways to Serialize/Marshall data in UtilME;
 Any of these can be used for sending data over a network using http/https or Socket connection such as <a href="doc/index.html?net/yura/mobile/io/SocketClient.html">SocketClient</a> or for saving data into <a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/io/ByteArrayOutputStream.html">ByteArrayOutputStream</a> for saving to the RMS.<br />
 Object that are supported out of the box:
 <ul>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Boolean.html">Boolean</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Byte.html">Byte</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Character.html">Character</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Double.html">Double</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Float.html">Float</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Integer.html">Integer</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Long.html">Long</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/Short.html">Short</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/lang/String.html">String</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/util/Vector.html">Vector</a></li>
-<li><a href="http://java.sun.com/javame/reference/apis/jsr118/java/util/Hashtable.html">Hashtable</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Boolean.html">Boolean</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Byte.html">Byte</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Character.html">Character</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Double.html">Double</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Float.html">Float</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Integer.html">Integer</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Long.html">Long</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/Short.html">Short</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/lang/String.html">String</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/util/Vector.html">Vector</a></li>
+<li><a href="https://docs.oracle.com/javame/config/cldc/ref-impl/midp2.0/jsr118/java/util/Hashtable.html">Hashtable</a></li>
 <li>any Object[]</li>
 <li>byte[] (only BinUtil and ProtoUtil or inside objects in XMLUtil using base64 encoding)</li>
 <li>null</li>
