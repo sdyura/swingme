@@ -530,19 +530,19 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         return null;
     }
 
-    private Border getListDivider(Context ctx, int styleDef, int attr) {
-        Drawable divider2 = getDrawable(ctx, styleDef, attr);
+    private Border getListDivider(Context ctx, int style, int attr) {
+        Drawable divider2 = getDrawable(ctx, style, attr);
         int thickness2 = divider2.getIntrinsicHeight();
         Rect thicknessRect2 = new Rect(thickness2,thickness2,0,0);
         return new AndroidBorder(divider2, thicknessRect2);
     }
 
-    private AndroidIcon createButtonIcon(Context ctx, int id) {
-        return new AndroidIcon(getDrawable(ctx, id, android.R.attr.button));
+    private AndroidIcon createButtonIcon(Context ctx, int style) {
+        return new AndroidIcon(getDrawable(ctx, style, android.R.attr.button));
     }
 
-    private Border getBorder(Context ctx, int styleDef, int attr) {
-        Drawable drawable = getDrawable(ctx, styleDef, attr);
+    private Border getBorder(Context ctx, int style, int attrOrId) {
+        Drawable drawable = getDrawable(ctx, style, attrOrId);
         if (drawable != null) {
             return new AndroidBorder(drawable);
         }
@@ -551,15 +551,15 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
 
     // TODO not sure if this is needed, this is a quick hack to make menus usable
     // though a better solution is needed to make all menu items including radio buttons consistent in size
-    private Border getBorder(Context ctx, int styleDef, int attr, Rect padding) {
-        Drawable drawable = getDrawable(ctx, styleDef, attr);
+    private Border getBorder(Context ctx, int style, int attrOrId, Rect padding) {
+        Drawable drawable = getDrawable(ctx, style, attrOrId);
         if (drawable != null) {
             return new AndroidBorder(drawable, padding);
         }
         return EMPTY_BORDER;
     }
 
-    private static Drawable getDrawable(Context ctx, int defStyle, int defAttr) {
+    private static Drawable getDrawable(Context ctx, int style, int attrOrId) {
 
         Drawable res = null;
 
@@ -574,24 +574,29 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
 
         // 1 - Attempt to return directly from the resources
         try {
-            res = ctx.getResources().getDrawable(defAttr);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                res = ctx.getDrawable(attrOrId);
+            }
+            else {
+                res = ctx.getResources().getDrawable(attrOrId);
+            }
         } catch (Throwable e) {
         }
 
         // NOTE: obtainStyledAttributes() fails if we request invalid attributes,
         // so we request one at a time
-        int attrsWanted[] = { defAttr };
+        int attrsWanted[] = { attrOrId };
 
         // 2 - Try with a obtainStyledAttributes v1
         if (res == null) {
-            TypedArray a = ctx.obtainStyledAttributes(null, attrsWanted, defStyle, 0);
+            TypedArray a = ctx.obtainStyledAttributes(null, attrsWanted, style, 0);
             res = a.getDrawable(0);
             a.recycle();
         }
 
         // 3 - Try with a obtainStyledAttributes v2
         if (res == null) {
-            TypedArray a = ctx.obtainStyledAttributes(defStyle, attrsWanted);
+            TypedArray a = ctx.obtainStyledAttributes(style, attrsWanted);
             res = a.getDrawable(0);
             a.recycle();
         }
@@ -604,7 +609,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         }
 
         if (res==null) {
-            System.out.println("no Drawable found for: defStyle="+defStyle+", defAttr="+defAttr);
+            System.out.println("no Drawable found for: style="+style+", attrOrId="+attrOrId);
         }
 
         return res;
