@@ -43,7 +43,7 @@ public abstract class HTTPClient extends QueueProcessorThread {
 
         //#mdebug debug
         public String toString() {
-            return url+" "+headers+" "+params+" "+post+" "+id+" "+redirects+" "+postData;
+            return (post ? "POST" : "GET") + " " + url + " query=" + params + " headers=" + headers + " id=" + id + " redirection-limit=" + redirects + " postData=" + postData;
         }
         //#enddebug
 
@@ -183,23 +183,20 @@ public abstract class HTTPClient extends QueueProcessorThread {
 
                 // ================= ERORRS =================
                 default:
-                	onError(request, respCode, headers, null);
+                    onError(request, respCode, headers, null);
                     break;
             }
         }
         catch(Exception ex) {
             //Logger.info(ex); // we pass this exception onto other parts of the app, and they can print if if they need to
-        	if (!request.aborted) {
-        		onError(request, respCode, headers, ex);
-        	}
+            if (!request.aborted) {
+                onError(request, respCode, headers, ex);
+            }
         }
         finally {
-        	request.activeConnection = null;
-            FileUtil.close(httpConn);
+            request.activeConnection = null;
             FileUtil.close(is);
+            FileUtil.close(httpConn);
         }
     }
-
-
-
 }

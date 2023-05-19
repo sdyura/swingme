@@ -50,6 +50,9 @@ public class HttpConnectionImpl implements HttpConnection {
         }
     }
 
+    /**
+     * @see HttpURLConnection#disconnect()
+     */
     public void close() throws IOException {
         if (input != null) {
             input.close();
@@ -57,6 +60,10 @@ public class HttpConnectionImpl implements HttpConnection {
         if (output != null) {
             output.close();
         }
+        // according to javadoc this is not needed
+        //if (connection != null) {
+        //    connection.disconnect();
+        //}
     }
 
     public DataOutputStream openDataOutputStream() throws IOException {
