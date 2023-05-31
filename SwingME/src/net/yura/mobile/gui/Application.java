@@ -115,11 +115,15 @@ public abstract class Application extends MIDlet {
     protected abstract void initialize(DesktopPane rootpane);
 
     /**
+     * On android this method is NEVER called by the system, only for user initiated exit {@link Application#exit()}
+     *
+     * @param unconditional - If true when this method is called, the MIDlet must cleanup and release all resources. If false the MIDlet may throw
      * @see org.jdesktop.application.Application#exit(java.util.EventObject)
      * @see org.jdesktop.application.Application#shutdown()
-     * @param unconditional - If true when this method is called, the MIDlet must cleanup and release all resources. If false the MIDlet may throw
      */
     protected void destroyApp(boolean unconditional) throws MIDletStateChangeException {
+            //Logger.info("[Application] EXIT! destroyApp("+unconditional+") SHUTTING DOWN! setting application/desktopPane to null");
+
             rootpane.kill();
     }
 
@@ -336,9 +340,16 @@ public abstract class Application extends MIDlet {
      * @see java.lang.Class#getResourceAsStream(java.lang.String) Class.getResourceAsStream
      */
     public static InputStream getResourceAsStream(String name) {
-        InputStream is = getInstance().getResourceAsStreamImpl(name);
-        if (is != null) {
-            return is;
+        Application application = getInstance();
+
+        if (application == null) {
+            Logger.warn("application is null inside getResourceAsStream!!! this should never happen");
+        }
+        else {
+            InputStream is = application.getResourceAsStreamImpl(name);
+            if (is != null) {
+                return is;
+            }
         }
         return Application.class.getResourceAsStream(name);
     }
