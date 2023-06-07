@@ -525,7 +525,7 @@ public abstract class Component {
      * @see java.awt.event.MouseEvent#isPopupTrigger()
      */
     protected Window getPopupIfTriggered(int mouseEventType, KeyEvent buttons) {
-        return mouseEventType == DesktopPane.RELEASED && buttons.isDownKey(KeyEvent.KEY_RIGHT_CLICK) ? getComponentPopupMenu() : null;
+        return mouseEventType == DesktopPane.RELEASED && buttons.isDownKey(KeyEvent.KEY_RIGHT_CLICK) ? getPopupMenu() : null;
     }
 
     public void processMultitouchEvent(int[] type, int[] x, int[] y) {
@@ -938,7 +938,7 @@ public abstract class Component {
      * @see javax.swing.JMenu#getPopupMenu() JMenu.getPopupMenu
      * @see javax.swing.JComponent#getComponentPopupMenu()
      */
-    public Window getComponentPopupMenu() {
+    public Window getPopupMenu() {
         return popup;
     }
 }

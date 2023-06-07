@@ -920,7 +920,7 @@ public abstract class TextComponent extends Component implements ActionListener,
             return x;
         }
 
-        public Window getComponentPopupMenu() {
+        public Window getPopupMenu() {
 
             if (popup!=null) return popup;
             if (!isFocusable()) return null;

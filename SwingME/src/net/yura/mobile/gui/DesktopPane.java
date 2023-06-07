@@ -110,7 +110,7 @@ public class DesktopPane extends Canvas implements Runnable {
         }
         com.updateUI();
 
-        Window popup = com.getComponentPopupMenu();
+        Window popup = com.getPopupMenu();
         if ( popup!=null ) {
             updateComponentTreeUI(popup);
         }
