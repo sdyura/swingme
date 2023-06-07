@@ -19,6 +19,7 @@ package net.yura.mobile.gui.components;
 
 import javax.microedition.lcdui.Canvas;
 import net.yura.mobile.gui.ActionListener;
+import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.plaf.Style;
@@ -86,8 +87,8 @@ public class TextField extends TextComponent {
 
         public void processMouseEvent(int type, int x, int y, KeyEvent keys) {
             super.processMouseEvent(type, x, y, keys);
-            if (focusable) {
-                String txt = getDisplayString()+" ";
+            if (focusable && type != DesktopPane.CANCEL) { // if this is a pressed or released event
+                String txt = getDisplayString() + " ";
                 int mid = searchStringCharOffset(txt,font,x -offset);
                 setCaretPosition(mid);
             }

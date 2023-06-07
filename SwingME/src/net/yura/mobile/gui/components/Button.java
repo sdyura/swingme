@@ -262,7 +262,7 @@ public class Button extends Label implements ActionListener {
                     selected = true;
                     repaint();
                 }
-                else if (type == DesktopPane.CANCEL || isPopupTrigger(type, keys)) { // user scrolls or popup menu open
+                else if (type == DesktopPane.CANCEL || getPopupIfTriggered(type, keys) != null) { // user scrolls or popup menu open
                     selected = oldState;
                     repaint();
                 }

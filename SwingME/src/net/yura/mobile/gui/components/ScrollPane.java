@@ -417,7 +417,6 @@ Logger.debug("size1 "+ viewWidth+" "+ ch);
                 }
             }
         }
-
     }
 
     public void paintChildren(Graphics2D g) {

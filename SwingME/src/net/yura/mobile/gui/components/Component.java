@@ -496,15 +496,13 @@ public abstract class Component {
      */
     public void processMouseEvent(int type, int x, int y, KeyEvent buttons) {
 
-        if (isPopupTrigger(type, buttons)) {
-            Window popup = getPopupMenu();
-            if (popup != null && !popup.isVisible()) {
-                // no action listener is called, if you want to customise menu, override getPopupMenu()
-                popup.show(this, x + getXOnScreen(), y + getYOnScreen());
+        Window popup = getPopupIfTriggered(type, buttons);
+        if (popup != null && !popup.isVisible()) {
+            // no action listener is called, if you want to customise menu, override getPopupMenu()
+            popup.show(this, x + getXOnScreen(), y + getYOnScreen());
 
-                // if we opened a popup menu, we do not want to open any parent popup menu
-                return;
-            }
+            // if we opened a popup menu, we do not want to open any parent popup menu
+            return;
         }
 
         if (focusable) {
@@ -523,10 +521,11 @@ public abstract class Component {
     }
 
     /**
+     * Checks if the event should trigger a popup menu and if yes then returns the popup menu
      * @see java.awt.event.MouseEvent#isPopupTrigger()
      */
-    protected boolean isPopupTrigger(int type, KeyEvent buttons) {
-        return type == DesktopPane.RELEASED && buttons.isDownKey(KeyEvent.KEY_RIGHT_CLICK) && popup != null;
+    protected Window getPopupIfTriggered(int mouseEventType, KeyEvent buttons) {
+        return mouseEventType == DesktopPane.RELEASED && buttons.isDownKey(KeyEvent.KEY_RIGHT_CLICK) ? getComponentPopupMenu() : null;
     }
 
     public void processMultitouchEvent(int[] type, int[] x, int[] y) {
@@ -939,7 +938,7 @@ public abstract class Component {
      * @see javax.swing.JMenu#getPopupMenu() JMenu.getPopupMenu
      * @see javax.swing.JComponent#getComponentPopupMenu()
      */
-    public Window getPopupMenu() {
+    public Window getComponentPopupMenu() {
         return popup;
     }
 }

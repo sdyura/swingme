@@ -110,7 +110,7 @@ public class DesktopPane extends Canvas implements Runnable {
         }
         com.updateUI();
 
-        Window popup = com.getPopupMenu();
+        Window popup = com.getComponentPopupMenu();
         if ( popup!=null ) {
             updateComponentTreeUI(popup);
         }
@@ -1451,14 +1451,22 @@ public class DesktopPane extends Canvas implements Runnable {
                         pointerScrollPane = null;
                     }
                     // check its dragged more then 5px
-                    else if (!(isAccurate(pointerFirstX, x, inaccuracy) && isAccurate(pointerFirstY, y, inaccuracy))) {
-                        // we do NOT yet have the x and y for this event inside the component (calculated further down)
-                        // we send 0,0 as there is nothing the component should be doing with the location anyway
-                        pointerComponent.processMouseEvent(CANCEL, 0, 0, keypad);
-                        pointerComponent = null;
+                    else if (!isAccurate(pointerFirstX, x, inaccuracy) || !isAccurate(pointerFirstY, y, inaccuracy)) {
 
-                        if (DEFAULT_NO_FOCUS) {
-                            currentWindow.setNothingFocused();
+                        // check if we can actually scroll this scrollpane
+                        Component scrollView = pointerScrollPane.getView();
+                        if (scrollView != null && (scrollView.getHeight() > pointerScrollPane.getViewPortHeight() || scrollView.getWidth() > pointerScrollPane.getViewPortWidth())) {
+                            // we do NOT yet have the x and y for this event inside the component (calculated further down)
+                            // we send 0,0 as there is nothing the component should be doing with the location anyway
+                            pointerComponent.processMouseEvent(CANCEL, 0, 0, keypad);
+                            pointerComponent = null;
+
+                            if (DEFAULT_NO_FOCUS) {
+                                currentWindow.setNothingFocused();
+                            }
+                        }
+                        else {
+                            pointerScrollPane = null;
                         }
                     }
                 }

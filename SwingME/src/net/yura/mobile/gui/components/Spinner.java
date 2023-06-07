@@ -143,7 +143,7 @@ public class Spinner extends Label {
                 fire();
             }
             // if we started scrolling or opened a popup menu
-            else if (type == DesktopPane.CANCEL || isPopupTrigger(type, keys)) {
+            else if (type == DesktopPane.CANCEL || getPopupIfTriggered(type, keys) != null) {
                 Object newVal=null;
                 if (leftPress) {
                     leftPress = false;

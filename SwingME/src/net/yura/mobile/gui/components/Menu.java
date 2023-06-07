@@ -74,9 +74,9 @@ public class Menu extends Button {
 */
 
         // Override
-        protected boolean isPopupTrigger(int type, KeyEvent buttons) {
+        protected Window getPopupIfTriggered(int mouseEventType, KeyEvent buttons) {
             // do not trigger popup menus, just open menu as normal
-            return false;
+            return null;
         }
 
         public void fireActionPerformed() {

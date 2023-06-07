@@ -561,7 +561,7 @@ public class List extends Component implements ActionListener {
                 setSelectedIndex(-1);
             }
         }
-        else if (type == DesktopPane.RELEASED && !isPopupTrigger(type, keys) && !isCtrlKeyDown(keys)) {
+        else if (type == DesktopPane.RELEASED && getPopupIfTriggered(type, keys) == null && !isCtrlKeyDown(keys)) {
 
             if (doubleClick) {
                 long time = System.currentTimeMillis();
