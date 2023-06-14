@@ -3,7 +3,12 @@
     <style name="Dialog" parent="android:Theme.DeviceDefault.Dialog.Alert" />
     <style name="Dialog.Light" parent="android:Theme.DeviceDefault.Light.Dialog.Alert" />
 
-    <style name="Theme" parent="android:Theme.DeviceDefault" />
+    <style name="Theme" parent="android:Theme.DeviceDefault" >
+        <!-- for unknown reason, on samsung this is changed to light colors even for a dark theme
+            similar hack: https://github.com/AntennaPod/AntennaPod/pull/5422/files -->
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
     <style name="Theme.Light" parent="android:Theme.DeviceDefault.Light" />
     <style name="Theme.Light.DarkDialog" parent="Theme.Light" >
         <item name="android:alertDialogTheme">@style/Dialog</item>

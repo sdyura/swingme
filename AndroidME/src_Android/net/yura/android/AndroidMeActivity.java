@@ -92,18 +92,10 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
                 display.setCurrent(display.hiddenDisplay);
             }
             midlet.doStartApp();
-            onMidletStarted();
         }
         catch (Exception ex) {
             throw new RuntimeException("unable to start MIDlet", ex);
         }
-    }
-
-    /**
-     * hook for doing something after the midlet has been started
-     */
-    public void onMidletStarted() {
-        // default implementation is empty
     }
 
     private boolean foreground;

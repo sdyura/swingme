@@ -66,11 +66,6 @@ public class AndroidMeApp extends Application {
         }
     }
 
-    public static void waitForMIDletCreation() {
-        // Just wait for a dummy task to be handled.
-        instance.invokeAndWait(new Thread());
-    }
-
     public static Vector<String[]> getJadMidlets() {
         return instance.jadMidlets;
     }
@@ -95,7 +90,7 @@ public class AndroidMeApp extends Application {
         super.onCreate();
 
         //#debug debug
-        Logger.debug("AndroidMeApp onCreate");
+        Logger.debug("[AndroidMeApp] onCreate");
         this.eventThread = Thread.currentThread();
 
         try {
@@ -113,11 +108,19 @@ public class AndroidMeApp extends Application {
         }
     }
 
+    /**
+     * This method is for use in emulated process environments.  IT WILL
+     * NEVER BE CALLED on a production Android device, where processes are
+     * removed by simply killing them; no user code (including this callback)
+     * is executed when doing so.
+     *
+     * THIS METHOD IS NEVER CALLED!!!! it is only added to android to confuse you!
+     */
     @Override
     public void onTerminate() {
         super.onTerminate();
       //#debug debug
-        Logger.debug("AndroidMeApp onTerminate");
+        Logger.debug("[AndroidMeApp] onTerminate");
 
         try {
             for (BroadcastReceiver receiver : broadcastReceiverList) {

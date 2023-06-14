@@ -117,7 +117,15 @@ public class Image {
             OutOfMemoryError error = null;
             try {
                 bitmap = BitmapFactory.decodeStream(buffInput,null,options);
-            } catch (OutOfMemoryError e) {
+
+                // TODO not sure why this sometimes happens, very random and no error given, the available size is showing the correct value for this file
+                // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
+                // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
+                if (bitmap == null) {
+                    bitmap = BitmapFactory.decodeStream(buffInput);
+                }
+            }
+            catch (OutOfMemoryError e) {
                 cleanMem();
                 error = e;
                 buffInput.reset();
@@ -128,7 +136,7 @@ public class Image {
             }
 
             if (bitmap == null) {
-                throw new IOException("BitmapFactory.decodeStream returned null " + stream + " available=" + available + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
+                throw new IOException("BitmapFactory.decodeStream returned null " + stream + " oldAvailable=" + available + " newAvailable=" + buffInput.available() + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
             }
 
             int systemDensity = getTargetDensity();
