@@ -393,7 +393,7 @@ Logger.debug("START: "+name);
                 //    }
                 //}
             }
-            if ("font".equals(name)) {
+            else if ("font".equals(name)) {
 
                 String color = parser.getAttributeValue(null, "color");
                 if (color!=null) {
