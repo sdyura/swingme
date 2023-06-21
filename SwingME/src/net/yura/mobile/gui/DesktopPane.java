@@ -986,7 +986,7 @@ public class DesktopPane extends Canvas implements Runnable {
             while (c1 != null) {
                 if (vec.contains(c1)) {
                     //#debug debug
-                    Logger.info("component found! myLastRevalidate returning false");
+                    Logger.debug("component found! myLastRevalidate returning false");
                     return false;
                 }
                 c1 = c1.getParent(); // recurse

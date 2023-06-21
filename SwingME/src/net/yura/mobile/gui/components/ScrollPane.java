@@ -369,7 +369,7 @@ public class ScrollPane extends Panel implements Runnable {
      * so we can resize the content how we want
      *
      * scrollpane will go to the size of the content panel when workout size is called on it
-     * if we have sence been shrunk, this means we need to be able to scroll, and
+     * if we have since been shrunk, this means we need to be able to scroll, and
      * scrollbars are needed, this means we need to trigger the content to give me good sizes
      */
     public void doLayout() {
