@@ -33,6 +33,7 @@ import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.io.ClipboardManager;
 import net.yura.mobile.logging.Logger;
+import net.yura.mobile.util.StringUtil;
 
 /**
  * @author Yura Mamyrin
@@ -252,7 +253,7 @@ public abstract class TextComponent extends Component implements ActionListener,
                 repaint();
             }
             else if (back && caretPosition>0) {
-                if (caretPosition > 1 && isHighSurrogate(text.charAt(caretPosition - 2))) {
+                if (caretPosition > 1 && StringUtil.isHighSurrogate(text.charAt(caretPosition - 2))) {
                     text.delete(caretPosition - 2, caretPosition);
                     changedUpdate(caretPosition - 2, 2);
                     setCaretPosition(caretPosition - 2);
@@ -264,7 +265,7 @@ public abstract class TextComponent extends Component implements ActionListener,
                 }
             }
             else if (!back && caretPosition<text.length()) {
-                if (isHighSurrogate(text.charAt(caretPosition))) {
+                if (StringUtil.isHighSurrogate(text.charAt(caretPosition))) {
                     text.delete(caretPosition, caretPosition + 2);
                     changedUpdate(caretPosition, 2);
                 }
@@ -365,7 +366,7 @@ public abstract class TextComponent extends Component implements ActionListener,
 
                     if (keyEvent.acceptNew()) {
                          insertNewCharacter(thechar);
-                         if (isHighSurrogate(thechar)) {
+                         if (StringUtil.isHighSurrogate(thechar)) {
                              // HACK: do not trigger any logic, just move caret to be ready for the LowSurrogate
                              caretPosition++;
                          }
@@ -415,7 +416,7 @@ public abstract class TextComponent extends Component implements ActionListener,
                     if (caretPosition>0) {
                         autoAccept();
 
-                        int codepointSize = (caretPosition > 1 && isHighSurrogate(text.charAt(caretPosition - 2))) ? 2 : 1;
+                        int codepointSize = (caretPosition > 1 && StringUtil.isHighSurrogate(text.charAt(caretPosition - 2))) ? 2 : 1;
 
                         // never leave the caret position in the middle of a unicode-16 Surrogate pair
                         setCaretPosition(caretPosition - codepointSize);
@@ -434,7 +435,7 @@ public abstract class TextComponent extends Component implements ActionListener,
                     }
                     else if (caretPosition<text.length() || tmpChar!=0) {
 
-                        int codepointSize = isHighSurrogate(text.charAt(caretPosition)) ? 2 : 1;
+                        int codepointSize = StringUtil.isHighSurrogate(text.charAt(caretPosition)) ? 2 : 1;
 
                         setCaretPosition(caretPosition + codepointSize);
                         return true;
@@ -552,7 +553,7 @@ public abstract class TextComponent extends Component implements ActionListener,
          * @see javax.swing.text.JTextComponent#setCaretPosition(int) JTextComponent.setCaretPosition
          */
         public void setCaretPosition(int a) {
-            if (a != 0 && isHighSurrogate(text.charAt(a - 1))) {
+            if (a != 0 && StringUtil.isHighSurrogate(text.charAt(a - 1))) {
                 throw new IllegalArgumentException("can not put caret in the middle of SurrogatePair " + a);
             }
 
@@ -880,12 +881,12 @@ public abstract class TextComponent extends Component implements ActionListener,
                     mid = (first + upto) / 2;
 
                     // if we stopped in the middle of the unicode-16 surrogate pair
-                    if (mid > 0 && isHighSurrogate(text.charAt(mid - 1))) {
+                    if (mid > 0 && StringUtil.isHighSurrogate(text.charAt(mid - 1))) {
                         mid--;
                     }
 
                     int charPos1 = font.getWidth(text.substring(0, mid));
-                    int sizeOfNextCodepoint = isHighSurrogate(text.charAt(mid)) ? 2 : 1;
+                    int sizeOfNextCodepoint = StringUtil.isHighSurrogate(text.charAt(mid)) ? 2 : 1;
                     int charPos2 = charPos1 + font.getWidth(text.substring(mid,mid + sizeOfNextCodepoint));
 
                     if (xPixelOffset<charPos1) {
@@ -899,13 +900,6 @@ public abstract class TextComponent extends Component implements ActionListener,
                     }
                 }
                 return mid;
-        }
-
-        /**
-         * @see Character#isHighSurrogate(char)
-         */
-        public static boolean isHighSurrogate(char var0) {
-            return var0 >= '\ud800' && var0 < '\udc00';
         }
 
         public void setValue(Object obj) {
