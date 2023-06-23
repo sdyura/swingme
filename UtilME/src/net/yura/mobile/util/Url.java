@@ -265,7 +265,7 @@ public class Url {
      * @see java.net.URLEncoder#encode(java.lang.String, java.lang.String) URLEncoder.encode
      */
     public static void encode(String s,Writer ret) throws IOException {
-        for (int a=0;a<s.length();a++) {
+        for (int a = 0; a < s.length(); a++) {
             char c = s.charAt(a);
             if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '*' || c == '_') {
                 ret.write(c);
@@ -275,7 +275,16 @@ public class Url {
             }
             else {
                 // we do not convert the whole string to UTF-8, but only the current char, this is better for memory
-                byte[] ba = String.valueOf(c).getBytes("UTF-8"); // YURA this can fail if the system default is not UTF-8
+                byte[] ba;
+                if (StringUtil.isHighSurrogate(c) && a < (s.length() - 1)) {
+                    String charPair = s.substring(a, a + 2);
+                    a++;
+                    // getBytes does not work on parts of a Surrogate pair, you HAVE to pass the full char
+                    ba = charPair.getBytes("UTF-8");
+                }
+                else {
+                    ba = String.valueOf(c).getBytes("UTF-8");
+                }
                 for (int j = 0; j < ba.length; j++) {
 
                     int n = ba[j] & 0xFF;

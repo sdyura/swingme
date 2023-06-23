@@ -132,5 +132,10 @@ public class StringUtil {
             return str;
         }
 
-
+        /**
+         * @see Character#isHighSurrogate(char)
+         */
+        public static boolean isHighSurrogate(char var0) {
+            return var0 >= '\ud800' && var0 < '\udc00';
+        }
 }
