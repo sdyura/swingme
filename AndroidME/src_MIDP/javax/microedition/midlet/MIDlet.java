@@ -444,7 +444,7 @@ public abstract class MIDlet {
         }
 
         PendingIntent intent;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             intent = PendingIntent.getActivity(context, 0, notifyIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
         else {
@@ -466,7 +466,12 @@ public abstract class MIDlet {
                     .setSmallIcon(icon)
                     .setContentTitle(title)
                     .setContentText(message)
-                    .setAutoCancel(true);
+                    .setAutoCancel(true)
+                    .setWhen(System.currentTimeMillis());
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                builder.setShowWhen(true);
+            }
 
             if (number > 0) {
                 builder.setNumber(number);
