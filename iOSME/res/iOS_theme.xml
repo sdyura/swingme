@@ -105,7 +105,7 @@
     <bind style="dialogTitle" key="InternalFrameTitlePane"/>
 
     <style id="titleLabel">
-        <insets top="10" left="0" bottom="0" right="0"/>
+        <insets top="4" left="0" bottom="0" right="0"/>
         <state>
             <font name="PROPORTIONAL" size="MEDIUM" style="BOLD"/>
         </state>

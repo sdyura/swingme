@@ -166,6 +166,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         //NSUserDefaults.standardUserDefaults().synchronize()
         // sometimes a restart of the app is needed!
 
+
+        // this is NOT needed as we can expose the actual app docs folder with: <key>LSSupportsOpeningDocumentsInPlace</key><true/> and <key>UIFileSharingEnabled</key><true/> in the Info.plist
+        // https://blog.eidinger.info/make-your-apps-files-user-visible-on-the-iphone
+        //NSURL externalAppFiles = NSFileManager.defaultManager().URLForDirectoryInDomainAppropriateForURLCreateError(NSSearchPathDirectory.DocumentDirectory, NSSearchPathDomainMask.UserDomainMask, null, false, null);
+        //System.setProperty("ExternalStorageDirectory", externalAppFiles.path());
+
+
         // workaround for bug: https://github.com/multi-os-engine/multi-os-engine/issues/82
         // this can be removed when we switch to MOE 1.9
         Locale.setDefault(iOSUtil.toLocale(NSLocale.currentLocale()));
