@@ -98,17 +98,33 @@ public class XULLoader {
      */
     public static final int VK_F2 = 113;
 
+    /**
+     * @deprecated uses old utf-8 reader, does not support all new emoji
+     * @see #inflate(Reader, ActionListener)
+     */
     public static XULLoader load(InputStream is, ActionListener listener) throws Exception {
+        return inflate(new UTF8InputStreamReader(is), listener);
+    }
+
+    /**
+     * @deprecated uses old utf-8 reader, does not support all new emoji
+     * @see #inflate(Reader, ActionListener, Properties)
+     */
+    public static XULLoader load(InputStream is, ActionListener listener, Properties properties) throws Exception {
+        return inflate(new UTF8InputStreamReader(is), listener, properties);
+    }
+
+    public static XULLoader inflate(Reader reader, ActionListener listener) throws Exception {
         XULLoader loader = new XULLoader();
-        loader.load(new UTF8InputStreamReader(is),listener);
-        FileUtil.close(is);
+        loader.load(reader, listener);
+        FileUtil.close(reader);
         return loader;
     }
 
-    public static XULLoader load(InputStream is, ActionListener listener, Properties properties) throws Exception {
+    public static XULLoader inflate(Reader reader, ActionListener listener, Properties properties) throws Exception {
         XULLoader loader = new XULLoader();
-        loader.load(new UTF8InputStreamReader(is),listener,properties);
-        FileUtil.close(is);
+        loader.load(reader, listener, properties);
+        FileUtil.close(reader);
         return loader;
     }
 

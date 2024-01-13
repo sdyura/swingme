@@ -3,6 +3,8 @@ package net.yura.mobile.io;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
 import java.util.Enumeration;
 import java.util.Vector;
 import javax.microedition.io.Connection;
@@ -122,7 +124,7 @@ public class FileUtil {
     }
 
     public static void close(Object fc) {
-        if( fc != null ) {
+        if (fc != null) {
             try {
                 if (fc instanceof Connection) {
                     ((Connection)fc).close();
@@ -132,6 +134,12 @@ public class FileUtil {
                 }
                 else if (fc instanceof OutputStream) {
                     ((OutputStream)fc).close();
+                }
+                else if (fc instanceof Reader) {
+                    ((Reader)fc).close();
+                }
+                else if (fc instanceof Writer) {
+                    ((Writer)fc).close();
                 }
                 else {
                     throw new RuntimeException();
