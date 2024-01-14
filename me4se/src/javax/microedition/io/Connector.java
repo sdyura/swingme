@@ -21,11 +21,8 @@
 package javax.microedition.io;
 
 import java.io.*;
-
 import javax.microedition.midlet.ApplicationManager;
-
 import org.me4se.impl.*;
-import org.me4se.psi.java1.gcf.file.AssetConnection;
 
 /**
  * @API MIDP-1.0
@@ -69,7 +66,9 @@ public class Connector {
 
             final String PROTOCOL_ASSET = "file:///android_asset/";
             if (url.startsWith(PROTOCOL_ASSET)) {
-                return new AssetConnection(url.substring( PROTOCOL_ASSET.length() ));
+                String filePath = url.substring( PROTOCOL_ASSET.length() );
+                
+                url = new File(".").getCanonicalFile().toURI() + filePath;
             }
 
 

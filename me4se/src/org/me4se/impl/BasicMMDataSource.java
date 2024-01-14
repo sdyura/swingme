@@ -4,8 +4,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-
-import javax.microedition.io.Connection;
 import javax.microedition.io.Connector;
 import javax.microedition.io.ContentConnection;
 import javax.microedition.io.StreamConnection;
@@ -56,11 +54,18 @@ public class BasicMMDataSource extends DataSource {
 						contentType = "audio/midi";
 					}
 					else if(loc.endsWith(".mp3")){
-						contentType = "audio/mp3";
+						contentType = "audio/mpeg"; // "audio/mp3";
 					}
 					else if(loc.endsWith(".png")){
 						contentType = "image/png";
 					}
+                                        // YURA: added standard supported files
+                                        else if (loc.endsWith(".wav")) {
+                                            contentType = "audio/x-wav";
+                                        }
+                                        else if (loc.endsWith(".au")) {
+                                            contentType = "audio/basic";
+                                        }                                        
 				}
 				is = con.openInputStream();
 			}
