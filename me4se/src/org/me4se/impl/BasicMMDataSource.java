@@ -29,8 +29,26 @@ public class BasicMMDataSource extends DataSource {
         else if(Manager.MIDI_DEVICE_LOCATOR.equals(locator)){
             contentType = "audio/midi";
         }
-	}
 
+        if(contentType == null && locator.startsWith("file:")){
+            locator = locator.toLowerCase();
+            if(locator.endsWith(".mid")){
+                    contentType = "audio/midi";
+            }
+            else if(locator.endsWith(".mp3")){
+                    contentType = "audio/mpeg"; // YURA: old value "audio/mp3";
+            }
+            else if(locator.endsWith(".png")){
+                    contentType = "image/png";
+            }
+            else if (locator.endsWith(".wav")) {
+                contentType = "audio/x-wav";
+            }
+            else if (locator.endsWith(".au")) {
+                contentType = "audio/basic";
+            }                                        
+        }
+    }
 
     public void connect() throws IOException {
         if(data == null){
@@ -44,31 +62,15 @@ public class BasicMMDataSource extends DataSource {
                 con = (StreamConnection) Connector.open(loc);
                 if(con instanceof ContentConnection){
 					ContentConnection cc = (ContentConnection) con;
-					contentType =  cc.getType();
-  //              contentLength = cc.getLength();
-				}
-            
-				if(contentType == null && loc.startsWith("file:")){
-					loc = loc.toLowerCase();
-					if(loc.endsWith(".mid")){
-						contentType = "audio/midi";
-					}
-					else if(loc.endsWith(".mp3")){
-						contentType = "audio/mpeg"; // "audio/mp3";
-					}
-					else if(loc.endsWith(".png")){
-						contentType = "image/png";
-					}
-                                        // YURA: added standard supported files
-                                        else if (loc.endsWith(".wav")) {
-                                            contentType = "audio/x-wav";
+                                        String type = cc.getType();
+                                        if (type != null) {
+                                            contentType = type;
                                         }
-                                        else if (loc.endsWith(".au")) {
-                                            contentType = "audio/basic";
-                                        }                                        
-				}
-				is = con.openInputStream();
-			}
+  //              contentLength = cc.getLength();
+                }
+
+                is = con.openInputStream();
+            }
 	    
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 	    	    byte[] buf = new byte[1024];
@@ -83,8 +85,7 @@ public class BasicMMDataSource extends DataSource {
 	    	    is.close();
 	    	    is = null;
         }
-	}
-    
+    }
 
 	public void disconnect() {
 		

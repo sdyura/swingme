@@ -29,6 +29,12 @@ import org.me4se.impl.*;
  */
 public class Connector {
 
+        /**
+         * yura.net SwingME
+         * Used as a marker for URLs that points to a file on disk in the current dir
+         */
+        public static final String PROTOCOL_ASSET = "file:///android_asset/";
+
 	/**
 	 * @API MIDP-1.0
 	 */
@@ -64,10 +70,8 @@ public class Connector {
 	public static Connection open(String url, int mode, boolean timeOuts)
 			throws IOException {
 
-            final String PROTOCOL_ASSET = "file:///android_asset/";
             if (url.startsWith(PROTOCOL_ASSET)) {
                 String filePath = url.substring( PROTOCOL_ASSET.length() );
-                
                 url = new File(".").getCanonicalFile().toURI() + filePath;
             }
 

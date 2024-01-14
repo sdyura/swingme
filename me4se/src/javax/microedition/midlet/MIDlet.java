@@ -45,6 +45,7 @@ import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.microedition.io.ConnectionNotFoundException;
+import javax.microedition.io.Connector;
 import javax.swing.JOptionPane;
 
 /**
@@ -310,29 +311,26 @@ public abstract class MIDlet {
             }
         }
 	else {
-	    if (ApplicationManager.getInstance().applet != null) {
-		try {
-			ApplicationManager.getInstance().applet.getAppletContext().showDocument(new URL(url));
-		} catch (Exception e) {
-                    ConnectionNotFoundException ex = new ConnectionNotFoundException(e.toString());
-                    ex.initCause(e);
-                    throw ex;
-		}
+            try {
+                if (url.startsWith(Connector.PROTOCOL_ASSET)) {
+                    String filePath = url.substring( Connector.PROTOCOL_ASSET.length() );
+                    url = new File(".").getCanonicalFile().toURI() + filePath;
+                }
 
-	    }
-	    else {
-		try {
+                if (ApplicationManager.getInstance().applet != null) {
+                    ApplicationManager.getInstance().applet.getAppletContext().showDocument(new URL(url));
+                }
+                else {
                     openURL(url);
-			//edu.stanford.ejalbert.BrowserLauncher launcher = new edu.stanford.ejalbert.BrowserLauncher();
-			//launcher.openURLinBrowser( url );
-		} catch (Exception e) {
-                    ConnectionNotFoundException ex = new ConnectionNotFoundException(e.toString());
-                    ex.initCause(e);
-                    throw ex;
-		}
-
-	    }
-
+                    //edu.stanford.ejalbert.BrowserLauncher launcher = new edu.stanford.ejalbert.BrowserLauncher();
+                    //launcher.openURLinBrowser( url );
+                }
+            }
+            catch (Exception e) {
+                ConnectionNotFoundException ex = new ConnectionNotFoundException(e.toString());
+                ex.initCause(e);
+                throw ex;
+            }
 	}
 
         return false; // dont let the midlet exit in order to avoid the corresp.

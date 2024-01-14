@@ -1,7 +1,6 @@
 package org.me4se.psi.java1.media.audio;
 
-import java.io.BufferedInputStream;
-
+import java.net.URL;
 import javax.microedition.media.PlayerListener;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
@@ -10,10 +9,8 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.DataLine;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineListener;
-
 import org.me4se.impl.BasicMMDataSource;
 import org.me4se.impl.BasicMMPlayer;
-
 
 public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
@@ -33,10 +30,24 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 		this.source = ds;
     }
 	
+        private AudioInputStream getAudioInputStream() throws Exception {
+            if (audioInputStream == null) {
+                try {
+                    // if we can avoid loading all the bytes into mem, lets try and avoid it
+                    audioInputStream = AudioSystem.getAudioInputStream(new URL(source.getLocator()));
+                }
+                catch (Exception ex) {
+                    System.out.println("WARN! Failed to load with url, falling back to loading all data. " + ex);
+                    //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
+                    audioInputStream = AudioSystem.getAudioInputStream(source.getInputStream());
+                }
+            }
+
+            return audioInputStream;
+        }
 	
 	public void realizeImpl() throws Exception {
-		audioInputStream = AudioSystem.getAudioInputStream(
-			new BufferedInputStream(source.getInputStream(), 1024));
+                getAudioInputStream();
 		audioFormat = audioInputStream.getFormat();
 		System.out.println("AudioFormat = " + audioFormat.toString());
 		info = new DataLine.Info(Clip.class, audioInputStream.getFormat(), ((int) audioInputStream.getFrameLength() * audioFormat.getFrameSize()));		
@@ -53,7 +64,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 		System.out.println("Start called for clip: "+clip);
 		
 		if(clip == null){
-			audioInputStream = AudioSystem.getAudioInputStream(source.getInputStream());
+                        getAudioInputStream();
 			
 			clip = (Clip) AudioSystem.getLine(info);
 			clip.open(audioInputStream);

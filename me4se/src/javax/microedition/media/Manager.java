@@ -1,8 +1,9 @@
 package javax.microedition.media;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-
+import javax.microedition.io.Connector;
 import javax.microedition.media.control.ToneControl;
 import javax.microedition.media.control.VolumeControl;
 import javax.microedition.media.protocol.DataSource;
@@ -10,7 +11,6 @@ import javax.microedition.midlet.ApplicationManager;
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.Sequencer;
 import javax.sound.midi.Synthesizer;
-
 import org.me4se.impl.BasicMMDataSource;
 import org.me4se.impl.BasicMMPlayer;
 
@@ -77,8 +77,11 @@ public final class Manager {
         }
 	    
         if(className == null){
-            source.connect();
             String ct = source.getContentType();
+            if (ct == null) {
+                source.connect();
+                ct = source.getContentType();
+            }
             
             if(ct != null){
             	ct = ct.toLowerCase();
@@ -116,12 +119,23 @@ public final class Manager {
 	}
 
 	/**
+         * Simple Playback Example from: http://blackberry.com/developers/docs/5.0.0api/javax/microedition/media/Player.html
+         *
+         *      Player p = Manager.createPlayer("http://abc.wav");
+         *      p.start();
+         * 
 	 * @API MIDP-2.0
 	 * @API MMAPI-1.0
 	 * @ME4SE IMPLEMENTED 01/06/2006
 	 */
 	public static Player createPlayer(String locator) throws IOException, MediaException {
 		System.out.println("ME4SE: Manager.createPlayer(" + locator + ")");
+                
+            if (locator.startsWith(Connector.PROTOCOL_ASSET)) {
+                String filePath = locator.substring( Connector.PROTOCOL_ASSET.length() );
+                locator = new File(".").getCanonicalFile().toURI() + filePath;
+            }
+                
         return createPlayer(new BasicMMDataSource(locator));
  	}
 
