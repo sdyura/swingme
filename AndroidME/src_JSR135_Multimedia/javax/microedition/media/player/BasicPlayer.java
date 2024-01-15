@@ -1,12 +1,10 @@
 package javax.microedition.media.player;
 
 import java.util.Vector;
-
 import javax.microedition.media.Control;
 import javax.microedition.media.MediaException;
 import javax.microedition.media.Player;
 import javax.microedition.media.PlayerListener;
-
 import net.yura.android.AndroidMeApp;
 import net.yura.mobile.logging.Logger;
 

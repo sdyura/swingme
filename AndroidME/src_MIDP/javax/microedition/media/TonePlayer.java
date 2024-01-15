@@ -2,7 +2,7 @@ package javax.microedition.media;
 
 import javax.microedition.media.control.ToneControl;
 
-public class TonePlayer implements Player, ToneControl, Controllable {
+class TonePlayer implements Player, ToneControl, Controllable {
 
 
 
