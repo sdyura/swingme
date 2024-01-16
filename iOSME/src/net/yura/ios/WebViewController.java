@@ -25,8 +25,6 @@ import apple.webkit.protocol.WKUIDelegate;
  */
 public class WebViewController extends UIViewController implements WKUIDelegate, WKNavigationDelegate {
 
-    public static final String PROTOCOL_ASSET = "file:///android_asset/";
-
     private WKWebView myWebView;
     private String url;
 
@@ -81,36 +79,18 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
 
     private void openURL(String url) {
 
-        if (url.startsWith(PROTOCOL_ASSET)) {
-            int dot = url.lastIndexOf('.');
-            int slash = url.lastIndexOf('/');
-            String ext = url.substring(dot + 1);
-            String name = url.substring(slash + 1, dot);
+        NSURL htmlFileUrl = iOSUtil.toNSURL(url);
+        String file = htmlFileUrl.lastPathComponent();
+        NSBundle mainBundle = NSBundle.mainBundle();
 
-            NSBundle mainBundle = NSBundle.mainBundle();
-            NSURL htmlFileUrl;
-
-            if (slash > PROTOCOL_ASSET.length()) {
-                String path = url.substring(PROTOCOL_ASSET.length(), slash);
-                htmlFileUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
-            }
-            else {
-                htmlFileUrl = mainBundle.URLForResourceWithExtension(name, ext);
-            }
-
-            if (htmlFileUrl == null) {
-                throw new IllegalArgumentException("can not find resource for " + url);
-            }
-
-            if ("txt".equalsIgnoreCase(ext)) {
-                // we want to load text as UTF-8, as by default iOS seems to use some other encoding
-                NSData data = NSData.dataWithContentsOfURL(htmlFileUrl);
-                myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", mainBundle.resourceURL());
-                setTitle(name);
-            }
-            else {
-                myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
-            }
+        if (file.toLowerCase().endsWith(".txt")) {
+            // we want to load text as UTF-8, as by default iOS seems to use some other encoding
+            NSData data = NSData.dataWithContentsOfURL(htmlFileUrl);
+            myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", mainBundle.resourceURL());
+            setTitle(file.substring(0, file.lastIndexOf('.')));
+        }
+        else {
+            myWebView.loadFileURLAllowingReadAccessToURL(htmlFileUrl, mainBundle.resourceURL());
         }
 
 

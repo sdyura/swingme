@@ -1,0 +1,120 @@
+package javax.microedition.media;
+
+import net.yura.ios.iOSUtil;
+import org.moe.natj.general.ptr.Ptr;
+import org.moe.natj.general.ptr.impl.PtrFactory;
+import java.io.IOException;
+import apple.avfaudio.AVAudioPlayer;
+import apple.foundation.NSError;
+import apple.foundation.NSURL;
+
+class AudioPlayer implements Player {
+
+    //AVPlayer player works equally well with local and remote media files
+    //AVAudioPlayer Apple recommends that you use this class for audio playback unless you are playing audio captured from a network stream
+    AVAudioPlayer player;
+
+    private final static double SECONDS_MICROSECOND = 1_000_000D;
+
+    public AudioPlayer(String locator) throws IOException {
+
+        NSURL nsUrl = iOSUtil.toNSURL(locator);
+
+        //if its a connection from the bundle, we can work out the url and just pass that to the audio system
+        //if (ins instanceof FileInputStream) {
+        //    FileInputStream in = (FileInputStream) ins;
+        //}
+        //byte[] bytes = Streams.readFully(ins);
+        //NSData data = iOSUtil.toNSData(bytes, 0, bytes.length);
+        //player = AVAudioPlayer.alloc().initWithDataError(data, outError);
+
+        Ptr<NSError> outError = PtrFactory.newObjectReference(NSError.class);
+
+        player = AVAudioPlayer.alloc().initWithContentsOfURLError(nsUrl, outError);
+
+        if (outError.get() != null) {
+            throw new IOException("AVAudioPlayer Error: " + outError.get());
+        }
+    }
+
+    @Override
+    public Control getControl(String controlType) {
+        return null;
+    }
+
+    @Override
+    public Control[] getControls() {
+        return new Control[0];
+    }
+
+    @Override
+    public void addPlayerListener(PlayerListener playerListener) {
+
+    }
+
+    @Override
+    public void close() {
+        // does not seem to be needed
+    }
+
+    @Override
+    public void deallocate() {
+        //player.dealloc(); not this
+    }
+
+    @Override
+    public String getContentType() {
+        return null; // TODO
+    }
+
+    @Override
+    public long getDuration() {
+        return (long) (player.duration() * SECONDS_MICROSECOND);
+    }
+
+    @Override
+    public long getMediaTime() {
+        return (long) (player.currentTime() * SECONDS_MICROSECOND);
+    }
+
+    @Override
+    public int getState() {
+        return player.isPlaying() ? STARTED : UNREALIZED;
+    }
+
+    @Override
+    public void prefetch() throws MediaException {
+        // not needed
+    }
+
+    @Override
+    public void realize() throws MediaException {
+        // not needed
+    }
+
+    @Override
+    public void removePlayerListener(PlayerListener playerListener) {
+
+    }
+
+    @Override
+    public void setLoopCount(int count) {
+        player.setNumberOfLoops(count);
+    }
+
+    @Override
+    public long setMediaTime(long now) throws MediaException {
+        player.setCurrentTime(now / SECONDS_MICROSECOND);
+        return (long) (player.currentTime() * SECONDS_MICROSECOND);
+    }
+
+    @Override
+    public void start() throws MediaException {
+        player.play();
+    }
+
+    @Override
+    public void stop() throws MediaException {
+        player.stop();
+    }
+}

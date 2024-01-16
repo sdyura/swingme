@@ -3,15 +3,22 @@ package javax.microedition.media;
 import java.io.IOException;
 
 public class Manager {
-    public static final String TONE_DEVICE_LOCATOR = "tone_device";
 
-    public static Player createPlayer(java.io.InputStream ins, String type)
-            throws IOException, MediaException {
-        return null;
+    public static final String MIDI_DEVICE_LOCATOR = "device://midi";
+    public static final String TONE_DEVICE_LOCATOR = "device://tone";
+
+    /**
+     * Wave audio files: audio/x-wav
+     * AU audio files: audio/basic
+     * MP3 audio files: audio/mpeg
+     * MIDI files: audio/midi
+     * Tone sequences: audio/x-tone-seq
+     */
+    public static Player createPlayer(java.io.InputStream ins, String type) throws IOException, MediaException {
+        throw new MediaException("unsupported");
     }
 
-    public static Player createPlayer(String locator) throws IOException,
-            MediaException {
+    public static Player createPlayer(String locator) throws IOException, MediaException {
         Player player;
         if (locator == null) {
             player = null;
@@ -22,15 +29,23 @@ public class Manager {
         }
         else if (TONE_DEVICE_LOCATOR.equals(locator)) {
             player = new TonePlayer();
-        } else {
-            player = null;
+        }
+        else {
+            // if its "file://path/to/file.au"
+            // TODO or "http://abc.wav"
+
+            if (locator.endsWith(".au")) {
+                player = new AudioPlayer(locator);
+            }
+            else {
+                throw new MediaException("unsupported format: " + locator);
+            }
         }
 
         return player;
     }
 
-    public static void playTone(int note, int duration, int volume)
-            throws MediaException {
+    public static void playTone(int note, int duration, int volume) throws MediaException {
         // do nothing
     }
 

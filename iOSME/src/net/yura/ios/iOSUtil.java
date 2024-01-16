@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import apple.foundation.NSArray;
+import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSLocale;
@@ -15,6 +16,7 @@ import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSString;
 import apple.foundation.NSThread;
+import apple.foundation.NSURL;
 
 public class iOSUtil {
 
@@ -161,5 +163,35 @@ public class iOSUtil {
             out.append("\\u").append(String.format("%04x", (int)ch));
         }
         return out.toString();
+    }
+
+    public static final String PROTOCOL_ASSET = "file:///android_asset/";
+
+    public static NSURL toNSURL(String url) {
+        if (url.startsWith(PROTOCOL_ASSET)) {
+            int dot = url.lastIndexOf('.');
+            int slash = url.lastIndexOf('/');
+            String ext = url.substring(dot + 1);
+            String name = url.substring(slash + 1, dot);
+
+            // TODO maybe all the calls to mainBundle() is breaking the weak ref issue
+            NSBundle mainBundle = NSBundle.mainBundle();
+            NSURL nsUrl;
+
+            if (slash > PROTOCOL_ASSET.length()) {
+                String path = url.substring(PROTOCOL_ASSET.length(), slash);
+                nsUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
+            } else {
+                nsUrl = mainBundle.URLForResourceWithExtension(name, ext);
+            }
+
+            if (nsUrl == null) {
+                throw new IllegalArgumentException("can not find resource for " + url);
+            }
+            return nsUrl;
+        }
+        else {
+            return NSURL.URLWithString(url);
+        }
     }
 }

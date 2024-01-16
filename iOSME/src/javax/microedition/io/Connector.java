@@ -1,6 +1,7 @@
 package javax.microedition.io;
 
 import net.yura.ios.BundleConnection;
+import net.yura.ios.iOSUtil;
 import net.yura.midp.io.HttpConnectionImpl;
 import net.yura.midp.io.HttpsConnectionImpl;
 import net.yura.midp.io.JavaFileConnection;
@@ -15,7 +16,6 @@ public class Connector {
     public static final int WRITE = 0x02;
     public static final int READ_WRITE = READ | WRITE;
 
-    private static final String PROTOCOL_ASSET = "file:///android_asset/";
     private static final String PROTOCOL_FILE = "file:";
     private static final String PROTOCOL_SOCKET = "socket:";
     private static final String PROTOCOL_SSL = "ssl:";
@@ -29,8 +29,8 @@ public class Connector {
 
     public static final Connection open(String name, int mode) throws IOException {
         Connection connection = null;
-        if (name.startsWith(PROTOCOL_ASSET)) {
-            connection = new BundleConnection(name.substring( PROTOCOL_ASSET.length() ));
+        if (name.startsWith(iOSUtil.PROTOCOL_ASSET)) {
+            connection = new BundleConnection(name.substring( iOSUtil.PROTOCOL_ASSET.length() ));
         }
         else if (name.startsWith(PROTOCOL_FILE)) {
             connection = new JavaFileConnection(name);

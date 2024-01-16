@@ -203,7 +203,7 @@ public abstract class MIDlet {
                     }
                 });
             }
-            else if (url.startsWith(WebViewController.PROTOCOL_ASSET)) {
+            else if (url.startsWith(iOSUtil.PROTOCOL_ASSET)) {
 
                 WebViewController webViewController = WebViewController.alloc().init();
                 webViewController.setURL(url);
