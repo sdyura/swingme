@@ -43,7 +43,7 @@ public class iOSProvisioning {
     }
 
     public static byte[] getEmbeddedMobileprovisionPListData() throws IOException {
-        String mobileprovision = NSBundle.mainBundle().pathForResourceOfType("embedded", "mobileprovision");
+        String mobileprovision = iOSUtil.MAIN_BUNDLE.pathForResourceOfType("embedded", "mobileprovision");
 
         if (mobileprovision != null) {
             ASN1InputStream in = new ASN1InputStream(new FileInputStream(mobileprovision));

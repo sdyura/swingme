@@ -22,6 +22,8 @@ public class iOSUtil {
 
     public static final NSOperationQueue MAIN_QUEUE = NSOperationQueue.mainQueue();
 
+    public static final NSBundle MAIN_BUNDLE = NSBundle.mainBundle();
+
     /**
      *  Convert a Java [Map] to [NSDictionary].
      */
@@ -174,15 +176,13 @@ public class iOSUtil {
             String ext = url.substring(dot + 1);
             String name = url.substring(slash + 1, dot);
 
-            // TODO maybe all the calls to mainBundle() is breaking the weak ref issue
-            NSBundle mainBundle = NSBundle.mainBundle();
             NSURL nsUrl;
 
             if (slash > PROTOCOL_ASSET.length()) {
                 String path = url.substring(PROTOCOL_ASSET.length(), slash);
-                nsUrl = mainBundle.URLForResourceWithExtensionSubdirectory(name, ext, path);
+                nsUrl = iOSUtil.MAIN_BUNDLE.URLForResourceWithExtensionSubdirectory(name, ext, path);
             } else {
-                nsUrl = mainBundle.URLForResourceWithExtension(name, ext);
+                nsUrl = iOSUtil.MAIN_BUNDLE.URLForResourceWithExtension(name, ext);
             }
 
             if (nsUrl == null) {

@@ -346,8 +346,7 @@ public abstract class MIDlet {
     }
 
     public String getAppProperty(String key) {
-        NSBundle mainBundle = NSBundle.mainBundle();
-        return (String)mainBundle.objectForInfoDictionaryKey(key);
+        return (String)iOSUtil.MAIN_BUNDLE.objectForInfoDictionaryKey(key);
     }
 
     /**

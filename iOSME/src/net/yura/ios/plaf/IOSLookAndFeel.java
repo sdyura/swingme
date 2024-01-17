@@ -1,5 +1,6 @@
 package net.yura.ios.plaf;
 
+import net.yura.ios.iOSUtil;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
@@ -107,7 +108,7 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         NSBundle bundle = NSBundle.bundleForClass(org.moe.natj.objc.Class.fromJavaClass(UIButton.class));
         // bundle.preferredLocalizations(); // "English" on old devices and "en" on new devices
 
-        if (NSBundle.mainBundle().localizations().size() <= 1) {
+        if (iOSUtil.MAIN_BUNDLE.localizations().size() <= 1) {
             // for this to work, you need to create a folder xx.lproj for each locale in the project and add a empty Localizable.strings
             System.out.println("WARN SwingME L&F iOS localized text only works if you add a xx.lproj with a empty Localizable.strings for each language");
         }

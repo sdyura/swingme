@@ -19,7 +19,7 @@ public class BundleConnection implements FileConnection {
     private File path;
 
     public BundleConnection(String path) throws IOException {
-        String main = NSBundle.mainBundle().resourcePath();
+        String main = iOSUtil.MAIN_BUNDLE.resourcePath();
         this.path = new File(main + "/" + path);
     }
 

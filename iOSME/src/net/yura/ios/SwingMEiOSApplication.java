@@ -77,8 +77,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         NativeTextEntry.init();
         ScrollToTopGestureRecognizer.init(vc);
 
-        NSBundle mainBundle = NSBundle.mainBundle();
-        String mainClass = (String)mainBundle.objectForInfoDictionaryKey("SwingME.Main.Class");
+        String mainClass = (String)iOSUtil.MAIN_BUNDLE.objectForInfoDictionaryKey("SwingME.Main.Class");
         if (mainClass == null) {
             throw new IllegalStateException("'SwingME.Main.Class' not set in app 'info.plist'");
         }
@@ -101,9 +100,8 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String cachesDirectory = (String)tmpData.objectAtIndex(0);
         System.setProperty("java.io.tmpdir", cachesDirectory);
 
-        NSBundle mainBundle = NSBundle.mainBundle();
-        String versionName = (String)mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString");
-        String versionCode = (String)mainBundle.objectForInfoDictionaryKey("CFBundleVersion");
+        String versionName = (String)iOSUtil.MAIN_BUNDLE.objectForInfoDictionaryKey("CFBundleShortVersionString");
+        String versionCode = (String)iOSUtil.MAIN_BUNDLE.objectForInfoDictionaryKey("CFBundleVersion");
         System.setProperty("versionName", versionName);
         System.setProperty("versionCode", versionCode);
 
@@ -137,7 +135,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             System.setProperty("shouldDifferentiateWithoutColor", String.valueOf(UIKit.UIAccessibilityShouldDifferentiateWithoutColor()));
         }
 
-        System.setProperty("appStoreReceiptURL", String.valueOf(NSBundle.mainBundle().appStoreReceiptURL()));
+        System.setProperty("appStoreReceiptURL", String.valueOf(iOSUtil.MAIN_BUNDLE.appStoreReceiptURL()));
 
         String osVersion = processInfo.operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
@@ -152,7 +150,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         System.setProperty("display.scale", String.valueOf(UIScreen.mainScreen().scale()));
 
-        System.out.println("Running app from " + mainBundle.resourcePath());
+        System.out.println("Running app from " + iOSUtil.MAIN_BUNDLE.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
         System.out.println("App temp folder " + System.getProperty("java.io.tmpdir"));
 
