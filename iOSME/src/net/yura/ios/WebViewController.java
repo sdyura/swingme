@@ -85,7 +85,7 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
         if (file.toLowerCase().endsWith(".txt")) {
             // we want to load text as UTF-8, as by default iOS seems to use some other encoding
             NSData data = NSData.dataWithContentsOfURL(htmlFileUrl);
-            myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", mainBundle.resourceURL());
+            myWebView.loadDataMIMETypeCharacterEncodingNameBaseURL(data, "text/plain", "UTF-8", iOSUtil.MAIN_BUNDLE.resourceURL());
             setTitle(file.substring(0, file.lastIndexOf('.')));
         }
         else {
