@@ -65,8 +65,13 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 		
 		if(clip == null){
                         getAudioInputStream();
-			
-			clip = (Clip) AudioSystem.getLine(info);
+                        
+                        try {
+                            clip = (Clip) AudioSystem.getLine(info);
+                        }
+                        catch (Exception ex) {
+                            clip = AudioSystem.getClip();
+                        }
 			clip.open(audioInputStream);
 			clip.addLineListener(this);
 
