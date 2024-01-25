@@ -15,7 +15,7 @@ public class Manager {
      * Tone sequences: audio/x-tone-seq
      */
     public static Player createPlayer(java.io.InputStream ins, String type) throws IOException, MediaException {
-        throw new MediaException("unsupported");
+        return new AudioPlayer(ins, type);
     }
 
     public static Player createPlayer(String locator) throws IOException, MediaException {

@@ -4,9 +4,13 @@ import net.yura.ios.iOSUtil;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.IOException;
+import java.io.InputStream;
 import apple.avfaudio.AVAudioPlayer;
+import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
+import apple.uniformtypeidentifiers.UTType;
+import libcore.io.Streams;
 
 class AudioPlayer implements Player {
 
@@ -16,22 +20,28 @@ class AudioPlayer implements Player {
 
     private final static double SECONDS_MICROSECOND = 1_000_000D;
 
-    public AudioPlayer(String locator) throws IOException {
+    public AudioPlayer(InputStream ins, String mimeType) throws IOException, MediaException {
 
-        NSURL nsUrl = iOSUtil.toNSURL(locator);
+        UTType type = UTType.typeWithMIMEType(mimeType);
+        if (type == null) {
+            throw new MediaException("unknown media type: " + mimeType);
+        }
 
-        //if its a connection from the bundle, we can work out the url and just pass that to the audio system
-        //if (ins instanceof FileInputStream) {
-        //    FileInputStream in = (FileInputStream) ins;
-        //}
-        //byte[] bytes = Streams.readFully(ins);
-        //NSData data = iOSUtil.toNSData(bytes, 0, bytes.length);
-        //player = AVAudioPlayer.alloc().initWithDataError(data, outError);
+        byte[] bytes = Streams.readFully(ins);
+        NSData data = iOSUtil.toNSData(bytes, 0, bytes.length);
 
         Ptr<NSError> outError = PtrFactory.newObjectReference(NSError.class);
+        player = AVAudioPlayer.alloc().initWithDataFileTypeHintError(data, type.identifier(), outError);
+        if (outError.get() != null) {
+            throw new IOException("AVAudioPlayer Error: " + outError.get());
+        }
+    }
 
+    public AudioPlayer(String locator) throws IOException {
+        NSURL nsUrl = iOSUtil.toNSURL(locator);
+
+        Ptr<NSError> outError = PtrFactory.newObjectReference(NSError.class);
         player = AVAudioPlayer.alloc().initWithContentsOfURLError(nsUrl, outError);
-
         if (outError.get() != null) {
             throw new IOException("AVAudioPlayer Error: " + outError.get());
         }
