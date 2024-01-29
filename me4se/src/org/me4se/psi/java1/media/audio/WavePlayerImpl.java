@@ -57,22 +57,32 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 		//	System.out.println("Audio clip duration: "+duration/1000+" ms");
 		}
 	}
-	
 
-	
+
+
 	public void startImpl() throws Exception {
 		System.out.println("Start called for clip: "+clip);
-		
+
 		if(clip == null){
                         getAudioInputStream();
-                        
+
                         try {
                             clip = (Clip) AudioSystem.getLine(info);
+                            clip.open(audioInputStream);
                         }
                         catch (Exception ex) {
                             clip = AudioSystem.getClip();
+                            try {
+                                clip.open(audioInputStream);
+                            }
+                            catch (Exception ex2) {
+                                // for some reason jlayer mp3 does not play with default setting, but these work
+                                final int ch = audioFormat.getChannels();
+                                final float rate = audioFormat.getSampleRate();
+                                clip.open(AudioSystem.getAudioInputStream(new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, rate, 16, ch, ch * 2, rate, false), audioInputStream));
+                            }
                         }
-			clip.open(audioInputStream);
+
 			clip.addLineListener(this);
 
 			if(desiredTime != -1){
