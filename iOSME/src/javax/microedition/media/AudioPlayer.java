@@ -49,6 +49,7 @@ class AudioPlayer implements Player {
 
     @Override
     public Control getControl(String controlType) {
+        // TODO control things like volume
         return null;
     }
 
@@ -59,7 +60,8 @@ class AudioPlayer implements Player {
 
     @Override
     public void addPlayerListener(PlayerListener playerListener) {
-
+        // TODO
+        //player.setDelegate(new AVAudioPlayerDelegate() {...});
     }
 
     @Override
@@ -74,6 +76,8 @@ class AudioPlayer implements Player {
 
     @Override
     public String getContentType() {
+        //player.format();
+        //player.url();
         return null; // TODO
     }
 
@@ -87,14 +91,18 @@ class AudioPlayer implements Player {
         return (long) (player.currentTime() * SECONDS_MICROSECOND);
     }
 
+    /**
+     * UNREALIZED -> REALIZED -> PREFETCHED -> STARTED
+     */
     @Override
     public int getState() {
-        return player.isPlaying() ? STARTED : UNREALIZED;
+        return player.isPlaying() ? STARTED : REALIZED;
     }
 
     @Override
     public void prefetch() throws MediaException {
         // not needed
+        //player.prepareToPlay();
     }
 
     @Override

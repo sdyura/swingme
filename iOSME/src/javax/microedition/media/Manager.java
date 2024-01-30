@@ -30,16 +30,12 @@ public class Manager {
         else if (TONE_DEVICE_LOCATOR.equals(locator)) {
             player = new TonePlayer();
         }
+        else if (locator.startsWith("file://")) {
+            player = new AudioPlayer(locator);
+        }
         else {
-            // if its "file://path/to/file.au"
             // TODO or "http://abc.wav"
-
-            if (locator.endsWith(".au")) {
-                player = new AudioPlayer(locator);
-            }
-            else {
-                throw new MediaException("unsupported format: " + locator);
-            }
+            throw new MediaException("unsupported format: " + locator);
         }
 
         return player;
