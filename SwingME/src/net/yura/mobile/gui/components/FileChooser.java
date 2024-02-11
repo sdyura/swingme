@@ -1027,9 +1027,9 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
             if (img != null) {
                 img.paintIcon(this, g, (width - img.getIconWidth()) / 2, (height - img.getIconHeight()) / 2);
             }
-            else if (dir) {
+            else {
                 g.setFont(font);
-                String folderIcon = "\uD83D\uDCC1";
+                String folderIcon = dir ? "\uD83D\uDCC1" : "\uD83D\uDCC4";
                 g.drawString(folderIcon, (width - font.getWidth(folderIcon)) / 2, (height - font.getHeight()) / 2);
             }
         }
