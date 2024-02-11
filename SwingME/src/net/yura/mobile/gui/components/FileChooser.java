@@ -31,6 +31,7 @@ import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.celleditor.TableCellEditor;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
 import net.yura.mobile.gui.layout.BorderLayout;
+import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.logging.Logger;
@@ -180,8 +181,8 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
     private void calcThumbSize(int w,int h) {
         if (gridView.isSelected()) {
-            thumbSize = ( (h > w) ? w : h )/10 + 30;
-            fileTable.setRowHeight( thumbSize + 5 ); // some padding
+            thumbSize = ( (h > w) ? w : h )/10 + XULLoader.adjustSizeToDensity(30);
+            fileTable.setRowHeight( thumbSize + XULLoader.adjustSizeToDensity(5) ); // some padding
         }
         else {
             int extraPadding = 6; // some padding
@@ -791,14 +792,14 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
             return i>=s?s-1:i;
         }
 
-public void fireActionPerformed() {
-    if (editingRow>=0 && editingColumn>=0) {
-        editCellAt(editingRow, editingColumn);
-        if (editorComp instanceof Button) {
-            ((Button)editorComp).fireActionPerformed();
+        public void fireActionPerformed() {
+            if (editingRow>=0 && editingColumn>=0) {
+                editCellAt(editingRow, editingColumn);
+                if (editorComp instanceof Button) {
+                    ((Button)editorComp).fireActionPerformed();
+                }
+            }
         }
-    }
-}
 
 
     //,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,ø¤º°``°º¤ø,¸¸,
@@ -879,8 +880,6 @@ public void fireActionPerformed() {
         public void clearSelection() {
             selected = null;
         }
-        
-        
     }
 
     class SelectableFile {
@@ -1000,9 +999,7 @@ public void fireActionPerformed() {
             g.setColor( getForeground() );
 
             if (gridView.isSelected()) {
-                if (img != null) {
-                    img.paintIcon(this, g, (width - img.getIconWidth()) / 2, (height - img.getIconHeight()) / 2);
-                }
+                paintIcon(g, dir, img, width, height);
                 if (dir) {
                     g.setFont(font);
                     int length = font.getWidth(name);
@@ -1013,22 +1010,27 @@ public void fireActionPerformed() {
                         int offset = TextComponent.searchStringCharOffset(name, font, width -(padding*2) -font.getWidth(Label.extension));
                         g.drawString(name.substring(0, offset) + Label.extension, padding, height - font.getHeight());
                     }
-
                 }
             }
             else {
-                if (img != null) {
-                    img.paintIcon(this, g, (thumbSize - img.getIconWidth()) / 2, (height - img.getIconHeight()) / 2);
-                }
-                else {
-                    // thumbSize = 0;
-                }
+                paintIcon(g, dir, img, thumbSize, height);
                 g.setFont(font);
                 g.drawString(name, thumbSize, (height - font.getHeight()) / 2);
             }
             if (multiSelect && !dir) {
                 // render the checkbox
                 super.paintComponent(g);
+            }
+        }
+
+        private void paintIcon(Graphics2D g, boolean dir, Icon img, int width, int height) {
+            if (img != null) {
+                img.paintIcon(this, g, (width - img.getIconWidth()) / 2, (height - img.getIconHeight()) / 2);
+            }
+            else if (dir) {
+                g.setFont(font);
+                String folderIcon = "\uD83D\uDCC1";
+                g.drawString(folderIcon, (width - font.getWidth(folderIcon)) / 2, (height - font.getHeight()) / 2);
             }
         }
 
