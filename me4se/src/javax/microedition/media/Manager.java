@@ -90,7 +90,15 @@ public final class Manager {
             		className = "media.audio.MidiPlayerImpl";
             	}
             	else if(ct.startsWith("audio")){
+                    // there is a error when using the standard wave player on java 1.5 with long mp3 files
+                    // "Failed to allocate clip data: Requested buffer too large."
+                    // so we will try and use a direct JLayer player, on java 1.6 this error does not happen
+                    if (ct.equals("audio/mpeg") && "1.5".equals(System.getProperty("java.specification.version"))) {
+                        className = "media.audio.JLayerPlayerImpl";
+                    }
+                    else {
             		className = "media.audio.WavePlayerImpl";
+                    }
             	}
             	else if(ct.startsWith("video")){
             		className = "media.video.VideoPlayerImpl";

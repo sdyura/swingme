@@ -71,4 +71,9 @@ public abstract class DataSource implements Controllable {
      * @API MMAPI-1.0
      */ 
     public abstract Control getControl(String s);
+
+    // for debugging only
+    public String toString() {
+        return "DataSource=" + sourceLocator;
+    }
 }
