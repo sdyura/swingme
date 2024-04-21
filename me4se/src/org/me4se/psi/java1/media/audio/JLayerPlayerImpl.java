@@ -1,20 +1,29 @@
 package org.me4se.psi.java1.media.audio;
 
+import java.io.BufferedInputStream;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.microedition.media.PlayerListener;
 import javazoom.jl.player.advanced.AdvancedPlayer;
 import javazoom.jl.player.advanced.PlaybackListener;
 import org.me4se.impl.BasicMMPlayer;
 
-public class JLayerPlayerImpl extends BasicMMPlayer implements Runnable {
+/**
+ * This class is only needed for playing LARGE mp3 files on java 1.5
+ * all other versions of java are able to play mp3 files directly with WavePlayerImpl
+ * @see WavePlayerImpl
+ */
+public class JLayerPlayerImpl extends BasicMMPlayer {
 
     private static Logger logger = Logger.getLogger(JLayerPlayerImpl.class.getName());
-    
-    private AdvancedPlayer player;
-    private Thread playThread;
-    
+
+    private final AtomicReference player = new AtomicReference();
+
     public JLayerPlayerImpl() {
-        super(true);
+        super(false);
     }
 
     public void realizeImpl() throws Exception {
@@ -26,51 +35,78 @@ public class JLayerPlayerImpl extends BasicMMPlayer implements Runnable {
     }
 
     public void startImpl() throws Exception {
-        logger.info("startImpl " + this);
-
-        playThread = new Thread(this, toString());
-        playThread.start();
+        player.set(new Player());
     }
 
     public void stopImpl() throws Exception {
-        logger.info("stopImpl " + this);
-
-        playThread.interrupt(); // on its own, this does nothing
-        playThread = null;
-        
-        player.stop(); // once we stop it, we cant reuse it, so just set it to null
-        player = null;
+        ((Player)player.get()).stop();
     }
 
-    public void deallocateImpl(){
+    public void deallocateImpl() {
      //   System.out.println("BasicMMPlayer.deallocateImpl()");
     }
     
-    public void closeImpl(){
+    public void closeImpl() {
         // stop already calls close
         //player.close();
     }
-
-    public void run() {
-        logger.info("run " + loopCount + " " + this);
-        try {
-            for (int c = 0; c != loopCount && !Thread.interrupted(); c++) {
-                logger.info("play " + c + " " + this);
-                
-                // player = new Player(fis);
-                player = new AdvancedPlayer(dataSource.getInputStream());
-                player.setPlayBackListener(new PlaybackListener() {});
-
-                player.play();
-            }
-        }
-        catch (Exception ex) {
-            logger.log(Level.WARNING, "Error! " + this, ex);
-        }
-        logger.info("end " + this);
-    }
     
-    public String toString() {
-        return "JLayerPlayerImpl-" + String.valueOf(dataSource);
+    private class Player extends PlaybackListener implements Runnable {
+        
+        private volatile AdvancedPlayer currentJLayerPlayer;
+        
+        public Player() {
+            new Thread(this, "JLayerPlayer-" + String.valueOf(dataSource)).start();
+        }
+        
+        public void stop() {
+            //playThread.interrupt(); // this does not work
+            player.compareAndSet(this, null);
+            AdvancedPlayer player = currentJLayerPlayer;
+            if (player != null) player.close(); // stop() is the same as close, but also fires PlaybackListener
+        }
+        
+        public boolean isRunning() {
+            return player.get() == this;
+        }
+        
+        public void run() {
+            startListenerNotification(PlayerListener.STARTED, null);
+            try {
+                for (int c = 0; c != loopCount && isRunning(); c++) {
+
+                    // player = new Player(fis);
+                    currentJLayerPlayer = new AdvancedPlayer(getInputStream());
+                    //currentJLayerPlayer.setPlayBackListener(this);
+
+                    if (!isRunning()) {
+                        currentJLayerPlayer.close();
+                        currentJLayerPlayer = null;
+                        break;
+                    }
+
+                    currentJLayerPlayer.play(); // thread goes into player
+                    currentJLayerPlayer = null;
+                }
+            }
+            catch (Exception ex) {
+                logger.log(Level.WARNING, "Error in " + Thread.currentThread(), ex);
+            }
+            player.compareAndSet(this, null);
+            startListenerNotification(PlayerListener.STOPPED, null);
+        }
+        
+        private InputStream getInputStream() {
+            try {
+                String url = dataSource.getLocator();
+                if (url != null) {
+                    return new BufferedInputStream(new URL(url).openStream());
+                }
+            }
+            catch (Exception ex) {
+                logger.log(Level.INFO, "failed to get InputStream from url", ex);
+            }
+            return dataSource.getInputStream();
+        }
     }
 }
