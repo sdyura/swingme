@@ -3,6 +3,8 @@ package org.me4se.psi.java1.media.audio;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -20,6 +22,8 @@ public class JLayerPlayerImpl extends BasicMMPlayer {
 
     private static Logger logger = Logger.getLogger(JLayerPlayerImpl.class.getName());
 
+    private static ExecutorService executorService = Executors.newSingleThreadExecutor();
+    
     private final AtomicReference player = new AtomicReference();
 
     public JLayerPlayerImpl() {
@@ -62,10 +66,19 @@ public class JLayerPlayerImpl extends BasicMMPlayer {
         public void stop() {
             //playThread.interrupt(); // this does not work
             player.compareAndSet(this, null);
-            AdvancedPlayer player = currentJLayerPlayer;
-            if (player != null) player.close(); // stop() is the same as close, but also fires PlaybackListener
+            final AdvancedPlayer player = currentJLayerPlayer;
+            if (player != null) {
+                // we need to only do close from own thread as
+                // there are many locks in the sound framework
+                // and we dont want to lock the AWT Event thread
+                executorService.submit(new Runnable() {
+                    public void run() {
+                        player.close(); // stop() is the same as close, but also fires PlaybackListener
+                    }
+                });
+            }
         }
-        
+
         public boolean isRunning() {
             return player.get() == this;
         }
