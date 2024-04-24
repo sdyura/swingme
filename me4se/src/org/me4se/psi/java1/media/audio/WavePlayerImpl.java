@@ -10,6 +10,7 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.DataLine;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineListener;
+import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import org.me4se.impl.BasicMMPlayer;
 
@@ -77,7 +78,19 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             float rate = audioFormat.getSampleRate();
                             AudioFormat af = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, rate, 16, ch, ch * 2, rate, false);
                             if (AudioSystem.isConversionSupported(af, audioFormat)) {
-                                clip.open(AudioSystem.getAudioInputStream(af, audioInputStream));
+                                try {
+                                    clip.open(AudioSystem.getAudioInputStream(af, audioInputStream));
+                                }
+                                catch (LineUnavailableException ex) {
+                                    // as we have already tried to play the audio stream, its messed up,
+                                    // so we need to reset it and try again
+                                    audioInputStream = null;
+                                    getAudioInputStream();
+                                    // make it shorter and try again
+                                    AudioInputStream output = AudioSystem.getAudioInputStream(af, audioInputStream);
+                                    output = new AudioInputStream(output, af, 1000000);
+                                    clip.open(output);
+                                }
                             }
                             else {
                                 LOGGER.info("WARN: standard open and conversion failed, trying fallback for " + dataSource.getLocator());
