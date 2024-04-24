@@ -1,6 +1,8 @@
 package org.me4se.psi.java1.media.audio;
 
 import java.net.URL;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.logging.Logger;
 import javax.microedition.media.PlayerListener;
 import javax.sound.sampled.AudioFormat;
@@ -17,6 +19,8 @@ import org.me4se.impl.BasicMMPlayer;
 public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
         private static final Logger LOGGER = Logger.getLogger(WavePlayerImpl.class.getName());
+        
+        private static final Set clipTooLong = new HashSet();
     
 	public WavePlayerImpl() {
 		super(false);
@@ -57,6 +61,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
 	public void startImpl() throws Exception {
 		LOGGER.fine("Start called for clip: "+clip);
+                String filename = dataSource.getLocator();
 
 		if(clip == null){
                         getAudioInputStream();
@@ -79,9 +84,17 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             AudioFormat af = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, rate, 16, ch, ch * 2, rate, false);
                             if (AudioSystem.isConversionSupported(af, audioFormat)) {
                                 try {
-                                    clip.open(AudioSystem.getAudioInputStream(af, audioInputStream));
+                                    AudioInputStream output = AudioSystem.getAudioInputStream(af, audioInputStream);
+                                    if (clipTooLong.contains(filename)) {
+                                        output = new AudioInputStream(output, af, 1000000);
+                                    }
+                                    clip.open(output);
                                 }
                                 catch (LineUnavailableException ex) {
+                                    LOGGER.info("CLIP TOO LONG, TRYING SHORTER CLIP " + filename + " " + ex);
+                                    if (filename != null) {
+                                        clipTooLong.add(filename);
+                                    }
                                     // as we have already tried to play the audio stream, its messed up,
                                     // so we need to reset it and try again
                                     audioInputStream = null;
