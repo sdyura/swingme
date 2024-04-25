@@ -84,11 +84,11 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             AudioFormat af = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, rate, 16, ch, ch * 2, rate, false);
                             if (AudioSystem.isConversionSupported(af, audioFormat)) {
                                 try {
-                                    AudioInputStream output = AudioSystem.getAudioInputStream(af, audioInputStream);
+                                    audioInputStream = AudioSystem.getAudioInputStream(af, audioInputStream);
                                     if (clipTooLong.contains(filename)) {
-                                        output = new AudioInputStream(output, af, 1000000);
+                                        audioInputStream = new AudioInputStream(audioInputStream, af, 1000000);
                                     }
-                                    clip.open(output);
+                                    clip.open(audioInputStream);
                                 }
                                 catch (LineUnavailableException ex) {
                                     LOGGER.info("CLIP TOO LONG, TRYING SHORTER CLIP " + filename + " " + ex);
@@ -97,12 +97,13 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                     }
                                     // as we have already tried to play the audio stream, its messed up,
                                     // so we need to reset it and try again
+                                    audioInputStream.close();
                                     audioInputStream = null;
                                     getAudioInputStream();
                                     // make it shorter and try again
-                                    AudioInputStream output = AudioSystem.getAudioInputStream(af, audioInputStream);
-                                    output = new AudioInputStream(output, af, 1000000);
-                                    clip.open(output);
+                                    audioInputStream = AudioSystem.getAudioInputStream(af, audioInputStream);
+                                    audioInputStream = new AudioInputStream(audioInputStream, af, 1000000);
+                                    clip.open(audioInputStream);
                                 }
                             }
                             else {
