@@ -142,7 +142,8 @@ public final class Manager {
                 
             if (locator.startsWith(Connector.PROTOCOL_ASSET)) {
                 String filePath = locator.substring( Connector.PROTOCOL_ASSET.length() );
-                locator = new File(".").getCanonicalFile().toURI() + filePath;
+                // we use 'user.dir' as this allows the current dir to be updated by the app
+                locator = new File(System.getProperty("user.dir")).toURI() + filePath;
             }
                 
         return createPlayer(new BasicMMDataSource(locator));
