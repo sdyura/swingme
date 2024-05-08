@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.Logger;
 import javax.microedition.media.PlayerListener;
+import javax.microedition.midlet.ApplicationManager;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -159,6 +160,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 				if(state == STARTED){
 					state = PREFETCHED;
 				}
+                                ApplicationManager.getInstance().activePlayers.removeElement(this);
 				notifyListeners(PlayerListener.STOPPED, null);
 				if(clip != null){
 					clip.close();
