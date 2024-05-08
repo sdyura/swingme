@@ -20,7 +20,8 @@ import org.me4se.impl.BasicMMPlayer;
 public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
         private static final Logger LOGGER = Logger.getLogger(WavePlayerImpl.class.getName());
-        
+
+        private static boolean useDefaultMixer;
         private static final Set clipTooLong = new HashSet();
     
 	public WavePlayerImpl() {
@@ -64,14 +65,21 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 		LOGGER.fine("Start called for clip: "+clip);
                 String filename = dataSource.getLocator();
 
-		if(clip == null){
+		if (clip == null) {
                         getAudioInputStream();
 
                         if (AudioSystem.isLineSupported(info)) {
                             clip = (Clip) AudioSystem.getLine(info);
                         }
                         else {
-                            clip = AudioSystem.getClip();
+                            clip = useDefaultMixer ? AudioSystem.getClip(null) : AudioSystem.getClip();
+                            // on Linux java 1.8 PulseAudioClip is nasty and does not work, 
+                            // does not allow loading audiostream with unknown length,
+                            // and has deadlocks when playing more then one song at the same time
+                            if (!useDefaultMixer && "org.classpath.icedtea.pulseaudio.PulseAudioClip".equals(clip.getClass().getName())) {
+                                useDefaultMixer = true;
+                                clip = AudioSystem.getClip(null);
+                            }
                         }
 
                         if (AudioSystem.isLineSupported(new DataLine.Info(SourceDataLine.class, audioInputStream.getFormat(), AudioSystem.NOT_SPECIFIED))) {
