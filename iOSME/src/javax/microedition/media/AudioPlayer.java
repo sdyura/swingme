@@ -128,7 +128,10 @@ class AudioPlayer implements Player {
 
     @Override
     public void start() throws MediaException {
-        player.play();
+        boolean success = player.play();
+        if (!success) {
+            System.out.println("unable to start playback! " + this);
+        }
     }
 
     @Override
