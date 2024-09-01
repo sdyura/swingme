@@ -6,6 +6,7 @@ import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import apple.avfaudio.AVAudioPlayer;
+import apple.avfaudio.AVAudioSession;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
@@ -13,6 +14,8 @@ import apple.uniformtypeidentifiers.UTType;
 import libcore.io.Streams;
 
 class AudioPlayer implements Player {
+
+    private static final AVAudioSession audioSession = AVAudioSession.sharedInstance();
 
     //AVPlayer player works equally well with local and remote media files
     //AVAudioPlayer Apple recommends that you use this class for audio playback unless you are playing audio captured from a network stream
@@ -128,6 +131,13 @@ class AudioPlayer implements Player {
 
     @Override
     public void start() throws MediaException {
+
+        //boolean isOtherAudioPlaying = AVAudioSession.sharedInstance().isOtherAudioPlaying();
+        // if user is watching video or playing music, then do not play sound
+        if (audioSession.secondaryAudioShouldBeSilencedHint()) {
+            return;
+        }
+
         boolean success = player.play();
         if (!success) {
             System.out.println("unable to start playback! " + this);
