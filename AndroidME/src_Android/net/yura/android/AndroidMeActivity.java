@@ -1,7 +1,6 @@
 package net.yura.android;
 
-import java.util.Vector;
-
+import java.util.List;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
@@ -57,7 +56,7 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     protected void onSingleCreate() {
         showWaitingView();
 
-        Vector<String[]> jadMidlets = AndroidMeApp.getJadMidlets();
+        List<String[]> jadMidlets = AndroidMeApp.getJadMidlets();
 
         if (jadMidlets.size() == 1) {
             startMIDlet();
@@ -68,7 +67,7 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
 
             String[] listValues = new String[jadMidlets.size()];
             for (int i = 0; i < jadMidlets.size(); i++) {
-                listValues[i] = jadMidlets.elementAt(i)[0];
+                listValues[i] = jadMidlets.get(i)[0];
             }
 
             listView.setAdapter(new ArrayAdapter<String>(AndroidMeActivity.this, android.R.layout.simple_list_item_1, listValues));
@@ -352,8 +351,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     //Override
     public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
         if (position >= 0) {
-            Vector<String[]> jadMidlets = AndroidMeApp.getJadMidlets();
-            String midletClassName = jadMidlets.elementAt(position)[2];
+            List<String[]> jadMidlets = AndroidMeApp.getJadMidlets();
+            String midletClassName = jadMidlets.get(position)[2];
 
             startMIDlet(midletClassName);
         }

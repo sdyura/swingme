@@ -23,6 +23,7 @@ import android.webkit.WebView;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
@@ -66,12 +67,12 @@ public class AndroidMeApp extends Application {
         }
     }
 
-    public static Vector<String[]> getJadMidlets() {
+    public static List<String[]> getJadMidlets() {
         return instance.jadMidlets;
     }
 
     private MIDlet midlet;
-    private Vector<String[]> jadMidlets;
+    private List<String[]> jadMidlets;
     private Thread eventThread;
     private final Object lock = new Object();
     private Handler handler;
@@ -97,9 +98,9 @@ public class AndroidMeApp extends Application {
             setSystemProperties();
             loadJadFile();
 
-            Vector<String[]> jadMidlets = getJadMidlets();
+            List<String[]> jadMidlets = getJadMidlets();
             if (jadMidlets.size() == 1) {
-                String midletClassName = jadMidlets.elementAt(0)[2];
+                String midletClassName = jadMidlets.get(0)[2];
                 createMIDlet(midletClassName);
             }
         }
@@ -500,6 +501,20 @@ public class AndroidMeApp extends Application {
         Properties properties = new Properties();
         MIDlet.DEFAULT_APPLICATION_PROPERTIES = properties;
 
+        try {
+            ApplicationInfo ai = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
+            String mainClass = ai.metaData.getString("SwingME.Main.Class");
+            if (mainClass != null) {
+                jadMidlets = Collections.singletonList(new String[] {null, null, mainClass});
+                for (String key : ai.metaData.keySet()) {
+                    properties.put(key, ai.metaData.get(key));
+                }
+                return;
+            }
+        } catch (Exception e) {
+            // carry on to other methods
+        }
+
         String[] assetList = getResources().getAssets().list("");
         for (int i = 0; i < assetList.length; i++) {
             //System.out.println("> > >" + assetList[i]);
@@ -534,7 +549,7 @@ public class AndroidMeApp extends Application {
                 String[] midletEntry = {midletName, iconName, className};
                 jadMidlets.add(midletEntry);
             } catch (Throwable e) {
-                Logger.warn(null, e);
+                Logger.warn("unable to decode: " + midletProp, e);
             }
         }
     }
