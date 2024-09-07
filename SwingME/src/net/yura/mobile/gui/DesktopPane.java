@@ -40,6 +40,7 @@ import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.gui.plaf.LookAndFeel;
 import net.yura.mobile.gui.plaf.Style;
+import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.SystemUtil;
 
@@ -357,6 +358,30 @@ public class DesktopPane extends Canvas implements Runnable {
         if (desktop==this) {
             desktop = null;
         }
+    }
+
+    /**
+     * @see javax.swing.UIManager#getSystemLookAndFeelClassName()
+     */
+    public static LookAndFeel getSystemLookAndFeelClassName() {
+        if (Application.getPlatform() == Application.PLATFORM_IOS) {
+            try {
+                return (LookAndFeel) Class.forName("net.yura.ios.plaf.IOSLookAndFeel").newInstance();
+            }
+            catch (Exception e) {
+                Logger.warn("unable to get ios L&F class", e);
+            }
+        }
+        else if (Application.getPlatform() == Application.PLATFORM_ANDROID) {
+            try {
+                return (LookAndFeel) Class.forName("net.yura.android.plaf.AndroidLookAndFeel").newInstance();
+            }
+            catch (Exception e) {
+                Logger.warn("unable to get android L&F class", e);
+            }
+        }
+
+        return new NimbusLookAndFeel();
     }
 
     /**
