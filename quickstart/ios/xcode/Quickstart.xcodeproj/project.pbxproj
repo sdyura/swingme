@@ -306,6 +306,7 @@
 				COPY_PHASE_STRIP = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"${MOE_FRAMEWORK_PATH}",
@@ -326,7 +327,6 @@
 				SYMROOT = "$(SRCROOT)/../build/moe/xcodebuild/sym";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 			};
 			name = Release;
 		};
@@ -353,6 +353,7 @@
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"${MOE_FRAMEWORK_PATH}",
@@ -380,7 +381,6 @@
 				SDKROOT = iphoneos;
 				SYMROOT = "$(SRCROOT)/../build/moe/xcodebuild/sym";
 				TARGETED_DEVICE_FAMILY = "1,2";
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
 			};
 			name = Debug;
 		};
@@ -414,7 +414,7 @@
 					"${MOE_OTHER_LDFLAGS}",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.moe.samples.Quickstart;
+				PRODUCT_BUNDLE_IDENTIFIER = swingme.quickstart.test;
 				PRODUCT_NAME = "Quickstart-Test";
 				STRIP_STYLE = "non-global";
 			};
@@ -453,7 +453,7 @@
 					"${MOE_OTHER_LDFLAGS}",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.yura.swingme.Quickstart;
+				PRODUCT_BUNDLE_IDENTIFIER = swingme.quickstart;
 				PRODUCT_NAME = Quickstart;
 				STRIP_STYLE = "non-global";
 			};
@@ -492,7 +492,7 @@
 					"${MOE_OTHER_LDFLAGS}",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.yura.swingme.Quickstart;
+				PRODUCT_BUNDLE_IDENTIFIER = swingme.quickstart;
 				PRODUCT_NAME = Quickstart;
 				STRIP_STYLE = "non-global";
 			};
@@ -528,7 +528,7 @@
 					"${MOE_OTHER_LDFLAGS}",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.moe.samples.Quickstart;
+				PRODUCT_BUNDLE_IDENTIFIER = swingme.quickstart.test;
 				PRODUCT_NAME = "Quickstart-Test";
 				STRIP_STYLE = "non-global";
 			};
