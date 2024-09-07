@@ -8,7 +8,6 @@ import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.Label;
 import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import javax.microedition.lcdui.Graphics;
 
 /**
@@ -18,7 +17,7 @@ public class HelloWorld extends Application {
 
     protected void initialize(DesktopPane dp) {
 
-        dp.setLookAndFeel(new NimbusLookAndFeel());
+        dp.setLookAndFeel(DesktopPane.getSystemLookAndFeelClassName());
 
         Frame frame = new Frame("SwingME app");
 
