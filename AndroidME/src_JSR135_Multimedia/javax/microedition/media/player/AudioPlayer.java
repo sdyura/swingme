@@ -3,6 +3,7 @@ package javax.microedition.media.player;
 import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
 import net.yura.android.AndroidMeApp;
+import net.yura.mobile.logging.Logger;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,14 +50,24 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
     }
 
     public static void onPause() {
-        for (MediaPlayer mp : playing) {
-            mp.pause();
+        try {
+            for (MediaPlayer mp : playing) {
+                mp.pause();
+            }
+        }
+        catch (Exception ex) {
+            Logger.warn("unable to pause: " + playing, ex);
         }
     }
 
     public static void onResume() {
-        for (MediaPlayer mp : playing) {
-            mp.start();
+        try {
+            for (MediaPlayer mp : playing) {
+                mp.start();
+            }
+        }
+        catch (Exception ex) {
+            Logger.warn("unable to resume: " + playing, ex);
         }
     }
 
