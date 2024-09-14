@@ -25,7 +25,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
         private static final Set clipTooLong = new HashSet();
     
 	public WavePlayerImpl() {
-		super(false);
+		super(true);
 	}
 	
 	Clip clip;
@@ -63,8 +63,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
 	public void startImpl() throws Exception {
 		LOGGER.fine("Start called for clip: "+clip);
-                String filename = dataSource.getLocator();
-
+                
 		if (clip == null) {
                         getAudioInputStream();
 
@@ -88,6 +87,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             clip.open(audioInputStream);
                         }
                         else {
+                            String filename = dataSource.getLocator();
                             int ch = audioFormat.getChannels();
                             float rate = audioFormat.getSampleRate();
                             AudioFormat af = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, rate, 16, ch, ch * 2, rate, false);
@@ -122,40 +122,47 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             }
                         }
 
+                        // setup manual looping
 			clip.addLineListener(this);
-
-			if(desiredTime != -1){
-				clip.setMicrosecondPosition(desiredTime);
-				desiredTime = 0;
-			}
-			
-			clip.start();
-
-			state = STARTED;
-			startListenerNotification(PlayerListener.STARTED, null);
 		}
+                // automatic looping, but we want to notify listeners on each end, so we do manual looping, line above
+                //clip.loop(loopCount);
+                
+                if(desiredTime != -1){
+                        clip.setMicrosecondPosition(desiredTime);
+                        desiredTime = 0;
+                }
+
+                clip.start();
+
+                //state = STARTED;
+                //startListenerNotification(PlayerListener.STARTED, null);
 	}
 
-	public void stopImpl() throws Exception{
+	public void stopImpl() throws Exception {
+            
 		if(clip != null){
 			desiredTime = clip.getMicrosecondPosition();
 			if(desiredTime >= clip.getMicrosecondLength()){
 				desiredTime = 0;
 			}
-			Clip save = clip;
-			clip = null;
-			
-			save.stop();
-			save.close();
+			clip.stop();
 		}
 	}
+        
+        public void closeImpl() {
+            LOGGER.info("closeImpl: " + clip);
+            clip.close();
+            clip = null;
+            audioInputStream = null;
+        }
 
 	public void update(LineEvent event) {
 		LOGGER.fine("Event: "+event +";  clip: "+clip);
 
 		LineEvent.Type type = event.getType();
 
-		if(type.equals(LineEvent.Type.STOP)){
+		if (type.equals(LineEvent.Type.STOP) && state == STARTED) {
 			if(clip != null && (loopCount > 1 || loopCount == -1)){
 				notifyListeners(PlayerListener.END_OF_MEDIA, null);
 				clip.setMicrosecondPosition(0);
@@ -165,15 +172,15 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 				}
 			}
 			else{
-				if(state == STARTED){
+				//if(state == STARTED){
 					state = PREFETCHED;
-				}
+				//}
                                 ApplicationManager.getInstance().activePlayers.removeElement(this);
-				notifyListeners(PlayerListener.STOPPED, null);
-				if(clip != null){
-					clip.close();
-					clip = null;
-				}
+				notifyListeners(PlayerListener.END_OF_MEDIA, null);
+				//if(clip != null){
+				//	clip.close();
+				//	clip = null;
+				//}
 			}
 			
 		}
