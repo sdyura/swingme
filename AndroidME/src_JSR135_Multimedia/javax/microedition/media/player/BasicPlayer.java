@@ -49,10 +49,10 @@ public abstract class BasicPlayer implements Player {
     public void setLoopCount(int count) throws IllegalArgumentException, IllegalStateException {
         chkClosed(false);
         if (state == STARTED) {
-            throw new IllegalStateException("setLoopCount");
+            throw new IllegalStateException("setLoopCount state == STARTED");
         }
         if (count == 0 || count < -1) {
-            throw new IllegalArgumentException("setLoopCount");
+            throw new IllegalArgumentException("setLoopCount: " + count);
         }
 
 //JP        loopCountSet = count;

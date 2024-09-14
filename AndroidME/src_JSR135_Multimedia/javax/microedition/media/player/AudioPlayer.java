@@ -29,6 +29,14 @@ public class AudioPlayer extends BasicPlayer {
     }
 
     @Override
+    public void setLoopCount(int count) throws IllegalArgumentException, IllegalStateException {
+        super.setLoopCount(count);
+
+        player.setLooping(count == -1);
+        // TODO support looping other numbers
+    }
+
+    @Override
     protected void doRealize() throws MediaException {
 
     }
