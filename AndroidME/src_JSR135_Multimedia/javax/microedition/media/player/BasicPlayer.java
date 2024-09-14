@@ -20,7 +20,8 @@ public abstract class BasicPlayer implements Player {
     abstract protected void doRealize() throws MediaException;
     abstract protected void doPrefetch() throws MediaException;
     abstract protected void doStart() throws MediaException;
-    abstract protected void doStop();
+    abstract protected void doStop() throws MediaException;
+
     abstract protected void doDeallocate();
     abstract protected void doClose();
 
@@ -29,8 +30,6 @@ public abstract class BasicPlayer implements Player {
     abstract protected long doGetDuration();
     abstract protected Control[] doGetControls();
     abstract protected Control doGetControl(String type);
-
-
 
     /**
      * Check to see if the Player is closed.  If the
@@ -101,17 +100,13 @@ public abstract class BasicPlayer implements Player {
         }
     }
 
-    public synchronized void stop() {
+    public synchronized void stop() throws MediaException {
         chkClosed(false);
 
 //JP        loopAfterEOM = false;
 
         if (state >= STARTED) {
-            try {
-                sendPlayerEvent("doStop", null);
-            }
-            catch (Exception e) {
-            }
+            sendPlayerEvent("doStop", null);
 
             state = PREFETCHED;
             sendListenerEvent(PlayerListener.STOPPED, new Long(getMediaTime()));
@@ -124,11 +119,20 @@ public abstract class BasicPlayer implements Player {
 //JP        loopAfterEOM = false;
 
         if (state >= PREFETCHED) {
-            stop();
+            // j2me javadoc: If the Player is STARTED when deallocate is called, deallocate will implicitly call stop on the Player.
+            try {
+                stop();
+            }
+            catch (MediaException ex) {
+                // does not say in docs what is done if this error happens????
+                ex.printStackTrace();
+            }
             try {
                 sendPlayerEvent("doDeallocate", null);
             }
-            catch (MediaException e) {
+            catch (MediaException ex) {
+                // deallocate does not throw a MediaException, so this should never happen
+                ex.printStackTrace();
             }
             state = REALIZED;
         }
@@ -141,6 +145,8 @@ public abstract class BasicPlayer implements Player {
                 sendPlayerEvent("doClose", null);
             }
             catch (MediaException e) {
+                // close does not throw a MediaException, so this should never happen
+                e.printStackTrace();
             }
 
             state = CLOSED;
@@ -208,7 +214,6 @@ public abstract class BasicPlayer implements Player {
 
             AndroidMeApp.getIntance().invokeLater(
                 new Runnable() {
-
                     public void run() {
                         doListenerEvent(evt, evtData);
                     }
@@ -254,22 +259,22 @@ public abstract class BasicPlayer implements Player {
     }
 
     void doPlayerEvent(final String evt, final Object evtData) throws MediaException {
-        if (evt == "doRealize") {
+        if ("doRealize".equals(evt)) {
             doRealize();
         }
-        else if (evt == "doPrefetch") {
+        else if ("doPrefetch".equals(evt)) {
             doPrefetch();
         }
-        else if (evt == "doStart") {
+        else if ("doStart".equals(evt)) {
             doStart();
         }
-        else if (evt == "doStop") {
+        else if ("doStop".equals(evt)) {
             doStop();
         }
-        else if (evt == "doDeallocate") {
+        else if ("doDeallocate".equals(evt)) {
             doDeallocate();
         }
-        else if (evt == "doClose") {
+        else if ("doClose".equals(evt)) {
             doClose();
         }
     }

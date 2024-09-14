@@ -238,7 +238,7 @@ public class CameraPlayer extends BasicPlayer implements VideoControl {
     void doPlayerEvent(String evt, Object evtData) throws MediaException {
         super.doPlayerEvent(evt, evtData);
 
-        if (evt == "doInitDisplayMode") {
+        if ("doInitDisplayMode".equals(evt)) {
             Context context = canvas.getView().getContext();
             preview = new Preview(context);
 
@@ -255,7 +255,7 @@ public class CameraPlayer extends BasicPlayer implements VideoControl {
 
             updateView();
         }
-        else if (evt == "doSetVisible") {
+        else if ("doSetVisible".equals(evt)) {
             boolean flag = (Boolean) evtData;
             if (flag) {
                 canvas.addOverlayView(preview);
@@ -267,7 +267,7 @@ public class CameraPlayer extends BasicPlayer implements VideoControl {
     }
 
     void doListenerEvent(String evt, Object evtData) {
-        if (evt == "updateView") {
+        if ("updateView".equals(evt)) {
             if (preview != null) {
                 if (fullScreen) {
                     preview.layout(0, 0, canvas.getWidth(), canvas.getHeight());

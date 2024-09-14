@@ -4,10 +4,15 @@ import android.content.res.AssetFileDescriptor;
 import android.media.MediaPlayer;
 import net.yura.android.AndroidMeApp;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import javax.microedition.media.Control;
 import javax.microedition.media.MediaException;
+import javax.microedition.media.PlayerListener;
 
-public class AudioPlayer extends BasicPlayer {
+public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletionListener, MediaPlayer.OnErrorListener {
+
+    private static final List<MediaPlayer> playing = new ArrayList<>();
 
     private final MediaPlayer player;
 
@@ -25,6 +30,33 @@ public class AudioPlayer extends BasicPlayer {
             //mediaplayer.setDataSource(context, Uri.parse("android.resource://urpackagename/res/raw/urmp3name");
             //player.setDataSource(locator); // need to ONLY pass the path
             throw new MediaException("can not handle: " + locator);
+        }
+
+        player.setOnCompletionListener(this);
+        player.setOnErrorListener(this);
+    }
+
+    @Override
+    public void onCompletion(MediaPlayer mp) {
+        playing.remove(player);
+        sendListenerEvent(PlayerListener.END_OF_MEDIA, null);
+    }
+
+    @Override
+    public boolean onError(MediaPlayer mp, int what, int extra) {
+        sendListenerEvent(PlayerListener.ERROR, what + " " + extra);
+        return false;
+    }
+
+    public static void onPause() {
+        for (MediaPlayer mp : playing) {
+            mp.pause();
+        }
+    }
+
+    public static void onResume() {
+        for (MediaPlayer mp : playing) {
+            mp.start();
         }
     }
 
@@ -56,21 +88,23 @@ public class AudioPlayer extends BasicPlayer {
     @Override
     protected void doStart() throws MediaException {
         player.start();
+        playing.add(player);
     }
 
     @Override
     protected void doStop() {
         player.stop();
+        playing.remove(player);
     }
 
     @Override
     protected void doDeallocate() {
-        player.release();
+
     }
 
     @Override
     protected void doClose() {
-
+        player.release();
     }
 
     @Override
@@ -101,6 +135,8 @@ public class AudioPlayer extends BasicPlayer {
 
     @Override
     public String getContentType() {
+        // getTrackInfo returns a empty array, so this does not work
+        //return player.getTrackInfo()[0].getFormat().getString(MediaFormat.KEY_MIME);
         return null;
     }
 }

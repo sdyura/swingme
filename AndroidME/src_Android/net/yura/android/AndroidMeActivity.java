@@ -24,6 +24,7 @@ import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
+import javax.microedition.media.player.AudioPlayer;
 
 public class AndroidMeActivity extends Activity implements OnItemClickListener {
 
@@ -119,6 +120,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         if (wl!=null) {
             wl.acquire();
         }
+
+        AudioPlayer.onResume();
     }
 
     @Override
@@ -127,6 +130,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
 
         Logger.info("[AndroidMeActivity] onPause");
         foreground = false;
+
+        AudioPlayer.onPause();
 
         if (wl!=null) {
             try {
