@@ -30,6 +30,7 @@ import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
@@ -42,12 +43,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.imageio.ImageIO;
 import javax.microedition.lcdui.Canvas;
@@ -649,8 +653,33 @@ public class ApplicationManager {
           200));
 
       frame.addWindowListener(new java.awt.event.WindowAdapter() {
+          private Player[] pausedPlayers;
         public void windowClosing(java.awt.event.WindowEvent ev) {
           destroy(true, true); // notify, mayExit, killAll
+        }
+        public void windowDeactivated(WindowEvent e) {
+            //Logger.getLogger(ApplicationManager.class.getName()).info("STOPING " + activePlayers);
+            pausedPlayers = (Player[])activePlayers.toArray(new Player[0]);
+            for (int i = 0; i < pausedPlayers.length; i++) {
+                try {
+                    pausedPlayers[i].stop();
+                } catch (Exception ex) {
+                    Logger.getLogger(ApplicationManager.class.getName()).log(Level.SEVERE, "can not stop", ex);
+                }
+            }
+        }
+        public void windowActivated(WindowEvent e) {
+            //Logger.getLogger(ApplicationManager.class.getName()).info("STARTING " + Arrays.asList(pausedPlayers));
+            if (pausedPlayers != null) {
+                for (int i = 0; i < pausedPlayers.length; i++) {
+                    try {
+                        pausedPlayers[i].start();
+                    } catch (Exception ex) {
+                        Logger.getLogger(ApplicationManager.class.getName()).log(Level.SEVERE, "can not start", ex);
+                    }
+                }
+            }
+            pausedPlayers = null;
         }
       });
 
