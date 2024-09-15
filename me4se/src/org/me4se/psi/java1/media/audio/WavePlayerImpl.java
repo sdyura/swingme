@@ -157,6 +157,12 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
             LOGGER.fine("closeImpl: " + clip);
             clip.close();
             clip = null;
+            try {
+                audioInputStream.close();
+            }
+            catch(Exception ex) {
+                ex.printStackTrace();
+            }
             audioInputStream = null;
         }
 
