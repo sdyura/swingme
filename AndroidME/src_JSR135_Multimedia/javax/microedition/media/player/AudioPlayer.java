@@ -37,6 +37,9 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
         player.setOnErrorListener(this);
     }
 
+    /**
+     * This is called when NOT looped and when we reach the end of the sound
+     */
     @Override
     public void onCompletion(MediaPlayer mp) {
         playing.remove(player);
@@ -103,14 +106,14 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
     }
 
     @Override
-    protected void doStop() {
-        player.stop();
+    protected void doStop() throws MediaException {
+        player.pause();
         playing.remove(player);
     }
 
     @Override
     protected void doDeallocate() {
-
+        player.stop();
     }
 
     @Override

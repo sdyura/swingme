@@ -5,6 +5,10 @@ public interface PlayerListener {
 	static String	DEVICE_AVAILABLE = "deviceAvailable";
 	static String	DEVICE_UNAVAILABLE  = "deviceUnavailable";
 	static String	DURATION_UPDATED = "durationUpdated";
+
+	/**
+	 * When looping: An END_OF_MEDIA event will be posted every time the Player reaches the end of media.
+	 */
 	static String	END_OF_MEDIA = "endOfMedia";
 	static String	ERROR = "error";
 	static String	STARTED = "started";
