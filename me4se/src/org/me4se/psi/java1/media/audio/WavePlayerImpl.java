@@ -128,11 +128,13 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                 // automatic looping, but we want to notify listeners on each end, so we do manual looping, line above
                 //clip.loop(loopCount);
                 
-                if(desiredTime != -1){
+                if (desiredTime != -1) {
                         clip.setMicrosecondPosition(desiredTime);
-                        desiredTime = 0;
                 }
-
+                // then when it just comes to an end naturally,
+                // next time we want to start again at the start
+                desiredTime = 0;
+                
                 clip.start();
 
                 //state = STARTED;
@@ -140,6 +142,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
 
 	public void stopImpl() throws Exception {
+            LOGGER.fine("stopImpl: " + clip);
             
 		if(clip != null){
 			desiredTime = clip.getMicrosecondPosition();
@@ -151,7 +154,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
         
         public void closeImpl() {
-            LOGGER.info("closeImpl: " + clip);
+            LOGGER.fine("closeImpl: " + clip);
             clip.close();
             clip = null;
             audioInputStream = null;
