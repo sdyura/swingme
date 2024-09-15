@@ -119,7 +119,8 @@ public class BasicMMPlayer implements Player, VolumeControl {
             try{
                 stop();
             }
-            catch(MediaException e){
+            catch(MediaException e) {
+                e.printStackTrace();
             }
         }
         deallocateImpl();
@@ -204,12 +205,11 @@ public class BasicMMPlayer implements Player, VolumeControl {
         //System.out.println("MMPlayer stop called");
         if(state == CLOSED) throw new IllegalStateException();
         if(state != STARTED) return;
-        try{
+        try {
         	stopImpl();
         	ApplicationManager.getInstance().activePlayers.removeElement(this);
         }
-        catch(Exception e){
-        	e.printStackTrace();
+        catch (Exception e) {
                 MediaException mx = new MediaException(e.toString());
                 mx.initCause(e);
         	throw mx;
