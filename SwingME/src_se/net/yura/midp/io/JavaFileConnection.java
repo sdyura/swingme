@@ -9,6 +9,7 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.util.Enumeration;
 import java.util.Vector;
 import java.util.regex.Pattern;
@@ -47,13 +48,25 @@ public class JavaFileConnection implements FileConnection {
     }
 
     private static final File getFile(String url) throws IOException {
-        final String URL_FILE_ROOT = "file:///";
-        if (url == null || !url.startsWith(URL_FILE_ROOT)) {
-            throw new IOException("Invalid file url");
+        try {
+            // on android this accepts:
+            // - file:/storage/... (the output of the File.toURI() method)
+            // - file:///storage/...
+            // - file:////storage/...
+            // and so on, but NOT 'file://storage/...'
+            // also this method HATES spaces, so we must replace them
+            return new File(new URI(url.replaceAll(" ", "%20")));
         }
+        catch (Throwable th) {
+            // fallback to old j2me style method
+            final String URL_FILE_ROOT = "file:///";
+            if (url == null || !url.startsWith(URL_FILE_ROOT)) {
+                throw new IOException("Invalid file url: " + url);
+            }
 
-        String filePath = url.substring(URL_FILE_ROOT.length());
-        return new File(filePath);
+            String filePath = url.substring(URL_FILE_ROOT.length());
+            return new File(filePath);
+        }
     }
 
     private File file;
@@ -140,6 +153,10 @@ public class JavaFileConnection implements FileConnection {
         return this.file.getPath();
     }
 
+    /**
+     * WARNING! this outputs in the format file:/storage/...
+     * Not quite the same as J2ME, but so long as we can also load that format, its ok.
+     */
     // Override
     public String getURL() {
         return this.file.toURI().toString();
