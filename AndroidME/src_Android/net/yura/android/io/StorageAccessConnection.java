@@ -23,7 +23,7 @@ import javax.microedition.io.file.FileConnection;
 public class StorageAccessConnection implements FileConnection {
 
     private String uri;
-    private transient Uri documentUri;
+    private Uri documentUri;
 
     public StorageAccessConnection(String uri) {
         setFileConnection(uri);
@@ -32,6 +32,7 @@ public class StorageAccessConnection implements FileConnection {
     @Override
     public void setFileConnection(String fileName) {
         uri = fileName;
+        documentUri = getAndroidDocumentUri();
     }
 
     @Override
@@ -88,9 +89,8 @@ public class StorageAccessConnection implements FileConnection {
 
     @Override
     public String getName() {
-        Uri uri = getAndroidDocumentUri();
-        if (uri != null) {
-            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(uri, null, null, null, null, null);
+        if (documentUri != null) {
+            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(documentUri, null, null, null, null, null);
             try {
                 if (cursor != null && cursor.moveToFirst()) {
                     int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
@@ -102,14 +102,13 @@ public class StorageAccessConnection implements FileConnection {
             }
         }
         // fall back to taking the last segment from the url
-        return this.uri.substring(this.uri.lastIndexOf('/') + 1);
+        return uri.substring(uri.lastIndexOf('/') + 1);
     }
 
     @Override
     public long fileSize() throws IOException {
-        Uri uri = getAndroidDocumentUri();
-        if (uri != null) {
-            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(uri, null, null, null, null, null);
+        if (documentUri != null) {
+            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(documentUri, null, null, null, null, null);
             try {
                 if (cursor != null && cursor.moveToFirst()) {
                     int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
@@ -128,8 +127,7 @@ public class StorageAccessConnection implements FileConnection {
      */
     @Override
     public boolean exists() {
-        Uri uri = getAndroidDocumentUri();
-        return uri != null;
+        return documentUri != null;
     }
 
     /**
@@ -144,12 +142,11 @@ public class StorageAccessConnection implements FileConnection {
      * @see androidx.documentfile.provider.DocumentsContractApi19#queryForString(Context, Uri, String, String)
      */
     private String getMimeType() {
-        Uri self = getAndroidDocumentUri();
-        if (self != null) {
-            final ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
+        if (documentUri != null) {
+            ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
             Cursor c = null;
             try {
-                c = resolver.query(self, new String[]{DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
+                c = resolver.query(documentUri, new String[]{DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
                 if (c.moveToFirst() && !c.isNull(0)) {
                     String mimeType = c.getString(0);
                     return mimeType;
@@ -160,6 +157,26 @@ public class StorageAccessConnection implements FileConnection {
             }
         }
         return null;
+    }
+
+    /**
+     * @see androidx.documentfile.provider.DocumentsContractApi19#queryForLong(Context, Uri, String, long)
+     */
+    @Override
+    public long lastModified() {
+        if (documentUri != null) {
+            final ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
+            Cursor c = null;
+            try {
+                c = resolver.query(documentUri, new String[]{DocumentsContract.Document.COLUMN_LAST_MODIFIED}, null, null, null);
+                if (c.moveToFirst() && !c.isNull(0)) {
+                    return c.getLong(0);
+                }
+            } finally {
+                close(c);
+            }
+        }
+        return 0L;
     }
 
     /**
@@ -184,10 +201,9 @@ public class StorageAccessConnection implements FileConnection {
     @Override
     public Enumeration list(String filter, boolean includeHidden) throws IOException {
         // TODO support filter and hidden files
-        Uri parentDocumentUri = getAndroidDocumentUri();
-        if (parentDocumentUri == null) { return EMPTY_VECTOR.elements(); }
+        if (documentUri == null) { return EMPTY_VECTOR.elements(); }
 
-        Uri childDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(parentDocumentUri, DocumentsContract.getDocumentId(parentDocumentUri));
+        Uri childDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(documentUri, DocumentsContract.getDocumentId(documentUri));
         ContentResolver contentResolver = AndroidMeApp.getIntance().getContentResolver();
         Cursor c = contentResolver.query(childDocumentsUri, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
         return new CursorEnumeration(c);
@@ -235,12 +251,12 @@ public class StorageAccessConnection implements FileConnection {
 
     @Override
     public InputStream openInputStream() throws IOException {
-        return AndroidMeApp.getIntance().getContentResolver().openInputStream(getAndroidDocumentUri());
+        return AndroidMeApp.getIntance().getContentResolver().openInputStream(documentUri);
     }
 
     @Override
     public OutputStream openOutputStream() throws IOException {
-        return AndroidMeApp.getIntance().getContentResolver().openOutputStream(getAndroidDocumentUri());
+        return AndroidMeApp.getIntance().getContentResolver().openOutputStream(documentUri);
     }
 
 
@@ -261,16 +277,12 @@ public class StorageAccessConnection implements FileConnection {
 
     @Override
     public boolean isHidden() {
+        // COLUMN_FLAGS
         throw new UnsupportedOperationException();
     }
 
     @Override
     public boolean isOpen() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public long lastModified() {
         throw new UnsupportedOperationException();
     }
 
