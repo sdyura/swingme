@@ -1,6 +1,7 @@
 package net.yura.android.io;
 
 import android.content.ContentResolver;
+import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
@@ -122,12 +123,26 @@ public class StorageAccessConnection implements FileConnection {
         return -1;
     }
 
+    /**
+     * @see androidx.documentfile.provider.DocumentsContractApi19#exists(Context, Uri)
+     */
     @Override
     public boolean exists() {
         Uri uri = getAndroidDocumentUri();
         return uri != null;
     }
 
+    /**
+     * @see androidx.documentfile.provider.DocumentsContractApi19#isDirectory(Context, Uri)
+     */
+    @Override
+    public boolean isDirectory() {
+        return DocumentsContract.Document.MIME_TYPE_DIR.equals(getMimeType());
+    }
+
+    /**
+     * @see androidx.documentfile.provider.DocumentsContractApi19#queryForString(Context, Uri, String, String)
+     */
     private String getMimeType() {
         Uri self = getAndroidDocumentUri();
         if (self != null) {
@@ -147,6 +162,9 @@ public class StorageAccessConnection implements FileConnection {
         return null;
     }
 
+    /**
+     * @see androidx.documentfile.provider.DocumentsContractApi19#closeQuietly(AutoCloseable)
+     */
     private static void close(Cursor cursor) {
         if (cursor != null) {
             cursor.close();
@@ -238,11 +256,6 @@ public class StorageAccessConnection implements FileConnection {
 
     @Override
     public String getPath() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isDirectory() {
         throw new UnsupportedOperationException();
     }
 
