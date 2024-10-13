@@ -9,6 +9,7 @@ import net.yura.android.io.AndroidAssetConnection;
 import net.yura.android.io.AndroidURLConnection;
 import net.yura.android.io.ServerSocketConnection;
 import net.yura.android.io.SocketConnection;
+import net.yura.android.io.StorageAccessConnection;
 import net.yura.android.messaging.MessageConnectionImpl;
 import net.yura.midp.io.HttpConnectionImpl;
 import net.yura.midp.io.HttpsConnectionImpl;
@@ -20,6 +21,7 @@ public class Connector {
     public static final int READ_WRITE = READ | WRITE;
 
     private static final String PROTOCOL_ASSET = "file:///android_asset/";
+    private static final String PROTOCOL_STORAGE_ACCESS = "content://com.android.externalstorage.documents/";
     private static final String PROTOCOL_FILE = "file:";
     private static final String PROTOCOL_SOCKET = "socket:";
     private static final String PROTOCOL_SSL = "ssl:";
@@ -36,6 +38,9 @@ public class Connector {
         Connection connection;
         if (name.startsWith(PROTOCOL_ASSET)) {
             connection = new AndroidAssetConnection(name.substring( PROTOCOL_ASSET.length() ));
+        }
+        else if (name.startsWith(PROTOCOL_STORAGE_ACCESS)) {
+            connection = new StorageAccessConnection(name);
         }
         else if (name.startsWith(PROTOCOL_FILE)) {
             connection = new JavaFileConnection(name);

@@ -1,0 +1,338 @@
+package net.yura.android.io;
+
+import android.content.ContentResolver;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
+import net.yura.android.AndroidMeApp;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Enumeration;
+import java.util.Vector;
+import javax.microedition.io.file.FileConnection;
+
+/**
+ * Android Storage Access Framework, (the worst pile of shit in the world)
+ * more info: https://github.com/K1rakishou/Fuck-Storage-Access-Framework
+ */
+public class StorageAccessConnection implements FileConnection {
+
+    private String uri;
+    private transient Uri documentUri;
+
+    public StorageAccessConnection(String uri) {
+        setFileConnection(uri);
+    }
+
+    @Override
+    public void setFileConnection(String fileName) {
+        uri = fileName;
+    }
+
+    @Override
+    public String getURL() {
+        return uri;
+    }
+
+    /**
+     * This url was created by the app, the app does not know about how on crack android api urls are
+     * so this url is created using the simple way of add the filename to the end of a url.
+     * @see androidx.documentfile.provider.DocumentFile#findFile(String)
+     */
+    private Uri getAndroidDocumentUri() {
+        if (documentUri != null) {
+            return documentUri;
+        }
+
+        // TODO what if we are not at the top level? and this is a subfolder????
+        if (uri.endsWith("/")) {
+            documentUri = Uri.parse(uri);
+            return documentUri;
+        }
+
+        // there seems to be no better way to get the Uri for a specific file by name then iterate over all children
+        // android really have created the worst API in the whole world for accessing files, what retards
+
+        int lastSlash = uri.lastIndexOf('/') + 1;
+        String dir = uri.substring(0, lastSlash);
+        String fileName = uri.substring(lastSlash);
+
+        Uri parentDocumentUri = Uri.parse(dir);
+        Uri childDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(parentDocumentUri, DocumentsContract.getDocumentId(parentDocumentUri));
+
+        ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
+        Cursor c = null;
+        try {
+            c = resolver.query(childDocumentsUri, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null);
+            while (c.moveToNext()) {
+                String displayName = c.getString(0);
+                if (fileName.equals(displayName)) {
+                    String documentId = c.getString(1);
+                    documentUri = DocumentsContract.buildDocumentUriUsingTree(parentDocumentUri, documentId);
+                    return documentUri;
+                }
+            }
+        }
+        finally {
+            close(c);
+        }
+
+        // oh shit, we were unable to convert this url into and android one, this file must not exist
+        return null;
+    }
+
+    @Override
+    public String getName() {
+        Uri uri = getAndroidDocumentUri();
+        if (uri != null) {
+            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(uri, null, null, null, null, null);
+            try {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    return cursor.getString(nameIndex);
+                }
+            }
+            finally {
+                close(cursor);
+            }
+        }
+        // fall back to taking the last segment from the url
+        return this.uri.substring(this.uri.lastIndexOf('/') + 1);
+    }
+
+    @Override
+    public long fileSize() throws IOException {
+        Uri uri = getAndroidDocumentUri();
+        if (uri != null) {
+            Cursor cursor = AndroidMeApp.getIntance().getContentResolver().query(uri, null, null, null, null, null);
+            try {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                    return cursor.isNull(sizeIndex) ? -1 : cursor.getInt(sizeIndex);
+                }
+            }
+            finally {
+                close(cursor);
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public boolean exists() {
+        Uri uri = getAndroidDocumentUri();
+        return uri != null;
+    }
+
+    private String getMimeType() {
+        Uri self = getAndroidDocumentUri();
+        if (self != null) {
+            final ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
+            Cursor c = null;
+            try {
+                c = resolver.query(self, new String[]{DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
+                if (c.moveToFirst() && !c.isNull(0)) {
+                    String mimeType = c.getString(0);
+                    return mimeType;
+                }
+            }
+            finally {
+                close(c);
+            }
+        }
+        return null;
+    }
+
+    private static void close(Cursor cursor) {
+        if (cursor != null) {
+            cursor.close();
+        }
+    }
+
+    @Override
+    public Enumeration list() throws IOException {
+        return list(null, false);
+    }
+
+    private static final Vector EMPTY_VECTOR = new Vector(0);
+
+    /**
+     * @see androidx.documentfile.provider.TreeDocumentFile#listFiles()
+     */
+    @Override
+    public Enumeration list(String filter, boolean includeHidden) throws IOException {
+        // TODO support filter and hidden files
+        Uri parentDocumentUri = getAndroidDocumentUri();
+        if (parentDocumentUri == null) { return EMPTY_VECTOR.elements(); }
+
+        Uri childDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(parentDocumentUri, DocumentsContract.getDocumentId(parentDocumentUri));
+        ContentResolver contentResolver = AndroidMeApp.getIntance().getContentResolver();
+        Cursor c = contentResolver.query(childDocumentsUri, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null);
+        return new CursorEnumeration(c);
+    }
+
+    private static class CursorEnumeration implements Enumeration<String> {
+
+        Cursor cursor;
+        boolean hasNext;
+
+        public CursorEnumeration(Cursor cursor) {
+            this.cursor = cursor;
+            this.hasNext = cursor.moveToNext();
+        }
+
+        @Override
+        public boolean hasMoreElements() {
+            return hasNext;
+        }
+
+        @Override
+        public String nextElement() {
+            final String name = cursor.getString(1);
+            final String mime = cursor.getString(2);
+
+            hasNext = cursor.moveToNext();
+            return DocumentsContract.Document.MIME_TYPE_DIR.equals(mime) ? name + "/" : name;
+        }
+
+        @Override
+        protected void finalize() {
+            close(cursor);
+        }
+    }
+
+    @Override
+    public DataInputStream openDataInputStream() throws IOException {
+        return new DataInputStream(openInputStream());
+    }
+
+    @Override
+    public DataOutputStream openDataOutputStream() throws IOException {
+        return new DataOutputStream(openOutputStream());
+    }
+
+    @Override
+    public InputStream openInputStream() throws IOException {
+        return AndroidMeApp.getIntance().getContentResolver().openInputStream(getAndroidDocumentUri());
+    }
+
+    @Override
+    public OutputStream openOutputStream() throws IOException {
+        return AndroidMeApp.getIntance().getContentResolver().openOutputStream(getAndroidDocumentUri());
+    }
+
+
+
+
+
+
+
+    @Override
+    public void mkdir() throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public String getPath() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean isDirectory() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean isHidden() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean isOpen() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public long lastModified() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public long availableSize() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean canRead() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public boolean canWrite() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void create() throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void delete() throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public long directorySize(boolean includeSubDirs) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public OutputStream openOutputStream(long byteOffset) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void rename(String newName) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void setHidden(boolean hidden) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void setReadable(boolean readable) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void setWritable(boolean writable) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public long totalSize() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void truncate(long byteOffset) throws IOException {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public long usedSize() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void close() throws IOException {
+
+    }
+}
