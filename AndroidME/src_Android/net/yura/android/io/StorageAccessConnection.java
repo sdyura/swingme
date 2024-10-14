@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.Vector;
 import javax.microedition.io.file.FileConnection;
 
@@ -46,45 +47,63 @@ public class StorageAccessConnection implements FileConnection {
      * @see androidx.documentfile.provider.DocumentFile#findFile(String)
      */
     private Uri getAndroidDocumentUri() {
-        if (documentUri != null) {
-            return documentUri;
+
+        // some examples of what this method generates:
+        // treeUri     = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps
+        // documentUri = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps/document/primary%3ADomination%20Maps
+        // childrenUri = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps/document/primary%3ADomination%20Maps/children
+        // file space  = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps/document/primary%3ADomination%20Maps%2FLima%20v1.map
+        // file in dir = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps/document/primary%3ADomination%20Maps%2Fpreview%2Fgodstorm.jpg
+
+        Uri androidDocumentUri = Uri.parse(uri);
+        List<String> pathSegments = androidDocumentUri.getPathSegments();
+        int paths = 0;
+        while (!DocumentsContract.isDocumentUri(AndroidMeApp.getContext(), androidDocumentUri)) {
+            String androidUri = androidDocumentUri.toString();
+            int lastSlash = androidUri.lastIndexOf('/');
+            if (lastSlash < 0) {
+                throw new IllegalArgumentException("unable to make doc uri: " + uri);
+            }
+            androidDocumentUri = Uri.parse(androidUri.substring(0, lastSlash));
+            paths++;
         }
 
-        // TODO what if we are not at the top level? and this is a subfolder????
-        if (uri.endsWith("/")) {
-            documentUri = Uri.parse(uri);
-            return documentUri;
-        }
+        List<String> segments = pathSegments.subList(pathSegments.size() - paths, pathSegments.size());
+        while (!segments.isEmpty()) {
+            String fileName = segments.get(0);
+            segments = pathSegments.subList(pathSegments.size() - segments.size() + 1, pathSegments.size());
 
-        // there seems to be no better way to get the Uri for a specific file by name then iterate over all children
-        // android really have created the worst API in the whole world for accessing files, what retards
+            // there seems to be no better way to get the Uri for a specific file by name then iterate over all children
+            // android really have created the worst API in the whole world for accessing files, what retards
+            Uri childrenDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(androidDocumentUri, DocumentsContract.getDocumentId(androidDocumentUri));
 
-        int lastSlash = uri.lastIndexOf('/') + 1;
-        String dir = uri.substring(0, lastSlash);
-        String fileName = uri.substring(lastSlash);
-
-        Uri parentDocumentUri = Uri.parse(dir);
-        Uri childDocumentsUri = DocumentsContract.buildChildDocumentsUriUsingTree(parentDocumentUri, DocumentsContract.getDocumentId(parentDocumentUri));
-
-        ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
-        Cursor c = null;
-        try {
-            c = resolver.query(childDocumentsUri, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null);
-            while (c.moveToNext()) {
-                String displayName = c.getString(0);
-                if (fileName.equals(displayName)) {
-                    String documentId = c.getString(1);
-                    documentUri = DocumentsContract.buildDocumentUriUsingTree(parentDocumentUri, documentId);
-                    return documentUri;
+            ContentResolver resolver = AndroidMeApp.getIntance().getContentResolver();
+            Cursor c = null;
+            try {
+                c = resolver.query(childrenDocumentsUri, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null);
+                Uri childDocumentUri = null;
+                while (c.moveToNext()) {
+                    String displayName = c.getString(0);
+                    if (fileName.equals(displayName)) {
+                        String documentId = c.getString(1);
+                        childDocumentUri = DocumentsContract.buildDocumentUriUsingTree(androidDocumentUri, documentId);
+                        break;
+                    }
+                }
+                if (childDocumentUri == null) {
+                    // oh shit, we were unable to convert this url into and android one, this file must not exist
+                    return null;
+                }
+                else {
+                    androidDocumentUri = childDocumentUri;
                 }
             }
-        }
-        finally {
-            close(c);
+            finally {
+                close(c);
+            }
         }
 
-        // oh shit, we were unable to convert this url into and android one, this file must not exist
-        return null;
+        return androidDocumentUri;
     }
 
     @Override
