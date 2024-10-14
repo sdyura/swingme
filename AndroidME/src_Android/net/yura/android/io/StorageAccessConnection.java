@@ -56,8 +56,9 @@ public class StorageAccessConnection implements FileConnection {
         // file in dir = content://com.android.externalstorage.documents/tree/primary%3ADomination%20Maps/document/primary%3ADomination%20Maps%2Fpreview%2Fgodstorm.jpg
 
         Uri androidDocumentUri = Uri.parse(uri);
+
         List<String> pathSegments = androidDocumentUri.getPathSegments();
-        int paths = 0;
+        int paths = pathSegments.size();
         while (!DocumentsContract.isDocumentUri(AndroidMeApp.getContext(), androidDocumentUri)) {
             String androidUri = androidDocumentUri.toString();
             int lastSlash = androidUri.lastIndexOf('/');
@@ -65,13 +66,12 @@ public class StorageAccessConnection implements FileConnection {
                 throw new IllegalArgumentException("unable to make doc uri: " + uri);
             }
             androidDocumentUri = Uri.parse(androidUri.substring(0, lastSlash));
-            paths++;
+            paths--;
         }
 
-        List<String> segments = pathSegments.subList(pathSegments.size() - paths, pathSegments.size());
-        while (!segments.isEmpty()) {
-            String fileName = segments.get(0);
-            segments = pathSegments.subList(pathSegments.size() - segments.size() + 1, pathSegments.size());
+        while (paths != pathSegments.size()) {
+            String fileName = pathSegments.get(paths);
+            paths++;
 
             // there seems to be no better way to get the Uri for a specific file by name then iterate over all children
             // android really have created the worst API in the whole world for accessing files, what retards
