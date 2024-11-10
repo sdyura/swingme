@@ -135,7 +135,7 @@ public class AndroidMeApp extends Application {
                 } catch (Throwable e) {
                     // Don't care
                     //#debug debug
-                    Logger.warn(null, e);
+                    Logger.warn("unable to unregisterReceiver: " + receiver, e);
                 }
             }
             broadcastReceiverList.removeAllElements();
@@ -388,7 +388,7 @@ public class AndroidMeApp extends Application {
         }
         catch (Throwable e) {
             //#debug debug
-            System.out.println(e.getStackTrace());
+            System.out.println("getUniqueHardwareId fail1: " + e);
         }
 
         try {
@@ -403,7 +403,7 @@ public class AndroidMeApp extends Application {
         }
         catch (Throwable e) {
             //#debug debug
-            System.out.println(e.getStackTrace());
+            System.out.println("getUniqueHardwareId fail2: " + e);
         }
 
         try {
@@ -422,7 +422,7 @@ public class AndroidMeApp extends Application {
         }
         catch (Throwable e) {
             //#debug debug
-            System.out.println(e.getStackTrace());
+            System.out.println("getUniqueHardwareId fail3: " + e);
         }
 
         //#debug debug
