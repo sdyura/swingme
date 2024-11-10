@@ -84,6 +84,11 @@ public class AndroidMeApp extends Application {
         instance = this;
 
         handler = new Handler();
+        //androidx.lifecycle.ProcessLifecycleOwner.get().getLifecycle().addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
+        //    public void onPause(androidx.lifecycle.LifecycleOwner owner) {
+        //        System.out.println("############# AndroidMeApp.onPause");
+        //    }
+        //});
     }
 
     @Override
@@ -148,9 +153,17 @@ public class AndroidMeApp extends Application {
 
     @Override
     public Intent registerReceiver(BroadcastReceiver receiver, IntentFilter filter) {
-        broadcastReceiverList.add(receiver); // Keep a copy, so we can clean up on shutdown.
-
-        return super.registerReceiver(receiver, filter);
+        try {
+            Intent result = super.registerReceiver(receiver, filter);
+            broadcastReceiverList.add(receiver); // Keep a copy, so we can clean up on shutdown.
+            return result;
+        }
+        catch (Throwable th) {
+            // may throw error, e.g:
+            // java.lang.SecurityException: net.yura.domination: One of RECEIVER_EXPORTED or RECEIVER_NOT_EXPORTED should be specified when a receiver isn't being registered exclusively for system broadcasts
+            Logger.warn("unable to registerReceiver: " + receiver, th);
+            return null;
+        }
     }
 
     @Override
