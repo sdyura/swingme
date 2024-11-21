@@ -101,6 +101,12 @@ public class AndroidMeApp extends Application {
 
         try {
             setSystemProperties();
+        }
+        catch (Throwable e) {
+            Logger.warn("error in setSystemProperties", e);
+        }
+
+        try {
             loadJadFile();
 
             List<String[]> jadMidlets = getJadMidlets();
@@ -299,27 +305,6 @@ public class AndroidMeApp extends Application {
         // some old devices all reported the same android id
         System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.getString(getContext().getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)));
 
-
-        // Listen for External Storage events
-        IntentFilter fileFilter = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
-        fileFilter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
-        fileFilter.addAction(Intent.ACTION_MEDIA_SCANNER_STARTED);
-        fileFilter.addAction(Intent.ACTION_MEDIA_SCANNER_FINISHED);
-        fileFilter.addAction(Intent.ACTION_MEDIA_CHECKING);
-        fileFilter.addAction(Intent.ACTION_MEDIA_EJECT);
-        fileFilter.addDataScheme("file");
-
-        BroadcastReceiver receiver = new SystemChangedBroadcastReceiver();
-        registerReceiver(receiver, fileFilter);
-        
-        if ( hasPermission("ACCESS_WIFI_STATE") ) {
-            
-            IntentFilter wifiFilter = new IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION);
-            wifiFilter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
-            
-            registerReceiver(receiver, wifiFilter);
-        }
-
         setFileSystemProperties();
 
         // BlueTooth
@@ -339,7 +324,6 @@ public class AndroidMeApp extends Application {
         }
 
         System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
-
 
         // HTTP connection reuse which was buggy pre-froyo
         // http://android-developers.blogspot.dk/2011/09/androids-http-clients.html
@@ -369,6 +353,27 @@ public class AndroidMeApp extends Application {
         // we HAVE to call any static method first to make sure the static initializer in Application sets the default
         net.yura.mobile.gui.Application.getPlatform();
         Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
+
+
+        // Listen for External Storage events
+        IntentFilter fileFilter = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+        fileFilter.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
+        fileFilter.addAction(Intent.ACTION_MEDIA_SCANNER_STARTED);
+        fileFilter.addAction(Intent.ACTION_MEDIA_SCANNER_FINISHED);
+        fileFilter.addAction(Intent.ACTION_MEDIA_CHECKING);
+        fileFilter.addAction(Intent.ACTION_MEDIA_EJECT);
+        fileFilter.addDataScheme("file");
+
+        BroadcastReceiver receiver = new SystemChangedBroadcastReceiver();
+        registerReceiver(receiver, fileFilter);
+
+        if ( hasPermission("ACCESS_WIFI_STATE") ) {
+
+            IntentFilter wifiFilter = new IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION);
+            wifiFilter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
+
+            registerReceiver(receiver, wifiFilter);
+        }
     }
 
     private boolean hasPermission(String permission) {

@@ -2,6 +2,7 @@ package javax.microedition.midlet;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import javax.microedition.io.ConnectionNotFoundException;
@@ -21,6 +22,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.MailTo;
 import android.net.Uri;
 import android.os.Build;
@@ -316,7 +318,18 @@ public abstract class MIDlet {
             else {
                 String action = url.startsWith(PROTOCOL_PHONE) ? Intent.ACTION_DIAL : (url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_DEFAULT);
                 Intent intent = new Intent(action, content);
-                activity.startActivity(intent);
+                try {
+                    activity.startActivity(intent);
+                }
+                catch (Exception ex) {
+                    // sometimes normal URLs just dont open on android for android crazy reasons
+                    if (url.startsWith(PROTOCOL_HTTP) || url.startsWith(PROTOCOL_HTTPS)) {
+                        backupOpenURL(activity, content);
+                    }
+                    else {
+                        throw ex;
+                    }
+                }
             }
         }
         catch (Throwable e) {
@@ -330,6 +343,26 @@ public abstract class MIDlet {
         }
 
         return false;
+    }
+
+    private static void backupOpenURL(Context mContext, Uri uri) {
+        // This is also how the Android framework itself detects browsers.
+        // https://cs.android.com/android/platform/superproject/+/master:packages/modules/Permission/PermissionController/src/com/android/permissioncontroller/role/model/BrowserRoleBehavior.java;l=47-50?q=BrowserRoleBehavior&ss=android%2Fplatform%2Fsuperproject
+        Intent browserIntent = new Intent()
+                .setAction(Intent.ACTION_VIEW)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .setData(Uri.fromParts("http", "", null));
+
+        List<ResolveInfo> possibleBrowsers = mContext.getPackageManager().queryIntentActivities(browserIntent, PackageManager.MATCH_DEFAULT_ONLY);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && possibleBrowsers.isEmpty()) {
+            possibleBrowsers = mContext.getPackageManager().queryIntentActivities(browserIntent, PackageManager.MATCH_ALL);
+        }
+
+        Intent openUrlIntent = new Intent(Intent.ACTION_VIEW, uri);
+        if (!possibleBrowsers.isEmpty()) {
+            openUrlIntent.setPackage(possibleBrowsers.get(0).activityInfo.packageName);
+        }
+        mContext.startActivity(openUrlIntent);
     }
 
     private boolean containsQueryParameter(String urlString, String param) {

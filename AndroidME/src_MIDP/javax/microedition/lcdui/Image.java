@@ -106,6 +106,7 @@ public class Image {
             int available = stream.available();
             int size = Math.max(available, 8 * 1024);
             BufferedInputStream buffInput = new BufferedInputStream(stream, size);
+            buffInput.mark(size);
 
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
@@ -122,6 +123,7 @@ public class Image {
                 // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
                 // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
                 if (bitmap == null) {
+                    buffInput.reset();
                     bitmap = BitmapFactory.decodeStream(buffInput);
                 }
             }
@@ -129,7 +131,6 @@ public class Image {
                 cleanMem();
                 error = e;
                 buffInput.reset();
-                buffInput.mark(1024);
                 options.inScaled = true; // this prob does nothing
                 options.inSampleSize = 0; // this prob does nothing
                 bitmap = BitmapFactory.decodeStream(buffInput,null,options);
