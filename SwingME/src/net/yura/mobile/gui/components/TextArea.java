@@ -406,15 +406,14 @@ public class TextArea extends TextComponent {
                 doNotUpdateCaretPixelOffset = false;
             }
             scrollRectToVisible(xoffset, line * lineHeight, lineHeight, lineHeight, false);
-
         }
-
 
     protected void workoutMinimumSize() {
         if (wrap) {
-            if (getPreferredWidth()!=-1) {
-                // this method can be used to determin the size of a dialog suring a pack
-                // so here we need to give a reasonale responce
+            // negative sizes cause getLines to throw StringIndexOutOfBoundsException
+            if (getPreferredWidth() > -1) {
+                // this method can be used to determine the size of a dialog during a pack
+                // so here we need to give a reasonable response
                 width = getPreferredWidth();
                 if (width != widthUsed) {
                     lines = getLines(getText(),font,0,width);
@@ -440,7 +439,6 @@ public class TextArea extends TextComponent {
             width = getMinWidth();
             height = getMinHeight();
 	}
-
     }
 
     public void setSize(int wi,int h) {
@@ -450,7 +448,6 @@ public class TextArea extends TextComponent {
             setupHeight( getLines(getText(),font,0,width) );
         }
     }
-
 
     private void setupHeight(int[] ln) {
         int oldh = height;
