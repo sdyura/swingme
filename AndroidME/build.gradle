@@ -15,8 +15,9 @@ apply plugin: 'com.android.library'
 
 android {
     compileOptions.encoding = 'cp1252'
-    compileSdkVersion 28
-    buildToolsVersion '28.0.3'
+    // updating to 35 may require a update of the gradle plugin!!
+    compileSdkVersion 34
+    buildToolsVersion '34.0.0'
 
     sourceSets {
         main {

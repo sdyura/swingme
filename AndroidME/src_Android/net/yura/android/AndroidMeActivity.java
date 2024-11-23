@@ -1,14 +1,18 @@
 package net.yura.android;
 
+import java.util.Arrays;
 import java.util.List;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.MIDlet;
 import net.yura.mobile.logging.Logger;
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -36,6 +40,34 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
 
     // this needs to be static as AndroidMeActivity can close and a new instance can start and we still want to have a WakeLock
     private static PowerManager.WakeLock wl;
+
+    public AndroidMeActivity() {
+        // can ONLY be done here as shouldShowRequestPermissionRationale ONLY exists in the public API on Activity
+        updateNotificationState();
+    }
+
+    /**
+     * @see net.yura.ios.iOSNotifications#checkNotificationAuthorization()
+     */
+    public void updateNotificationState() {
+        try {
+            String NOTIFICATION_AUTHORIZATION_STATUS = "notificationSetting";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                    System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "ask");
+                }
+                else {
+                    System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "off");
+                }
+            }
+            else {
+                System.setProperty(NOTIFICATION_AUTHORIZATION_STATUS, "on");
+            }
+        }
+        catch (Throwable th) {
+            Logger.warn("updateNotificationState error", th);
+        }
+    }
 
     @Override
     final protected void onCreate(Bundle icicle) {
@@ -377,6 +409,21 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         } catch (Throwable e) {
             //#debug info
             Logger.warn("error handling " + requestCode + " " + resultCode + " " + data, e);
+        }
+    }
+
+    // Added in API level 23
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        try {
+            boolean granted = (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
+            Logger.info("onRequestPermissionsResult " + requestCode + " " + Arrays.asList(permissions) + " " + granted);
+            // not really much we can do here, so we dont really care
+            // in android docs it says:
+            // Explain to the user that the feature is unavailable because the feature requires a permission that the user has denied.
+        }
+        catch (Throwable th) {
+            Logger.warn("onRequestPermissionsResult error", th);
         }
     }
 

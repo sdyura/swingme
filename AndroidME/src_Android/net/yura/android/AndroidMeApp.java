@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.Vector;
 import javax.microedition.midlet.MIDlet;
+import net.yura.mobile.BuildConfig;
 import net.yura.mobile.logging.Logger;
 
 public class AndroidMeApp extends Application {
@@ -303,7 +304,7 @@ public class AndroidMeApp extends Application {
 
         // this should be unique to every account on every device but is not because of bugs in old versions of android
         // some old devices all reported the same android id
-        System.setProperty("androidId", String.valueOf(android.provider.Settings.Secure.getString(getContext().getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)));
+        System.setProperty("androidId", String.valueOf(Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ANDROID_ID)));
 
         setFileSystemProperties();
 
@@ -319,11 +320,11 @@ public class AndroidMeApp extends Application {
             ex.printStackTrace();
         }
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.ECLAIR) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR) {
             System.setProperty("installerPackageName", String.valueOf(getPackageManager().getInstallerPackageName(getPackageName())));
         }
 
-        System.setProperty("debug", String.valueOf(net.yura.mobile.BuildConfig.DEBUG) );
+        System.setProperty("debug", String.valueOf(BuildConfig.DEBUG) );
 
         // HTTP connection reuse which was buggy pre-froyo
         // http://android-developers.blogspot.dk/2011/09/androids-http-clients.html
@@ -352,8 +353,7 @@ public class AndroidMeApp extends Application {
 
         // we HAVE to call any static method first to make sure the static initializer in Application sets the default
         net.yura.mobile.gui.Application.getPlatform();
-        Logger.setLevel(net.yura.mobile.BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
-
+        Logger.setLevel(BuildConfig.DEBUG ? Logger.DEBUG : Logger.INFO);
 
         // Listen for External Storage events
         IntentFilter fileFilter = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);

@@ -163,7 +163,7 @@ public abstract class MIDlet {
                 }
             }
             else if (url.equals(PROTOCOL_NOTIFY + "//requestAuthorization")) {
-                createNotificationChannel();
+                createNotificationChannelAndRequestPermissions();
             }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
                 // there is a bug on android older versions so we use our Url to decode.
@@ -386,7 +386,7 @@ public abstract class MIDlet {
     /**
      * This triggers a popup that asks the user if they want to enable notifications
      */
-    private void createNotificationChannel() {
+    private void createNotificationChannelAndRequestPermissions() {
         try {
             // Create the NotificationChannel, but only on API 26+ because
             // the NotificationChannel class is new and not in the support library
@@ -404,6 +404,21 @@ public abstract class MIDlet {
         }
         catch (Throwable th) {
             Logger.warn("failed to create NotificationChannel: " + CHANNEL_ID, th);
+        }
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                NotificationManager notificationManager = AndroidMeApp.getContext().getSystemService(NotificationManager.class);
+                if (!notificationManager.areNotificationsEnabled()) {
+                    AndroidMeActivity.DEFAULT_ACTIVITY.requestPermissions(
+                            new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                            123 // random number, as we dont care about result
+                    );
+                }
+            }
+        }
+        catch (Throwable th) {
+            Logger.warn("failed to enable Notifications: " + CHANNEL_ID, th);
         }
     }
 
