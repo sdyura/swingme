@@ -41,11 +41,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     // this needs to be static as AndroidMeActivity can close and a new instance can start and we still want to have a WakeLock
     private static PowerManager.WakeLock wl;
 
-    public AndroidMeActivity() {
-        // can ONLY be done here as shouldShowRequestPermissionRationale ONLY exists in the public API on Activity
-        updateNotificationState();
-    }
-
     /**
      * @see net.yura.ios.iOSNotifications#checkNotificationAuthorization()
      */
@@ -72,6 +67,9 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     @Override
     final protected void onCreate(Bundle icicle) {
         super.onCreate(icicle);
+
+        // can ONLY be done here as shouldShowRequestPermissionRationale ONLY exists in the public API on Activity
+        updateNotificationState();
 
         if (DEFAULT_ACTIVITY != null) {
             // This can only run as single instance!!
