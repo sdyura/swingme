@@ -1,11 +1,14 @@
 package javax.microedition.lcdui;
 
 import java.io.BufferedInputStream;
+import java.io.FileDescriptor;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import javax.microedition.lcdui.game.Sprite;
 import net.yura.android.AndroidMeApp;
+import net.yura.mobile.util.SystemUtil;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.Config;
@@ -87,7 +90,7 @@ public class Image {
     }
 
     public static Image createImage(InputStream stream) throws IOException {
-        Bitmap bitmap;
+        Bitmap bitmap = null;
         if (stream instanceof ResourceInputStream) {
             try {
                 bitmap = ((ResourceInputStream) stream).getBitmap();
@@ -103,11 +106,6 @@ public class Image {
             }
         }
         else {
-            int available = stream.available();
-            int size = Math.max(available, 8 * 1024);
-            BufferedInputStream buffInput = new BufferedInputStream(stream, size);
-            buffInput.mark(size);
-
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
             options.inDither = false;
@@ -115,25 +113,52 @@ public class Image {
             options.inScaled = false;
             options.inSampleSize = 1;
 
-            OutOfMemoryError error = null;
-            try {
-                bitmap = BitmapFactory.decodeStream(buffInput,null,options);
-
-                // TODO not sure why this sometimes happens, very random and no error given, the available size is showing the correct value for this file
-                // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
-                // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
-                if (bitmap == null) {
-                    buffInput.reset();
-                    bitmap = BitmapFactory.decodeStream(buffInput);
-                }
+            // on API-35, fran_andalucia_pic.gif image does not open the standard way, android is f-ing nuts
+            // https://maps.yura.net/storage/2012-12-31-15-24-29/fran_andalucia_pic.gif
+            // but it DOES open correctly if we use the path or FileDescriptor to load the image
+            // this ONLY works if we try it first, if we try and read with another method first, this fails also
+            if (stream instanceof FileInputStream) {
+                FileInputStream fIn = (FileInputStream) stream;
+                FileDescriptor fd = fIn.getFD();
+                bitmap = BitmapFactory.decodeFileDescriptor(fd, null, options);
             }
-            catch (OutOfMemoryError e) {
-                cleanMem();
-                error = e;
-                buffInput.reset();
-                options.inScaled = true; // this prob does nothing
-                options.inSampleSize = 0; // this prob does nothing
-                bitmap = BitmapFactory.decodeStream(buffInput,null,options);
+
+            int available = 0;
+            BufferedInputStream buffInput = null;
+            OutOfMemoryError error = null;
+            if (bitmap == null) {
+                available = stream.available();
+                int size = Math.max(available, 8 * 1024);
+                buffInput = new BufferedInputStream(stream, size);
+                buffInput.mark(size);
+
+                try {
+                    // decodeStream is the most simple, but least reliable method on android
+                    bitmap = BitmapFactory.decodeStream(buffInput, null, options);
+
+                    // TODO not sure why this sometimes happens, very random and no error given, the available size is showing the correct value for this file
+                    // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
+                    // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
+                    // decodeByteArray seems to be more reliable, and works correctly in times when decodeStream returns null
+                    if (bitmap == null) {
+                        buffInput.reset();
+                        byte[] allData = SystemUtil.getData(buffInput, -1);
+                        bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length, options);
+
+                        // no harm in trying without the options
+                        if (bitmap == null) {
+                            bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length);
+                        }
+                    }
+                }
+                catch (OutOfMemoryError e) {
+                    cleanMem();
+                    error = e;
+                    buffInput.reset();
+                    options.inScaled = true; // this prob does nothing
+                    options.inSampleSize = 0; // this prob does nothing
+                    bitmap = BitmapFactory.decodeStream(buffInput, null, options);
+                }
             }
 
             if (bitmap == null) {
