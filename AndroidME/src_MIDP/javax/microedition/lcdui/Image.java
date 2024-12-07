@@ -65,6 +65,8 @@ public class Image {
                 res = new Image(bmp);
 
                 if (res.getWidth() != width || res.getHeight() != height) {
+                    // example warning print out:
+                    // OUT: WARN Image.createImage size does not match in=122x254 out=123x254 for Image{config=ARGB_8888, width=280, height=145, density=240, mutable=false, recycled=false, bitmap=android.graphics.Bitmap@f5236e1}
                     System.out.println("WARN Image.createImage size does not match in="+width+"x"+height+" out="+res.getWidth()+"x"+res.getHeight() + " for " + image);
                 }
 

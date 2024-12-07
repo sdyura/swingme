@@ -93,7 +93,7 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
             player.prepare();
         }
         catch (IOException ex) {
-            MediaException mex = new MediaException("unable to prepare");
+            MediaException mex = new MediaException("unable to prepare: " + player);
             mex.initCause(ex);
             throw mex;
         }
