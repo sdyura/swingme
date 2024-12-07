@@ -305,9 +305,15 @@ public class Label extends Component {
             // if the width has not been set yet
             // we will assume as can take the default amount
             Border b = getInsets();
-            int resonableTextLength = getDesktopPane().getWidth() - ( b.getLeft()+b.getRight() );
-            int minimumIconWidth = getIconWidth(getIcon()) + padding *2;
-            return Math.max(resonableTextLength,minimumIconWidth);
+            int maxw = getDesktopPane().getWidth();
+            // check just in case we are creating some UI before we know the full size
+            // e.g. OptionPane opens with a message during construction
+            if (maxw > 0) {
+                int resonableTextLength = maxw - (b.getLeft() + b.getRight());
+                int minimumIconWidth = getIconWidth(getIcon()) + padding * 2;
+                return Math.max(resonableTextLength, minimumIconWidth);
+            }
+            return Integer.MAX_VALUE;
         }
 
         protected int getCombinedWidth(int textWidth, int iconWidth) {

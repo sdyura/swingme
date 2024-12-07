@@ -214,11 +214,14 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
     private Component getComponentFromObject(Object object) {
 
         DesktopPane dp = getDesktopPane();
+        // if the construction of UI also triggered a OptionPane to open, we may not know the size of the DesktopPane yet
+        // we do not want to squash everything into an impossibly small space, so we just go with a sensible default
+        int dpw = dp.getWidth() > 0 ? dp.getWidth() : 1024;
 
         if (object instanceof Component) {
             Component component = (Component)object;
             if (component instanceof TextField && component.getPreferredWidth() == -1) {
-                component.setPreferredSize(dp.getWidth()/2, component.getPreferredHeight());
+                component.setPreferredSize(dpw / 2, component.getPreferredHeight());
             }
             return component;
         }
@@ -228,7 +231,7 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
 
 
         Border dialogInsets = getInsets();
-        int space = dp.getWidth() - 12 - scroll.getBarThickness() - dialogInsets.getLeft() - dialogInsets.getRight(); // padding
+        int space = dpw - 12 - scroll.getBarThickness() - dialogInsets.getLeft() - dialogInsets.getRight(); // padding
         if (dp.VERY_BIG_SCREEN) {
             icon.workoutPreferredSize();
             space = space - icon.getWidthWithBorder();
@@ -327,7 +330,8 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
 
         // check all the buttons fit on the screen, if no, make then arrange vertically
         cmdPanel.workoutMinimumSize();
-        if (cmdPanel.getWidth() > getDesktopPane().getWidth()) {
+        int dpw = getDesktopPane().getWidth();
+        if (dpw > 0 && cmdPanel.getWidth() > dpw) {
             cmdPanel.setLayout(new BoxLayout(Graphics.VCENTER));
         }
     }
@@ -388,11 +392,11 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
             int maxw = dp.getWidth();
             int maxh = dp.getHeight() - dp.getMenuHeight()*2;
 
-            if (getHeightWithBorder() > maxh) {
+            if (maxh > 0 && getHeightWithBorder() > maxh) {
                 setFocusedComponent(null);
                 setBounds(0,0,getWidthWithBorder() + scroll.getBarThickness(), maxh);
             }
-            if (getWidthWithBorder() > maxw) {
+            if (maxw > 0 && getWidthWithBorder() > maxw) {
                 setFocusedComponent(null);
                 setBounds(0,0,maxw, getHeightWithBorder() +((getHeightWithBorder() == maxh)?0:scroll.getBarThickness()) );
             }
