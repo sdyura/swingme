@@ -574,13 +574,17 @@ public class DesktopPane extends Canvas implements Runnable {
                 // now we need to layout all the components
                 // we use a 3 pass system, as 3 passes is the maximum needed to layout even
                 // the most complex layout with flexable components inside scrollpanes
-                validating = 1;
-                validateComponents(revalidateComponents1);
-                validating = 2;
-                validateComponents(revalidateComponents2);
-                validating = 3;
-                validateComponents(revalidateComponents3);
-                validating = 0;
+                try {
+                    validating = 1;
+                    validateComponents(revalidateComponents1);
+                    validating = 2;
+                    validateComponents(revalidateComponents2);
+                    validating = 3;
+                    validateComponents(revalidateComponents3);
+                }
+                finally {
+                    validating = 0;
+                }
 
                 // this needs to be done after all revalidates have finished
                 // as revalidates can change what component can be focusable
