@@ -3,6 +3,7 @@ package org.me4se.psi.java1.media.audio;
 import java.net.URL;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.microedition.media.PlayerListener;
 import javax.microedition.midlet.ApplicationManager;
@@ -63,7 +64,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
 	public void startImpl() throws Exception {
 		LOGGER.fine("Start called for clip: "+clip);
-                
+
 		if (clip == null) {
                         getAudioInputStream();
 
@@ -71,13 +72,28 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                             clip = (Clip) AudioSystem.getLine(info);
                         }
                         else {
-                            clip = useDefaultMixer ? AudioSystem.getClip(null) : AudioSystem.getClip();
-                            // on Linux java 1.8 PulseAudioClip is nasty and does not work, 
-                            // does not allow loading audiostream with unknown length,
-                            // and has deadlocks when playing more then one song at the same time
-                            if (!useDefaultMixer && "org.classpath.icedtea.pulseaudio.PulseAudioClip".equals(clip.getClass().getName())) {
-                                useDefaultMixer = true;
+                            if (useDefaultMixer) {
                                 clip = AudioSystem.getClip(null);
+                            }
+                            else {
+                                try {
+                                    clip = AudioSystem.getClip();
+                                }
+                                catch(Exception ex) { // java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED unknown sample rate, 16 bit, stereo, 4 bytes/frame, big-endian is supported.
+                                    LOGGER.log(Level.INFO, "failed to getClip()", ex);
+                                    // not sure what the solution to this error is, but one thing we can try is useDefaultMixer
+                                    useDefaultMixer = true;
+                                    clip = AudioSystem.getClip(null);
+                                }
+
+                                // on Linux java 1.8 PulseAudioClip is nasty and does not work, 
+                                // does not allow loading audiostream with unknown length,
+                                // and has deadlocks when playing more then one song at the same time
+                                if (!useDefaultMixer && "org.classpath.icedtea.pulseaudio.PulseAudioClip".equals(clip.getClass().getName())) {
+                                    clip.close();
+                                    useDefaultMixer = true;
+                                    clip = AudioSystem.getClip(null);
+                                }
                             }
                         }
 
