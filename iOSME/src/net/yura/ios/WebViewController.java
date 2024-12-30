@@ -1,7 +1,6 @@
 package net.yura.ios;
 
 import org.moe.natj.general.Pointer;
-import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;

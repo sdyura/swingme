@@ -242,6 +242,8 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
     @Override
     public void applicationWillTerminate(UIApplication application) {
+        System.out.println("[SwingMEiOS] applicationWillTerminate");
+
         MIDlet midlet = MIDlet.DEFAULT_MIDLET;
         if (midlet != null) {
             try {
