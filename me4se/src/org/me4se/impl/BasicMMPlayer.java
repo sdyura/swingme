@@ -138,7 +138,7 @@ public class BasicMMPlayer implements Player, VolumeControl {
         	prefetchImpl();
         }
         catch(Exception e){
-        	e.printStackTrace();
+        	//e.printStackTrace();
                 MediaException mx = new MediaException(e.toString());
                 mx.initCause(e);
         	throw mx;
@@ -154,7 +154,7 @@ public class BasicMMPlayer implements Player, VolumeControl {
         	realizeImpl();
         }
         catch(Exception e){
-        	e.printStackTrace();
+        	//e.printStackTrace();
                 MediaException mx = new MediaException(e.toString());
                 mx.initCause(e);
         	throw mx;
@@ -187,7 +187,7 @@ public class BasicMMPlayer implements Player, VolumeControl {
         	throw e;
         }
     	catch(Exception e){
-        	e.printStackTrace();
+        	//e.printStackTrace();
                 MediaException mx = new MediaException(e.toString());
                 mx.initCause(e);
         	throw mx;
