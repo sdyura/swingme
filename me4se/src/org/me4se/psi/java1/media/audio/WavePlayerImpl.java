@@ -83,6 +83,8 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                     LOGGER.log(Level.INFO, "failed to getClip()", ex);
                                     // not sure what the solution to this error is, but one thing we can try is useDefaultMixer
                                     useDefaultMixer = true;
+                                    // this can also throw:
+                                    // java.lang.IllegalArgumentException: Mixer not supported: null 
                                     clip = AudioSystem.getClip(null);
                                 }
 
@@ -90,7 +92,10 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                 // does not allow loading audiostream with unknown length,
                                 // and has deadlocks when playing more then one song at the same time
                                 if (!useDefaultMixer && "org.classpath.icedtea.pulseaudio.PulseAudioClip".equals(clip.getClass().getName())) {
-                                    clip.close();
+                                    try {
+                                        clip.close();
+                                    }
+                                    catch (Throwable th) {}
                                     useDefaultMixer = true;
                                     clip = AudioSystem.getClip(null);
                                 }
@@ -170,7 +175,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
         
         public void closeImpl() {
-            LOGGER.fine("closeImpl: " + clip);
+            LOGGER.info("closeImpl: " + clip);
             if (clip != null) {
                 clip.close();
                 clip = null;
