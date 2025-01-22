@@ -89,14 +89,18 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
                     }
                 }
 
-                // modern browsers will handle urls with both encoded and non-encoded chars
+                file = urlToFile(url);
+	}
+
+        public static File urlToFile(String url) {
+// modern browsers will handle urls with both encoded and non-encoded chars
                 // but there is no single way in java that will handle this mix
                 // so we will try to use java URI, but also fallback to doing it manually
                 try {
                     // supports url encoded spaces and other url encoded things
                     // a real space will cause a 'java.net.URISyntaxException: Illegal character in path'
                     URI fileUrl = new URI(url.replaceAll(" ", "%20"));
-                    file = new File(fileUrl);
+                    return new File(fileUrl);
                 }
                 catch(Exception ex) {
                     // on windows some network urls WILL fail, so we HAVE to have a fallback
@@ -114,9 +118,9 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
                     //System.out.println("opening file: "+path+" URL="+url);
 
                     // can not have %20 in the name or it will not find it, needs to be " ".
-                    file = new File(path.replaceAll("\\%20"," "));
+                    return new File(path.replaceAll("\\%20"," "));
                 }
-	}
+        }
 
 	/*
 	 * Will be left out !

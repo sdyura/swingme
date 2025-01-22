@@ -17,6 +17,7 @@ import javax.sound.sampled.LineListener;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import org.me4se.impl.BasicMMPlayer;
+import org.me4se.psi.java1.gcf.file.FileConnectionImpl;
 
 public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
@@ -37,14 +38,22 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	
         private AudioInputStream getAudioInputStream() throws Exception {
             if (audioInputStream == null) {
+                String url = dataSource.getLocator();
                 try {
-                    audioInputStream = AudioSystem.getAudioInputStream(new URL(dataSource.getLocator()));
+                    // deprecated URL constructor has no validation, so will allow dubious urls with mixed encodings
+                    audioInputStream = AudioSystem.getAudioInputStream(new URL(url));
                 }
                 catch (Exception ex) {
-                    LOGGER.warning("WARN! Failed to load with url, falling back to loading all data. " + ex);
-                    //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
-                    //audioInputStream = AudioSystem.getAudioInputStream(new File(new URL(dataSource.getLocator()).getPath()));
-                    audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
+                    LOGGER.log(Level.WARNING, "Failed to load with url: " + url, ex);
+                    try {
+                        //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
+                        //audioInputStream = AudioSystem.getAudioInputStream(new File(new URL(dataSource.getLocator()).getPath()));
+                        audioInputStream = AudioSystem.getAudioInputStream(FileConnectionImpl.urlToFile(url));
+                    }
+                    catch (Exception ex2) {
+                        LOGGER.log(Level.WARNING, "Failed to load with url, falling back to loading all data.", ex2);
+                        audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
+                    }
                 }
             }
 
