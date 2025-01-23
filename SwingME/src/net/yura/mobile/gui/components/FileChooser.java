@@ -902,14 +902,23 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
             filename = name;
         }
 
+        /**
+         * @see java.io.File#getAbsolutePath()
+         */
         public String getAbsolutePath() {
             return dir + filename;
         }
 
+        /**
+         * @see javax.microedition.io.file.FileConnection#getName()
+         */
         public String getName() {
             return filename;
         }
 
+        /**
+         * @see javax.microedition.io.file.FileConnection#getPath()
+         */
         public String getPath() {
             return dir;
         }

@@ -79,15 +79,6 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 
 		this.mode = mode;
 		//url = url.substring(5); 
-		
-                Enumeration keys = FileSystemRegistry.remap.keys();
-                while (keys.hasMoreElements()) {
-                    String key = (String)keys.nextElement();
-                    if (url.startsWith(key)) {
-                        file = new File( (String)FileSystemRegistry.remap.get(key), url.substring(key.length()) );
-                        return;
-                    }
-                }
 
                 file = urlToFile(url);
 	}
@@ -98,6 +89,15 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
          * so we will try to use java URI, but also fallback to doing it manually
          */
         public static File urlToFile(String url) {
+
+                Enumeration keys = FileSystemRegistry.remap.keys();
+                while (keys.hasMoreElements()) {
+                    String key = (String)keys.nextElement();
+                    if (url.startsWith(key)) {
+                        return new File( (String)FileSystemRegistry.remap.get(key), url.substring(key.length()));
+                    }
+                }
+
                 try {
                     // supports url encoded spaces and other url encoded things
                     // a real space will cause a 'java.net.URISyntaxException: Illegal character in path'
@@ -143,6 +143,7 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 	}
 
 	public void create() throws IOException {
+                // TODO YURA maybe use file.createNewFile()
 		FileOutputStream fos = new FileOutputStream(file);
 		fos.close();
 	}
@@ -194,6 +195,19 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 		return file.isDirectory() ? file.getName()+ "/" : file.getName();
 	}
 
+        /**
+         * Returns the path excluding the file or directory name and the "file" URL
+         * schema and host from where the file or directory specified in the
+         * Connector.open() method is opened. {@link #getName()} can be appended to
+         * this value to get a fully qualified path filename. The String resulting
+         * from this method looks as follows:
+         * <pre>
+         *   /&lt;root&gt;/&lt;directory&gt;/
+         * </pre>
+         * @return The path of a file or directory in the format specified above.
+         *
+         * @see net.yura.midp.io.JavaFileConnection#getPath()
+         */
 	public String getPath() {
                 // TODO YURA is this correct? should this return the full path or the parent?
 			return file.isDirectory() 

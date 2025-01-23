@@ -15,6 +15,12 @@ import java.util.Vector;
 import java.util.regex.Pattern;
 import javax.microedition.io.file.FileConnection;
 
+/**
+ * There are 2 implementations of FileConnection,
+ * this one is used on android and ios and another one that is used in j2se.
+ *
+ * @see org.me4se.psi.java1.gcf.file.FileConnectionImpl
+ */
 public class JavaFileConnection implements FileConnection {
 
     private static final String SPECIAL_CHARACTERS = "*.^?[]\\";
@@ -148,8 +154,22 @@ public class JavaFileConnection implements FileConnection {
         return this.file.getName();
     }
 
+    /**
+     * Returns the path excluding the file or directory name and the "file" URL
+     * schema and host from where the file or directory specified in the
+     * Connector.open() method is opened. {@link #getName()} can be appended to
+     * this value to get a fully qualified path filename. The String resulting
+     * from this method looks as follows:
+     * <pre>
+     *   /&lt;root&gt;/&lt;directory&gt;/
+     * </pre>
+     * @return The path of a file or directory in the format specified above.
+     *
+     * @see org.me4se.psi.java1.gcf.file.FileConnectionImpl#getPath()
+     */
     // Override
     public String getPath() {
+        // TODO is this correct? is MIDP API getPath same as J2SE API getPath??
         return this.file.getPath();
     }
 
@@ -159,6 +179,7 @@ public class JavaFileConnection implements FileConnection {
      */
     // Override
     public String getURL() {
+        // TODO do we want to use toASCIIString() ?
         return this.file.toURI().toString();
     }
 
@@ -239,7 +260,6 @@ public class JavaFileConnection implements FileConnection {
         if (!this.file.mkdir()) {
             throw new IOException("unable to create directory");
         }
-
     }
 
     // Override
@@ -280,7 +300,9 @@ public class JavaFileConnection implements FileConnection {
     public void rename(String newName) throws IOException {
         File directory = getParentDirectory(this.file);
         File targetFile = new File(directory, newName);
-        this.file.renameTo(targetFile);
+        if (!file.renameTo(targetFile)) {
+            throw new IOException("unable to rename to: " + newName);
+        }
     }
 
     // Override
@@ -298,6 +320,7 @@ public class JavaFileConnection implements FileConnection {
 
     // Override
     public void setHidden(boolean hidden) throws IOException {
+        // does not exist as a concept on android and ios
         throw new IOException("unsupported");
     }
 
