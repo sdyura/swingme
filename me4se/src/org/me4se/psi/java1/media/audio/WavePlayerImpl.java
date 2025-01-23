@@ -1,5 +1,6 @@
 package org.me4se.psi.java1.media.audio;
 
+import java.net.URI;
 import java.net.URL;
 import java.util.HashSet;
 import java.util.Set;
@@ -46,12 +47,18 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                 catch (Exception ex) {
                     LOGGER.log(Level.WARNING, "Failed to load with url: " + url, ex);
                     try {
-                        //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
-                        //audioInputStream = AudioSystem.getAudioInputStream(new File(new URL(dataSource.getLocator()).getPath()));
-                        audioInputStream = AudioSystem.getAudioInputStream(FileConnectionImpl.urlToFile(url));
+                        // only for actual file urls, try to get with file API
+                        if (url.startsWith("file:/")) {
+                            //audioInputStream = AudioSystem.getAudioInputStream(new File(new URL(dataSource.getLocator()).getPath()));
+                            audioInputStream = AudioSystem.getAudioInputStream(FileConnectionImpl.urlToFile(url));
+                        }
+                        else {
+                            audioInputStream = AudioSystem.getAudioInputStream(new URI(url).toURL());
+                        }
                     }
                     catch (Exception ex2) {
                         LOGGER.log(Level.WARNING, "Failed to load with url, falling back to loading all data.", ex2);
+                        //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
                         audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
                     }
                 }
