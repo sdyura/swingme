@@ -92,10 +92,12 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
                 file = urlToFile(url);
 	}
 
+        /**
+         * modern browsers will handle urls with both encoded and non-encoded chars
+         * but there is no single way in java that will handle this mix
+         * so we will try to use java URI, but also fallback to doing it manually
+         */
         public static File urlToFile(String url) {
-// modern browsers will handle urls with both encoded and non-encoded chars
-                // but there is no single way in java that will handle this mix
-                // so we will try to use java URI, but also fallback to doing it manually
                 try {
                     // supports url encoded spaces and other url encoded things
                     // a real space will cause a 'java.net.URISyntaxException: Illegal character in path'
@@ -193,13 +195,14 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 	}
 
 	public String getPath() {
-
+                // TODO YURA is this correct? should this return the full path or the parent?
 			return file.isDirectory() 
 				? file.getAbsolutePath() + "/"
 				: file.getAbsolutePath();
 	}
 
 	public String getURL() {
+                // TODO YURA is this correct? this will not do url encoding
 		return "file:///"+getPath();
 	}
 
@@ -211,7 +214,7 @@ public class FileConnectionImpl extends ConnectionImpl implements FileConnection
 	 * Will be left out. false is returned by default sind jdk1.1.8 does not support isHidden().
 	 */
 	public boolean isHidden() {
-		throw new RuntimeException("FileConnection.isHidden() not yet implemented!");
+                return file.isHidden();
 	}
 
 	public long lastModified() {
