@@ -42,7 +42,7 @@ public final class Graphics3D {
             targetGraphics.fillRect(vpX, vpY, vpW, vpH);
         }
         else {
-            targetGraphics._getAwtGraphics().drawImage(background.getImage().getImage()._image, vpX, vpY, vpW, vpH, null);
+            targetGraphics._getAwtGraphics().drawImage(targetGraphics.getImageToDraw(background.getImage().getImage()), vpX, vpY, vpW, vpH, null);
         }
     }
 
@@ -56,5 +56,4 @@ public final class Graphics3D {
     public static Hashtable getProperties() {
         return new Hashtable(0);
     }
-
 }
