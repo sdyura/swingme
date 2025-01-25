@@ -45,7 +45,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                     audioInputStream = AudioSystem.getAudioInputStream(new URL(url));
                 }
                 catch (Exception ex) {
-                    LOGGER.log(Level.WARNING, "Failed to load with url: " + url, ex);
+                    LOGGER.log(Level.INFO, "Failed to load with url: " + url, ex);
                     try {
                         // only for actual file urls, try to get with file API
                         if (url.startsWith("file:/")) {
@@ -57,7 +57,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                         }
                     }
                     catch (Exception ex2) {
-                        LOGGER.log(Level.WARNING, "Failed to load with url, falling back to loading all data.", ex2);
+                        LOGGER.log(Level.WARNING, "Failed to load with file, falling back to loading all data.", ex2);
                         //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
                         audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
                     }
