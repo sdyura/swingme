@@ -129,59 +129,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     }
 
     private boolean foreground;
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        // Eliminates colour banding
-        Window window = getWindow();
-
-        if (Build.VERSION.SDK_INT > 4) {
-            window.setFormat(PixelFormat.RGBX_8888);
-        }
-        else {
-            // on the 1.6 emulator if you use RGBX_8888 it gives a white blank screen when starting the app
-            window.setFormat(PixelFormat.RGBA_8888);
-        }
-
-        Logger.info("[AndroidMeActivity] onResume");
-        foreground = true;
-
-        if (wl!=null) {
-            wl.acquire();
-        }
-
-        AudioPlayer.onResume();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-
-        Logger.info("[AndroidMeActivity] onPause");
-        foreground = false;
-
-        AudioPlayer.onPause();
-
-        if (wl!=null) {
-            try {
-                wl.release();
-            }
-            catch (Exception ex) {
-                Logger.warn("exception in WakeLock release", ex);
-            }
-        }
-
-        MIDlet midlet = AndroidMeApp.getMIDlet();
-        if (midlet != null) {
-            try {
-                midlet.doPauseApp();
-            }
-            catch (Exception ex) {
-                Logger.warn("exception in pauseApp", ex);
-            }
-        }
-    }
 
     public boolean isForeground() {
         return foreground;
@@ -203,21 +150,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
                 }
     	    }
 	});
-    }
-
-    //Override
-    protected void onStop() {
-        super.onStop();
-        backgroundTime = System.currentTimeMillis();
-    }
-
-    //Override
-    protected void onStart() {
-        super.onStart();
-        backgroundTime = 0L;
-
-        hardKeyboardHidden = getResources().getConfiguration().hardKeyboardHidden;
-
     }
 
     public long getInBackgroundTime() {
@@ -296,7 +228,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         }.start();
     }
 
-
 //    private void closeMIDlet() {
 //        try {
 //            if (midlet != null) {
@@ -319,12 +250,80 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
 //        }
 //    }
 
+    //Override
+    protected void onStart() {
+        super.onStart();
+        backgroundTime = 0L;
+
+        hardKeyboardHidden = getResources().getConfiguration().hardKeyboardHidden;
+
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Eliminates colour banding
+        Window window = getWindow();
+
+        if (Build.VERSION.SDK_INT > 4) {
+            window.setFormat(PixelFormat.RGBX_8888);
+        }
+        else {
+            // on the 1.6 emulator if you use RGBX_8888 it gives a white blank screen when starting the app
+            window.setFormat(PixelFormat.RGBA_8888);
+        }
+
+        Logger.info("[AndroidMeActivity] onResume");
+        foreground = true;
+
+        if (wl!=null) {
+            wl.acquire();
+        }
+
+        AudioPlayer.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+
+        Logger.info("[AndroidMeActivity] onPause (isFinishing=" + isFinishing()+")");
+        foreground = false;
+
+        AudioPlayer.onPause();
+
+        if (wl!=null) {
+            try {
+                wl.release();
+            }
+            catch (Exception ex) {
+                Logger.warn("exception in WakeLock release", ex);
+            }
+        }
+
+        MIDlet midlet = AndroidMeApp.getMIDlet();
+        if (midlet != null) {
+            try {
+                midlet.doPauseApp();
+            }
+            catch (Exception ex) {
+                Logger.warn("exception in pauseApp", ex);
+            }
+        }
+    }
+
+    //Override
+    protected void onStop() {
+        super.onStop();
+        backgroundTime = System.currentTimeMillis();
+    }
 
     //Override
     protected void onDestroy() {
         super.onDestroy();
 
-        Logger.info("[AndroidMeActivity] onDestroy");
+        Logger.info("[AndroidMeActivity] onDestroy (isFinishing=" + isFinishing()+")");
 
         if (DEFAULT_ACTIVITY == this) {
 //            closeMIDlet();
@@ -337,7 +336,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
             DEFAULT_ACTIVITY = null;
         }
     }
-
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -435,7 +433,6 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         super.onConfigurationChanged(newConfig);
 
         try {
-
 	        // Checks the orientation of the screen
 	        //if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
 	        //}
