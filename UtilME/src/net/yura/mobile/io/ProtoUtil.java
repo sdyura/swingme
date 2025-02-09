@@ -173,13 +173,14 @@ public class ProtoUtil {
                             break;
                         }
                     }
-
                 }
 
+                if (value == null) {
+                    throw new NullPointerException("value null for key: " + key);
+                }
                 hashtable.put(key, value);
 
                 in2.popLimit(lim);
-
             }
             else {
                 in2.skipField(tag);
