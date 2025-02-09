@@ -1,17 +1,14 @@
 package net.yura.android;
 
 import net.yura.mobile.logging.Logger;
-import net.yura.mobile.util.Url;
-import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
-import android.os.Bundle;
 import android.view.WindowManager;
 
 /**
- * really simple Activity to show and hide a loading screen
+ * really simple util to show and hide a loading screen
  */
-public class LoadingDialog extends Activity implements Runnable {
+public class LoadingDialog implements Runnable {
 
     public static final String PARAM_MESSAGE = "message";
     public static final String PARAM_CANCELLABLE = "cancellable";
@@ -22,30 +19,20 @@ public class LoadingDialog extends Activity implements Runnable {
     private String action;
     private String loadingMessage;
     private boolean cancellable;
-    
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
 
-        String command;
-        if (getIntent().getData() != null) {
-            Url url = new Url( getIntent().getData().toString() );
-            loadingMessage = url.getQueryParameter(PARAM_MESSAGE);
-            cancellable = Boolean.parseBoolean(url.getQueryParameter(PARAM_CANCELLABLE));
-            command = url.getQueryParameter(PARAM_COMMAND);
-        } else {
-            loadingMessage = getIntent().getStringExtra(PARAM_MESSAGE);
-            cancellable = getIntent().getBooleanExtra(PARAM_CANCELLABLE, false);
-            command = getIntent().getStringExtra(PARAM_COMMAND);
-        }
-        if (command == null || "".equals(command)) {
-            command = "setup";
-        }
-        runAction(command,0);
-        
-        finish();
+    private LoadingDialog() {
     }
-    
+
+    public static void setupAndShow(String loadingMessage, boolean cancellable) {
+        LoadingDialog setupTask = new LoadingDialog();
+        setupTask.loadingMessage = loadingMessage;
+        setupTask.cancellable = cancellable;
+        setupTask.runAction("setup", 0);
+    }
+
+    public static void hide() {
+        new LoadingDialog().runAction("hide", 0);
+    }
 
 //    public void show(String loadingMessage) {
 //        this.loadingMessage = loadingMessage;
@@ -100,6 +87,9 @@ public class LoadingDialog extends Activity implements Runnable {
                         setWindowTouchable(true);
                     }
                     dialog = null;
+                }
+                else {
+                    System.out.println("WARN!! [LoadingDialog] action called, but no dialog to do anything with!! " + action);
                 }
             }
         }

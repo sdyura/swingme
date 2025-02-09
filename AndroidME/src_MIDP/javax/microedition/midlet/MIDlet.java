@@ -9,6 +9,7 @@ import javax.microedition.io.ConnectionNotFoundException;
 import javax.microedition.lcdui.Display;
 import net.yura.android.AndroidMeActivity;
 import net.yura.android.AndroidMeApp;
+import net.yura.android.LoadingDialog;
 import net.yura.android.WebViewActivity;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Url;
@@ -121,7 +122,20 @@ public abstract class MIDlet {
             boolean isProtoNativeForResult = url.startsWith(PROTOCOL_NATIVE_FOR_RESULT);
             Activity activity = AndroidMeActivity.DEFAULT_ACTIVITY;
 
-            if (isProtoNative || isProtoNativeForResult) {
+            // we can NOT use real android Activity for this, as Android does not respect the order the activity is started
+            // so if we call show and then hide in quick succession, then it may end up calling hide first
+            if (url.startsWith("nativeNoResult://net.yura.android.LoadingDialog")) {
+                String loadingMessage = content.getQueryParameter(LoadingDialog.PARAM_MESSAGE);
+                boolean cancellable = Boolean.parseBoolean(content.getQueryParameter(LoadingDialog.PARAM_CANCELLABLE));
+                String command = content.getQueryParameter(LoadingDialog.PARAM_COMMAND);
+                if (command == null || "".equals(command) || "setup".equals(command)) {
+                    LoadingDialog.setupAndShow(loadingMessage, cancellable);
+                }
+                else {
+                    LoadingDialog.hide();
+                }
+            }
+            else if (isProtoNative || isProtoNativeForResult) {
 
                 if (isProtoNativeForResult) {
                     hideSoftKeyboard();
