@@ -13,8 +13,8 @@ import javax.microedition.lcdui.Display;
 import apple.c.Globals;
 import apple.coregraphics.c.CoreGraphics;
 import apple.foundation.NSArray;
-import apple.foundation.NSBundle;
 import apple.foundation.NSData;
+import apple.foundation.NSDictionary;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
 import apple.foundation.NSURLComponents;
@@ -304,13 +304,31 @@ public abstract class MIDlet {
                 }
             }
             else {
-                UIApplication.sharedApplication().openURL(nsUrl);
+                // on emulator this returns false correctly, but on real device this can return true, but then fail when open is called.
+                // e.g. mailto: url returns false on emulator, but true on device with no Mail app installed, resulting in open failing.
+                if (!UIApplication.sharedApplication().canOpenURL(nsUrl)) {
+                    throw new Exception("canOpenURL false for url: " + nsUrl);
+                }
+
+                try {
+                    UIApplication.sharedApplication().openURLOptionsCompletionHandler(nsUrl, (NSDictionary<String, Object>) NSDictionary.dictionary(), new UIApplication.Block_openURLOptionsCompletionHandler() {
+                        // called async!!! so only when the current event returns control of the event thread!
+                        @Override
+                        public void call_openURLOptionsCompletionHandler(boolean success) {
+                            // TODO we want to make the platformRequest method throw an error if this returns false
+                            System.out.println("openURLOptionsCompletionHandler " + success);
+                        }
+                    });
+                }
+                catch (Throwable ex) {
+                    UIApplication.sharedApplication().openURL(nsUrl);
+                }
             }
         }
         catch (Throwable e) {
             //#debug debug
             //Logger.warn("error handling " + url, e);
-            e.printStackTrace(); // TODO
+            e.printStackTrace(System.out); // TODO
 
             ConnectionNotFoundException connEx = new ConnectionNotFoundException(url);
             connEx.initCause(e);

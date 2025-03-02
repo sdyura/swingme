@@ -6,7 +6,7 @@ import net.yura.ios.iOSUtil;
 import java.util.ArrayList;
 import java.util.List;
 import apple.coregraphics.c.CoreGraphics;
-import apple.coregraphics.struct.CGRect;
+import apple.corefoundation.struct.CGRect;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSThread;
 

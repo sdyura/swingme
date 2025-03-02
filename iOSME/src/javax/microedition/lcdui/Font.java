@@ -2,7 +2,7 @@ package javax.microedition.lcdui;
 
 import java.util.Hashtable;
 import java.util.Map;
-import apple.coregraphics.struct.CGSize;
+import apple.corefoundation.struct.CGSize;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSMutableString;
 import apple.uikit.UIFont;
