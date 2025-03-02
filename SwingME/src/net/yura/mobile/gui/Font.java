@@ -26,6 +26,7 @@ import java.util.Vector;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.lcdui.game.Sprite;
+import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.ImageUtil;
 import net.yura.mobile.util.Properties;
@@ -105,9 +106,8 @@ public class Font {
 	 */
 	public static Font getFont(String descriptor, String[] imagePaths, int[] colors) {
 
+		InputStream is = Application.getResourceAsStream(descriptor);
 		try {
-
-                    InputStream is = Application.getResourceAsStream(descriptor);
 
                     Image[] characterImage = new Image[imagePaths.length];
                     for (int c=0;c<imagePaths.length;c++) {
@@ -123,6 +123,9 @@ public class Font {
                 catch (IOException ex) {
                     Logger.warn("cant get font " + descriptor, ex);
                     throw new RuntimeException("cant get font " + descriptor);
+		}
+		finally {
+                    FileUtil.close(is);
 		}
 	}
 
@@ -227,7 +230,6 @@ public class Font {
 
             integers = null;
             return f;
-
         }
 
 	public static int getShortUnsigned(DataInputStream dis) throws IOException {
@@ -270,12 +272,16 @@ public class Font {
 	public static Font getFont(String name) {
 
 		try {
-
                         Font f = new Font();
 
 			Properties newfont = new Properties();
-
-			newfont.load( Application.getResourceAsStream(name) );
+			InputStream fontIs = Application.getResourceAsStream(name);
+			try {
+				newfont.load(fontIs);
+			}
+			finally {
+				FileUtil.close(fontIs);
+			}
 			String baseDir = name.substring(0, name.lastIndexOf('/') + 1);
 
 			String[] offsetsText = StringUtil.split(newfont.getProperty("offsets"), ',');
@@ -301,7 +307,6 @@ public class Font {
 					}
 
 					charCode++;
-
 				}
 			}
 
@@ -326,7 +331,6 @@ public class Font {
 
                                 f.characterImage[c] = fontimage;
 				//imageTable.put( new Integer(colors[c])	, fontimage);
-
 			}
 
 			String numbermodeString = newfont.getProperty("numbermode");
@@ -410,7 +414,6 @@ public class Font {
                     Logger.warn("unable to load font: " + name, ex);
                     throw new RuntimeException("unable to load font: "+name);
 		}
-
 	}
 
         //  -----------------------------------------------------------------
