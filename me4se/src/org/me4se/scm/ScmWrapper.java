@@ -270,7 +270,7 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
         g2.scale(scale, scale); // we have to scale the graphics as a pixel location on the image may not align exactly with a dip location
         int x1 = (int) (clip.x/scale),y1 = (int) (clip.y/scale),x2 = (int) ((clip.x+clip.width)/scale),y2 = (int) ((clip.y+clip.height)/scale);
         if (!g.drawImage(offScreenCache, x1, y1, x2, y2, x1, y1, x2, y2, this)) {
-          System.out.println("DRAWIMAGE WAS RETURNING FALSE!!!");
+          java.lang.System.out.println("DRAWIMAGE WAS RETURNING FALSE!!!");
         }
         g2.scale(1 / scale, 1 / scale);
         // g.drawImage(offScreen, 0, 0, this);

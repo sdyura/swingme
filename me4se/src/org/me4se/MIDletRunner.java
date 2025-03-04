@@ -38,7 +38,7 @@ public class MIDletRunner extends Applet {
    */
 
   public void start() {
-    System.out.println("Applet start was called.");
+    java.lang.System.out.println("Applet start was called.");
 
     startCount++;
 
@@ -47,7 +47,7 @@ public class MIDletRunner extends Applet {
     } else {
       boolean restartable = ApplicationManager.getBooleanProperty("me4se.restartable", true);
 
-      System.out
+      java.lang.System.out
           .println("Calling ApplicationManager.manager.start(); restartable: "
               + restartable + " start count: " + startCount);
 
@@ -83,7 +83,7 @@ public class MIDletRunner extends Applet {
 
     boolean restartable = ApplicationManager.getBooleanProperty("me4se.restartable", true);
 
-    System.out.println("Applet stop() was called. Restartable: " + restartable);
+    java.lang.System.out.println("Applet stop() was called. Restartable: " + restartable);
 
     if (restartable) {
       ApplicationManager.getInstance().pause();
@@ -96,7 +96,7 @@ public class MIDletRunner extends Applet {
    */
 
   public void destroy() {
-    System.out.println("Applet destroy() was called.");
+    java.lang.System.out.println("Applet destroy() was called.");
     ApplicationManager.getInstance().destroy(true, true);
   }
 

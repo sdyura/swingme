@@ -188,7 +188,7 @@ public class JadFile {
       load(new URL(url).openStream());
     } else {
       if (new File(url).exists()) {
-        System.out.println("Loading JAD from file : " + url);
+        java.lang.System.out.println("Loading JAD from file : " + url);
         FileInputStream fin = new FileInputStream(url);
         try {
           load(fin);
@@ -198,7 +198,7 @@ public class JadFile {
       } else {
         InputStream in = getClass().getResourceAsStream(url);
         if (in != null) {
-          System.out.println("Loading JAD from classpath : " + url);
+          java.lang.System.out.println("Loading JAD from classpath : " + url);
           load(in);
         } else {
           throw new IOException("\"" + url

@@ -11,11 +11,17 @@ import javax.microedition.midlet.ApplicationManager;
  */
 
 public class System {
+    /**
+     * @deprecated do not use as not captured by grasshopper
+     */
    public  static PrintStream  err = java.lang.System.err;
+    /**
+     * @deprecated do not use as not captured by grasshopper
+     */
    public static PrintStream  out = java.lang.System.out;
-    
+
    public static Properties properties = new Properties();
-   
+
    public static void arraycopy(Object src, int srcPos, Object dest, int destPos, int length) {
        java.lang.System.arraycopy(src, srcPos, dest, destPos, length);
    }
