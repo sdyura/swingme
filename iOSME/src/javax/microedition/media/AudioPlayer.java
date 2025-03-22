@@ -5,21 +5,27 @@ import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import apple.avfaudio.AVAudioPlayer;
 import apple.avfaudio.AVAudioSession;
+import apple.avfaudio.protocol.AVAudioPlayerDelegate;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
 import apple.uniformtypeidentifiers.UTType;
 import libcore.io.Streams;
 
-class AudioPlayer implements Player {
+class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
-    private static final AVAudioSession audioSession = AVAudioSession.sharedInstance();
+    public static final AVAudioSession audioSession = AVAudioSession.sharedInstance();
 
     //AVPlayer player works equally well with local and remote media files
     //AVAudioPlayer Apple recommends that you use this class for audio playback unless you are playing audio captured from a network stream
-    AVAudioPlayer player;
+    final AVAudioPlayer player;
+    final List<PlayerListener> listeners = new ArrayList<>();
 
     private final static double SECONDS_MICROSECOND = 1_000_000D;
 
@@ -38,6 +44,7 @@ class AudioPlayer implements Player {
         if (outError.get() != null) {
             throw new IOException("AVAudioPlayer Error: " + outError.get());
         }
+        player.setDelegate(this);
     }
 
     public AudioPlayer(String locator) throws IOException {
@@ -47,6 +54,25 @@ class AudioPlayer implements Player {
         player = AVAudioPlayer.alloc().initWithContentsOfURLError(nsUrl, outError);
         if (outError.get() != null) {
             throw new IOException("AVAudioPlayer Error: " + outError.get());
+        }
+        player.setDelegate(this);
+    }
+
+    public void audioPlayerDecodeErrorDidOccurError(AVAudioPlayer player, NSError error) {
+        firePlayerUpdate(PlayerListener.ERROR, error);
+    }
+
+    public void audioPlayerDidFinishPlayingSuccessfully(AVAudioPlayer player, boolean flag) {
+        firePlayerUpdate(PlayerListener.END_OF_MEDIA, null);
+    }
+
+    /**
+     * @see javax.microedition.media.player.AudioPlayer#sendListenerEvent(String, Object)
+     */
+    private void firePlayerUpdate(String event, Object eventData) {
+        // TODO on android this is run on UI thread, should we also do that here?
+        for (PlayerListener listener : listeners) {
+            listener.playerUpdate(this, event, eventData);
         }
     }
 
@@ -63,13 +89,12 @@ class AudioPlayer implements Player {
 
     @Override
     public void addPlayerListener(PlayerListener playerListener) {
-        // TODO
-        //player.setDelegate(new AVAudioPlayerDelegate() {...});
+        listeners.add(playerListener);
     }
 
     @Override
-    public void close() {
-        // does not seem to be needed
+    public void removePlayerListener(PlayerListener playerListener) {
+        listeners.remove(playerListener);
     }
 
     @Override
@@ -114,11 +139,6 @@ class AudioPlayer implements Player {
     }
 
     @Override
-    public void removePlayerListener(PlayerListener playerListener) {
-
-    }
-
-    @Override
     public void setLoopCount(int count) {
         player.setNumberOfLoops(count);
     }
@@ -134,18 +154,35 @@ class AudioPlayer implements Player {
 
         //boolean isOtherAudioPlaying = AVAudioSession.sharedInstance().isOtherAudioPlaying();
         // if user is watching video or playing music, then do not play sound
+        // tested with youtube video in browser and spotify music
         if (audioSession.secondaryAudioShouldBeSilencedHint()) {
             return;
         }
 
         boolean success = player.play();
-        if (!success) {
-            System.out.println("unable to start playback! " + this);
+        if (success) {
+            firePlayerUpdate(PlayerListener.STARTED, getMediaTime());
+        }
+        else {
+            throw new MediaException("unable to start playback! " + this);
         }
     }
 
     @Override
     public void stop() throws MediaException {
+        player.pause();
+        firePlayerUpdate(PlayerListener.STOPPED, getMediaTime());
+    }
+
+    @Override
+    public void close() {
+        // TODO some places say this needs to be called on iOSUtil.callOnMainThread
         player.stop();
+        firePlayerUpdate(PlayerListener.CLOSED, null);
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + " " + player + " " + player.url();
     }
 }
