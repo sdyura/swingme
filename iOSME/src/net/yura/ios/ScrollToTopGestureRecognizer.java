@@ -5,6 +5,7 @@ import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.components.ScrollPane;
 import net.yura.mobile.gui.components.Window;
+import net.yura.mobile.logging.Logger;
 import java.util.List;
 import apple.coregraphics.c.CoreGraphics;
 import apple.corefoundation.struct.CGPoint;
@@ -18,6 +19,7 @@ import apple.uikit.protocol.UIScrollViewDelegate;
 public class ScrollToTopGestureRecognizer implements UIScrollViewDelegate {
 
     public static void init(UIViewController vc) {
+        // TODO get main screen another way, UIScreen screen = vc.view().window().windowScene().screen();
 
         // for unknown reasons, the UIScrollView needs to have the width of the screen
         UIScrollView scrollView = UIScrollView.alloc().initWithFrame(new CGRect(CoreGraphics.CGPointZero(),
@@ -31,11 +33,16 @@ public class ScrollToTopGestureRecognizer implements UIScrollViewDelegate {
 
     @Override
     public boolean scrollViewShouldScrollToTop(UIScrollView ignore) {
-        Window window = DesktopPane.getDesktopPane().getSelectedFrame();
-        ScrollPane scrollPane = findScrollPane(window);
-        if (scrollPane != null) {
-            scrollPane.getView().setLocation(scrollPane.getView().getX(), scrollPane.getViewPortY());
-            scrollPane.repaint();
+        try {
+            Window window = DesktopPane.getDesktopPane().getSelectedFrame();
+            ScrollPane scrollPane = findScrollPane(window);
+            if (scrollPane != null) {
+                scrollPane.getView().setLocation(scrollPane.getView().getX(), scrollPane.getViewPortY());
+                scrollPane.repaint();
+            }
+        } // we HAVE to catch errors here, if we allow them to throw into obj-c code, this will kill the app!
+        catch (Throwable th) {
+            Logger.error("error in scrollViewShouldScrollToTop", th);
         }
         return false;
     }
