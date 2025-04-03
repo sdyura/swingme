@@ -413,7 +413,7 @@ public class OptionPane extends Frame implements Runnable, ActionListener {
             }
         }
         catch(Throwable t) {
-          Logger.error(null, t);
+          Logger.warn("unable to open OptionPane", t);
         }
     }
 

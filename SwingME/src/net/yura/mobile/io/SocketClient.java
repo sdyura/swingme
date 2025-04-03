@@ -432,8 +432,8 @@ public abstract class SocketClient implements Runnable {
             Logger.info("[SocketClient] ENDING "+ name +" "+id);
         }
         catch (Throwable t){
-            //#debug error
-            Logger.error(null, t);
+            //#debug warn
+            Logger.warn(null, t);
         }
     }
 

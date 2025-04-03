@@ -210,7 +210,7 @@ public abstract class LocationMonitor implements ServiceLink.TaskHandler,Runnabl
             }
           }
           catch(Throwable t) {
-            Logger.error(null, t);
+            Logger.warn(null, t);
           }
     }
 

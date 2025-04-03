@@ -194,7 +194,7 @@ public class ImageUtil {
    * @param fileBytes
    * @return Image
    */
-  public static Image getJPEGthumb (byte[] fileBytes ) {
+  public static Image getJPEGthumb(byte[] fileBytes) {
     Image image = null;
 
     try {
@@ -226,7 +226,7 @@ public class ImageUtil {
       }
     }
     catch (Throwable e) {
-      Logger.error(null, e);
+      Logger.warn("unable to getJPEGthumb", e);
     }
 
     return image;

@@ -317,7 +317,7 @@ public class Camera extends Component implements Runnable, PlayerListener {
             }
         }
         catch (Throwable e) {
-            Logger.error(null, e);
+            Logger.warn(null, e);
         }
         finally {
 
