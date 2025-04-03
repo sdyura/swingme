@@ -4,6 +4,7 @@ import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.KeyEvent;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
+import net.yura.mobile.logging.Logger;
 import org.moe.natj.general.Pointer;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
@@ -114,27 +115,32 @@ public class CanvasView extends UIView implements UIKeyInput {
     private static final int POINTER_RELEASED = 2;
 
     private void fireMultitouchEvent(NSSet<? extends UITouch> touches, int type) {
-        int count = (int)touches.count();
-        int[] xs = new int[count];
-        int[] ys = new int[count];
-        int[] types = new int[count];
+        try {
+            int count = (int) touches.count();
+            int[] xs = new int[count];
+            int[] ys = new int[count];
+            int[] types = new int[count];
 
-        int c=0;
-        NSEnumerator<? extends UITouch> it = touches.objectEnumerator();
-        UITouch touch = it.nextObject();
-        while (touch != null) {
-            CGPoint point = touch.locationInView(this);
-            xs[c] = (int)point.x();
-            ys[c] = (int)point.y();
-            types[c] = type;
+            int c = 0;
+            NSEnumerator<? extends UITouch> it = touches.objectEnumerator();
+            UITouch touch = it.nextObject();
+            while (touch != null) {
+                CGPoint point = touch.locationInView(this);
+                xs[c] = (int) point.x();
+                ys[c] = (int) point.y();
+                types[c] = type;
 
-            touch = it.nextObject();
-            c++;
+                touch = it.nextObject();
+                c++;
+            }
+
+            //System.out.println("fireMultitouchEvent " + Arrays.toString(types) + " " + Arrays.toString(xs) + " " + Arrays.toString(ys));
+
+            canvas.multitouchEvent(types, xs, ys);
         }
-
-        //System.out.println("fireMultitouchEvent " + Arrays.toString(types) + " " + Arrays.toString(xs) + " " + Arrays.toString(ys));
-
-        canvas.multitouchEvent(types, xs, ys);
+        catch (Throwable th) {
+            Logger.warn("error in multitouchEvent", th);
+        }
     }
 
     @Override

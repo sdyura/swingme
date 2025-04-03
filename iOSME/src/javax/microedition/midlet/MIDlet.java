@@ -3,6 +3,7 @@ package javax.microedition.midlet;
 import net.yura.ios.iOSNotifications;
 import net.yura.ios.WebViewController;
 import net.yura.ios.iOSUtil;
+import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Url;
 import java.io.File;
 import java.lang.reflect.Method;
@@ -105,11 +106,21 @@ public abstract class MIDlet {
     }
 
     public final void doPauseApp() {
-        this.pauseApp();
+        try {
+            this.pauseApp();
+        }
+        catch (Throwable ex) {
+            Logger.warn("error in pauseApp");
+        }
     }
 
-    public final void doDestroyApp(boolean unconditional) throws MIDletStateChangeException {
-        this.destroyApp(unconditional);
+    public final void doDestroyApp() {
+        try {
+            this.destroyApp(true);
+        }
+        catch (Throwable th) {
+            Logger.warn("error in destroyApp(true)", th);
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import net.yura.mobile.logging.Logger;
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
@@ -254,8 +255,8 @@ V: (Vertical) //vertical direction
             try {
                 midlet.saveState();
             }
-            catch (Exception ex) {
-                ex.printStackTrace();
+            catch (Throwable ex) {
+                Logger.warn("error in saveState", ex);
             }
         }
     }

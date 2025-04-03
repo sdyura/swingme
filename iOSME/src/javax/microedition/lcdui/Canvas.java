@@ -3,6 +3,7 @@ package javax.microedition.lcdui;
 import net.yura.ios.AppController;
 import net.yura.ios.CanvasView;
 import net.yura.ios.iOSUtil;
+import net.yura.mobile.logging.Logger;
 import java.util.ArrayList;
 import java.util.List;
 import apple.coregraphics.c.CoreGraphics;
@@ -202,8 +203,18 @@ public abstract class Canvas extends Displayable {
     }
 
     public void fireKeyPressedReleased(int code) {
-        keyPressed(code);
-        keyReleased(code);
+        try {
+            keyPressed(code);
+        }
+        catch (Throwable th) {
+            Logger.warn("error in keyPressed " + code, th);
+        }
+        try {
+            keyReleased(code);
+        }
+        catch (Throwable th) {
+            Logger.warn("error in keyReleased " +code, th);
+        }
     }
 
     protected void keyPressed(int keyCode) {
@@ -325,11 +336,21 @@ public abstract class Canvas extends Displayable {
     protected void showNotify() {}
 
     public final void fireHideNotify() {
-        hideNotify();
+        try {
+            hideNotify();
+        }
+        catch (Throwable th) {
+            Logger.warn("error in hideNotify", th);
+        }
     }
 
     public final void fireShowNotify() {
-        showNotify();
+        try {
+            showNotify();
+        }
+        catch (Throwable th) {
+            Logger.warn("error in showNotify", th);
+        }
     }
 
     public void serviceRepaints() {

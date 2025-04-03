@@ -1,6 +1,7 @@
 package net.yura.ios;
 
 import net.yura.mobile.logging.Logger;
+import org.jetbrains.annotations.NotNull;
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
@@ -9,11 +10,11 @@ import java.util.Locale;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.foundation.NSArray;
-import apple.foundation.NSBundle;
 import apple.foundation.NSCoder;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSError;
+import apple.foundation.NSException;
 import apple.foundation.NSLocale;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
@@ -66,6 +67,34 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         UIScreen screen = UIScreen.mainScreen();
         window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
+
+        final Foundation.Function_NSGetUncaughtExceptionHandler_ret iOSExceptionHandler = Foundation.NSGetUncaughtExceptionHandler();
+        Foundation.NSSetUncaughtExceptionHandler(new Foundation.Function_NSSetUncaughtExceptionHandler() {
+            @Override
+            public void call_NSSetUncaughtExceptionHandler(@NotNull NSException exception) {
+                Logger.error("iOS native UncaughtException in: " + Thread.currentThread() + " " + exception);
+                if (iOSExceptionHandler != null) {
+                    iOSExceptionHandler.call_NSGetUncaughtExceptionHandler_ret(exception);
+                }
+            }
+        });
+
+        /**
+         * on iOS the main thread has a different UncaughtExceptionHandler to the rest
+         * we want to also intercept that and log at 'error' level to trigger immediate crash reporting
+         * @see org.moe.IOSLauncher#main(String[])
+         * @see org.moe.natj.objc.ObjCRuntime#crashAppWhenExceptionUncaught()
+         */
+        final Thread.UncaughtExceptionHandler mainThreadUncaughtExceptionHandler = Thread.currentThread().getUncaughtExceptionHandler();
+        if (mainThreadUncaughtExceptionHandler != null && !(mainThreadUncaughtExceptionHandler instanceof ThreadGroup)) {
+            Thread.currentThread().setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+                @Override
+                public void uncaughtException(Thread thread, Throwable ex) {
+                    Logger.error("Exception in main thread \""+thread+"\"", ex);
+                    mainThreadUncaughtExceptionHandler.uncaughtException(thread, ex);
+                }
+            });
+        }
 
         // will force gc each time the app is put into background
         GCUtil.register();
@@ -231,12 +260,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         MIDlet midlet = MIDlet.DEFAULT_MIDLET;
         if (midlet != null) {
-            try {
-                midlet.doPauseApp();
-            }
-            catch (Exception ex) {
-                ex.printStackTrace();
-            }
+            midlet.doPauseApp();
         }
     }
 
@@ -246,12 +270,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         MIDlet midlet = MIDlet.DEFAULT_MIDLET;
         if (midlet != null) {
-            try {
-                midlet.doDestroyApp(true);
-            }
-            catch (Exception ex) {
-                ex.printStackTrace();
-            }
+            midlet.doDestroyApp();
         }
     }
 
@@ -267,22 +286,21 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
     @Override
     public void applicationDidRegisterForRemoteNotificationsWithDeviceToken(UIApplication application, NSData deviceToken) {
-
-        String apsEnvironment = iOSProvisioning.getApsEnvironment();
-        if (apsEnvironment != null) {
-            System.setProperty("aps-environment", apsEnvironment);
-        }
-
-        byte[] bytes = iOSUtil.toBytes(deviceToken);
-        // https://help.pushwoosh.com/hc/en-us/articles/360000364923-What-is-a-Device-token-
-        // says that the token should be lower case
-        String tokenString = IntegralToString.bytesToHexString(bytes, false);
-
         try {
+            String apsEnvironment = iOSProvisioning.getApsEnvironment();
+            if (apsEnvironment != null) {
+                System.setProperty("aps-environment", apsEnvironment);
+            }
+
+            byte[] bytes = iOSUtil.toBytes(deviceToken);
+            // https://help.pushwoosh.com/hc/en-us/articles/360000364923-What-is-a-Device-token-
+            // says that the token should be lower case
+            String tokenString = IntegralToString.bytesToHexString(bytes, false);
+
             MIDlet.DEFAULT_MIDLET.pushNotificationsToken(tokenString);
         }
-        catch (Exception ex) {
-            ex.printStackTrace();
+        catch (Throwable ex) {
+            Logger.warn("error in pushNotificationsToken", ex);
         }
     }
 

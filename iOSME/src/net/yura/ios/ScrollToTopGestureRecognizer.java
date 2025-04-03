@@ -42,7 +42,7 @@ public class ScrollToTopGestureRecognizer implements UIScrollViewDelegate {
             }
         } // we HAVE to catch errors here, if we allow them to throw into obj-c code, this will kill the app!
         catch (Throwable th) {
-            Logger.error("error in scrollViewShouldScrollToTop", th);
+            Logger.warn("error in scrollViewShouldScrollToTop", th);
         }
         return false;
     }

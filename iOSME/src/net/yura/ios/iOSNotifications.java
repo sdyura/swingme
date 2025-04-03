@@ -66,7 +66,12 @@ public class iOSNotifications implements UNUserNotificationCenterDelegate {
         }
 
         // user clicked on notification, we can clear the app icon badge
-        UIApplication.sharedApplication().setApplicationIconBadgeNumber(0);
+        try {
+            UNUserNotificationCenter.currentNotificationCenter().setBadgeCountWithCompletionHandler(0, null);
+        }
+        catch (Throwable th) {
+            UIApplication.sharedApplication().setApplicationIconBadgeNumber(0);
+        }
     }
 
     /**

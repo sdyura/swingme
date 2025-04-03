@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import apple.avfaudio.AVAudioPlayer;
 import apple.avfaudio.AVAudioSession;
 import apple.avfaudio.protocol.AVAudioPlayerDelegate;
@@ -22,13 +24,41 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
     public static final AVAudioSession audioSession = AVAudioSession.sharedInstance();
 
+    /**
+     * we need to keep a reference to all players that are playing or iOS gets confused
+     * when the references of players still playing get collected and crashes
+     * https://stackoverflow.com/a/50530407
+     */
+    private static Set<AudioPlayer> allSounds = ConcurrentHashMap.newKeySet();
+
     //AVPlayer player works equally well with local and remote media files
     //AVAudioPlayer Apple recommends that you use this class for audio playback unless you are playing audio captured from a network stream
     final AVAudioPlayer player;
     final List<PlayerListener> listeners = new ArrayList<>();
 
     private final static double SECONDS_MICROSECOND = 1_000_000D;
-
+/*
+    public static void configureAudioSession() {
+        try {
+            // Set the audio session category and mode.
+            // is "options: [.mixWithOthers]" needed??
+            boolean success = iOSUtil.doTry((err) -> audioSession.setCategoryError(AVFAudio.AVAudioSessionCategoryAmbient(), err));
+            if (!success) {
+                throw new Exception("result false, failed to set Category");
+            }
+            // WARNING! blocking operation, should be done in background thread
+            // active may only be needed for "Playback" Category, docs are not very clear
+            // if we do need to call this, do we need to call it when app comes back from background?
+            //boolean success2 = iOSUtil.doTry((err) -> audioSession.setActiveError(true, err));
+            //if (!success2) {
+            //    throw new Exception("result false, failed to set Active");
+            //}
+        }
+        catch (Exception ex) {
+            System.out.println("Failed to set the audio session configuration: " + ex);
+        }
+    }
+*/
     public AudioPlayer(InputStream ins, String mimeType) throws IOException, MediaException {
 
         UTType type = UTType.typeWithMIMEType(mimeType);
@@ -71,8 +101,14 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
      */
     private void firePlayerUpdate(String event, Object eventData) {
         // TODO on android this is run on UI thread, should we also do that here?
+        // TODO what if the listener calls removePlayerListener, we will get a ConcurrentModificationException
         for (PlayerListener listener : listeners) {
-            listener.playerUpdate(this, event, eventData);
+            try {
+                listener.playerUpdate(this, event, eventData);
+            }
+            catch (Exception ex) {
+                Logger.getLogger(AudioPlayer.class.getName()).log(Level.WARNING, "error firing PlayerListener " + listener, ex);
+            }
         }
     }
 
@@ -129,8 +165,8 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
     @Override
     public void prefetch() throws MediaException {
-        // not needed
-        //player.prepareToPlay();
+        // this is not NEEDED, but in case we want to prefetch, we can give that option
+        player.prepareToPlay();
     }
 
     @Override
@@ -161,6 +197,7 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
         boolean success = player.play();
         if (success) {
+            allSounds.add(this);
             firePlayerUpdate(PlayerListener.STARTED, getMediaTime());
         }
         else {
@@ -178,6 +215,7 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
     public void close() {
         // TODO some places say this needs to be called on iOSUtil.callOnMainThread
         player.stop();
+        allSounds.remove(AudioPlayer.this);
         firePlayerUpdate(PlayerListener.CLOSED, null);
     }
 

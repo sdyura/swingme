@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import net.yura.mobile.logging.Logger;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
@@ -7,10 +8,12 @@ import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSError;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSOperationQueue;
@@ -129,7 +132,12 @@ public class iOSUtil {
             MAIN_QUEUE.addOperationWithBlock(new NSOperationQueue.Block_addOperationWithBlock() {
                 @Override
                 public void call_addOperationWithBlock() {
-                    thing.run();
+                    try {
+                        thing.run();
+                    }
+                    catch (Throwable th) {
+                        Logger.warn("error in callOnMainThread: " + thing, th);
+                    }
                 }
             });
         }
@@ -193,5 +201,14 @@ public class iOSUtil {
         else {
             return NSURL.URLWithString(url);
         }
+    }
+
+    public static <R> R invokeChecked(Function<Ptr<NSError>, R> method) throws Exception {
+        Ptr<NSError> outError = PtrFactory.newObjectReference(NSError.class);
+        R result = method.apply(outError);
+        if (outError.get() != null) {
+            throw new Exception("Error: " + outError.get());
+        }
+        return result;
     }
 }
