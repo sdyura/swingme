@@ -68,34 +68,6 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
 
-        final Foundation.Function_NSGetUncaughtExceptionHandler_ret iOSExceptionHandler = Foundation.NSGetUncaughtExceptionHandler();
-        Foundation.NSSetUncaughtExceptionHandler(new Foundation.Function_NSSetUncaughtExceptionHandler() {
-            @Override
-            public void call_NSSetUncaughtExceptionHandler(@NotNull NSException exception) {
-                Logger.error("iOS native UncaughtException in: " + Thread.currentThread() + " " + exception);
-                if (iOSExceptionHandler != null) {
-                    iOSExceptionHandler.call_NSGetUncaughtExceptionHandler_ret(exception);
-                }
-            }
-        });
-
-        /**
-         * on iOS the main thread has a different UncaughtExceptionHandler to the rest
-         * we want to also intercept that and log at 'error' level to trigger immediate crash reporting
-         * @see org.moe.IOSLauncher#main(String[])
-         * @see org.moe.natj.objc.ObjCRuntime#crashAppWhenExceptionUncaught()
-         */
-        final Thread.UncaughtExceptionHandler mainThreadUncaughtExceptionHandler = Thread.currentThread().getUncaughtExceptionHandler();
-        if (mainThreadUncaughtExceptionHandler != null && !(mainThreadUncaughtExceptionHandler instanceof ThreadGroup)) {
-            Thread.currentThread().setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread thread, Throwable ex) {
-                    Logger.error("Exception in main thread \""+thread+"\"", ex);
-                    mainThreadUncaughtExceptionHandler.uncaughtException(thread, ex);
-                }
-            });
-        }
-
         // will force gc each time the app is put into background
         GCUtil.register();
 
