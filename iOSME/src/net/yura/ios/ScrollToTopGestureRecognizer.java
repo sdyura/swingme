@@ -35,7 +35,7 @@ public class ScrollToTopGestureRecognizer implements UIScrollViewDelegate {
     public boolean scrollViewShouldScrollToTop(UIScrollView ignore) {
         try {
             Window window = DesktopPane.getDesktopPane().getSelectedFrame();
-            ScrollPane scrollPane = findScrollPane(window);
+            ScrollPane scrollPane = window == null ? null : findScrollPane(window);
             if (scrollPane != null) {
                 scrollPane.getView().setLocation(scrollPane.getView().getX(), scrollPane.getViewPortY());
                 scrollPane.repaint();
