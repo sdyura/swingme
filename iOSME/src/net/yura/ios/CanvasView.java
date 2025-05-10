@@ -19,6 +19,8 @@ import apple.uikit.UIEvent;
 import apple.uikit.UITouch;
 import apple.uikit.UIView;
 import apple.uikit.c.UIKit;
+import apple.uikit.enums.UIKeyboardType;
+import apple.uikit.enums.UITextAutocapitalizationType;
 import apple.uikit.enums.UIViewContentMode;
 import apple.uikit.protocol.UIKeyInput;
 
@@ -269,11 +271,25 @@ public class CanvasView extends UIView implements UIKeyInput {
 
     @Override
     public long keyboardType() {
-        return NativeTextEntry.keyboardTypeFor(textField.getConstraints());
+        try {
+            return NativeTextEntry.keyboardTypeFor(textField.getConstraints());
+        }
+        catch (Throwable th) {
+            Logger.warn("error is keyboardType", th);
+            // return default value as per apple docs
+            return UIKeyboardType.Default;
+        }
     }
 
     @Override
     public long autocapitalizationType() {
-        return NativeTextEntry.autocapitalizationTypeFor(textField.getConstraints());
+        try {
+            return NativeTextEntry.autocapitalizationTypeFor(textField.getConstraints());
+        }
+        catch (Throwable th) {
+            Logger.warn("error is autocapitalizationType", th);
+            // return default value as per apple docs
+            return UITextAutocapitalizationType.Sentences;
+        }
     }
 }
