@@ -201,6 +201,8 @@ public class CanvasView extends UIView implements UIKeyInput {
     /**
      * this method is called when we try and set a TextBox as current
      * @see javax.microedition.lcdui.TextBox#initDisplayable(AppController)
+     * @see net.yura.mobile.gui.components.TextComponent#openNativeEditor()
+     * @see NativeTextEntry#init()
      */
     public void openTextEntry() {
         Window window = DesktopPane.getDesktopPane().getSelectedFrame();
@@ -213,15 +215,21 @@ public class CanvasView extends UIView implements UIKeyInput {
 
     /**
      * @see #hasText()
+     * @see net.yura.mobile.gui.components.TextComponent#closeNativeEditor()
+     * @see net.yura.mobile.gui.DesktopPane#windowChanged()
      */
     public void closeTextEntry() {
+        // we may not be in the UI thread,
+        // e.g. when a window in SwingME has been closed or opened from a background thread
         iOSUtil.callOnMainThread(new Runnable() {
             @Override
             public void run() {
+                // we want to call all things related to this together and in the UI thread as
+                // any calls to openTextEntry() is done in UI thread anyway
                 resignFirstResponder(); // this sometimes calls CanvasView.hasText
+                textField = null;
             }
         });
-        textField = null;
     }
 
     @Override
@@ -231,7 +239,14 @@ public class CanvasView extends UIView implements UIKeyInput {
 
     @Override
     public boolean hasText() {
-        return !"".equals(textField.getText());
+        try {
+            return !"".equals(textField.getText());
+        }
+        catch (Throwable th) {
+            Logger.warn("error is hasText", th);
+            // we really dont want to crash the whole app, so lets just return false??
+            return false;
+        }
     }
 
     @Override
