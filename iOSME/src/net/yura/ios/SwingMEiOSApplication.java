@@ -1,7 +1,6 @@
 package net.yura.ios;
 
 import net.yura.mobile.logging.Logger;
-import org.jetbrains.annotations.NotNull;
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
@@ -14,7 +13,6 @@ import apple.foundation.NSCoder;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSError;
-import apple.foundation.NSException;
 import apple.foundation.NSLocale;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
@@ -26,10 +24,10 @@ import apple.uikit.UIDevice;
 import apple.uikit.UINavigationController;
 import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
-import apple.uikit.UIWebView;
 import apple.uikit.UIWindow;
 import apple.uikit.c.UIKit;
 import apple.uikit.protocol.UIApplicationDelegate;
+import apple.webkit.WKWebView;
 import libcore.io.Libcore;
 
 @RegisterOnStartup
@@ -106,8 +104,12 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.setProperty("versionName", versionName);
         System.setProperty("versionCode", versionCode);
 
-        UIWebView webView = UIWebView.alloc().init();
-        String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
+        // this can cause a crash when running in iPad mode on macOS:
+        // CoreAnimation: CA_ASSERT_MAIN_THREAD_TRANSACTIONS is set and an implicit transaction wasn't created on a main thread.
+        //UIWebView webView = UIWebView.alloc().init();
+        //String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
+        WKWebView webView = WKWebView.alloc().init();
+        String userAgent = String.valueOf(webView.valueForKey("userAgent"));
         System.setProperty("http.agent", userAgent);
 
         UIDevice device = UIDevice.currentDevice();
