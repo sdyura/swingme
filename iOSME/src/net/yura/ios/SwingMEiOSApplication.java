@@ -104,13 +104,18 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         System.setProperty("versionName", versionName);
         System.setProperty("versionCode", versionCode);
 
-        // this can cause a crash when running in iPad mode on macOS:
-        // CoreAnimation: CA_ASSERT_MAIN_THREAD_TRANSACTIONS is set and an implicit transaction wasn't created on a main thread.
-        //UIWebView webView = UIWebView.alloc().init();
-        //String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
-        WKWebView webView = WKWebView.alloc().init();
-        String userAgent = String.valueOf(webView.valueForKey("userAgent"));
-        System.setProperty("http.agent", userAgent);
+        try {
+            // this can cause a crash when running in iPad mode on macOS:
+            // CoreAnimation: CA_ASSERT_MAIN_THREAD_TRANSACTIONS is set and an implicit transaction wasn't created on a main thread.
+            //UIWebView webView = UIWebView.alloc().init();
+            //String userAgent = webView.stringByEvaluatingJavaScriptFromString("navigator.userAgent");
+            WKWebView webView = WKWebView.alloc().init();
+            String userAgent = String.valueOf(webView.valueForKey("userAgent"));
+            System.setProperty("http.agent", userAgent);
+        }
+        catch (Throwable th) {
+            Logger.error("unable to get user agent", th);
+        }
 
         UIDevice device = UIDevice.currentDevice();
         // this will change if the app is deleted and reinstalled, it can also change for other reasons
