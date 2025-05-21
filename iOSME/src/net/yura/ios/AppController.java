@@ -210,7 +210,8 @@ V: (Vertical) //vertical direction
     public void viewWillAppear(boolean animated) {
         super.viewWillAppear(animated);
 
-        navigationController().setNavigationBarHidden(true);
+        // there is also a setNavigationBarHidden method, but that seems to sometimes crash
+        navigationController().setNavigationBarHiddenAnimated(true, false);
 
         Display display = Display.getDisplay(MIDlet.DEFAULT_MIDLET);
 
