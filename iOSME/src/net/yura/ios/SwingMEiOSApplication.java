@@ -138,11 +138,12 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         //String model = device.model(); // this will just return "iPhone"
 
         NSProcessInfo processInfo = NSProcessInfo.processInfo();
+        NSDictionary<String, String> environment = processInfo.environment();
 
         String model = Libcore.os.uname().machine; // on real device "iPhone13,1", on macOS "iPad8,6" on simulator "x86_64" or "arm64"
 
         //String currentDeviceModel = UIDevice.currentDevice().model(); // simulator returns just "iPhone"
-        String simulatorModelIdentifier = processInfo.environment().get("SIMULATOR_MODEL_IDENTIFIER");
+        String simulatorModelIdentifier = environment.get("SIMULATOR_MODEL_IDENTIFIER");
         if (simulatorModelIdentifier != null) {
             model = simulatorModelIdentifier;
         }
@@ -160,7 +161,6 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String osVersion = processInfo.operatingSystemVersionString();
         System.setProperty("microedition.platform", "iOSME(" + model + " " + osVersion + ")");
 
-        NSDictionary<String, String> environment = processInfo.environment();
         String environmentDebug = environment.get("DEBUG");
 
         NSArray<String> arguments = processInfo.arguments();
