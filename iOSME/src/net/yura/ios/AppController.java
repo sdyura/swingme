@@ -19,7 +19,6 @@ import apple.foundation.NSProcessInfo;
 import apple.foundation.NSValue;
 import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.NSLayoutConstraint;
-import apple.uikit.UIApplication;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
 import apple.uikit.c.UIKit;
@@ -117,7 +116,7 @@ public class AppController extends UIViewController {
         double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
         double bottomPadding;
         if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
-            bottomPadding = UIApplication.sharedApplication().keyWindow().safeAreaInsets().bottom();
+            bottomPadding = view().window().safeAreaInsets().bottom();
         }
         else {
             bottomPadding = 0;
