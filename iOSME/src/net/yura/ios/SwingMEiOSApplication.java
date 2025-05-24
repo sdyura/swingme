@@ -80,8 +80,13 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
 
-        // will force gc each time the app is put into background
-        GCUtil.register();
+        try {
+            // will force gc each time the app is put into background
+            GCUtil.register();
+        }
+        catch (Throwable th) {
+            th.printStackTrace();
+        }
 
         // setup and launch swingme app
         setupSystemProperties();

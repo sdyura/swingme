@@ -28,6 +28,7 @@ import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.UIApplication;
 import apple.uikit.UIScene;
 import apple.uikit.UIScreen;
+import apple.uikit.UIWindow;
 import apple.uikit.UIWindowScene;
 
 public class iOSUtil {
@@ -250,6 +251,24 @@ public class iOSUtil {
             Logger.warn("unable to find main scene! " + connectedScenes);
         }
         return UIScreen.mainScreen();
+    }
+
+    public static UIWindow getKeyUIWindow() {
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(15, 0, 0))) {
+            NSSet<? extends UIScene> connectedScenes = UIApplication.sharedApplication().connectedScenes();
+            if (connectedScenes.count() > 1) {
+                Logger.warn("more then 1 connected scenes: " + connectedScenes);
+            }
+            for (UIScene scene : asIterable(connectedScenes)) {
+                if (scene instanceof UIWindowScene) {
+                    UIWindowScene windowScene = (UIWindowScene)scene;
+                    // TODO a scene has an activationState(), it can be any of UISceneActivationState
+                    return windowScene.keyWindow();
+                }
+            }
+            Logger.warn("unable to find main scene! " + connectedScenes);
+        }
+        return UIApplication.sharedApplication().keyWindow();
     }
 
     public static <R> R invokeChecked(Function<Ptr<NSError>, R> method) throws Exception {

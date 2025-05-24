@@ -240,6 +240,10 @@ V: (Vertical) //vertical direction
         super.viewDidDisappear(animated);
     }
 
+    /**
+     * @see GCUtil#register()
+     * @see GCUtil#gc()
+     */
     @Override
     public void didReceiveMemoryWarning() {
         super.didReceiveMemoryWarning();

@@ -146,7 +146,7 @@ public abstract class MIDlet {
                     }
                 }
 
-                UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
+                UINavigationController rootViewController = (UINavigationController) iOSUtil.getKeyUIWindow().rootViewController();
                 rootViewController.pushViewControllerAnimated(viewController, true);
             }
             else if (isProtoNativeForRes) {
@@ -219,7 +219,7 @@ public abstract class MIDlet {
                 WebViewController webViewController = WebViewController.alloc().init();
                 webViewController.setURL(url);
 
-                UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
+                UINavigationController rootViewController = (UINavigationController) iOSUtil.getKeyUIWindow().rootViewController();
                 //presentViewControllerAnimatedCompletion
                 rootViewController.pushViewControllerAnimated(webViewController, true);
             }
@@ -232,7 +232,7 @@ public abstract class MIDlet {
                 // https://www.djackson.org/why-we-do-not-use-urlcomponents/
                 Map<String, String> query = Url.toHashtable(urlComponents.query());
 
-                UINavigationController rootViewController = (UINavigationController) UIApplication.sharedApplication().keyWindow().rootViewController();
+                UINavigationController rootViewController = (UINavigationController) iOSUtil.getKeyUIWindow().rootViewController();
 
                 // TODO this is not good enough, sometimes it returns true even when the apple Mail app is not installed and can not send this way (e.g. iPhone mini)
                 if (canSendMail()) {
@@ -295,7 +295,7 @@ public abstract class MIDlet {
                 else {
                     // no idea how to make this work
                     //UIDocumentInteractionController docController = UIDocumentInteractionController.interactionControllerWithURL(attachment);
-                    //boolean worked = docController.presentOptionsMenuFromRectInViewAnimated(CoreGraphics.CGRectMake(150, 150, 320, 568), UIApplication.sharedApplication().keyWindow(), true);
+                    //boolean worked = docController.presentOptionsMenuFromRectInViewAnimated(CoreGraphics.CGRectMake(150, 150, 320, 568), iOSUtil.getKeyUIWindow(), true);
 
                     // TODO this works well, but we can also add other info into it like subject, etc.
                     NSURL attachment = NSURL.fileURLWithPath(query.get("attachment"));
