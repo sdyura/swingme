@@ -11,7 +11,6 @@ import apple.coregraphics.c.CoreGraphics;
 import apple.corefoundation.struct.CGPoint;
 import apple.corefoundation.struct.CGRect;
 import apple.corefoundation.struct.CGSize;
-import apple.uikit.UIScreen;
 import apple.uikit.UIScrollView;
 import apple.uikit.UIViewController;
 import apple.uikit.protocol.UIScrollViewDelegate;
@@ -19,16 +18,20 @@ import apple.uikit.protocol.UIScrollViewDelegate;
 public class ScrollToTopGestureRecognizer implements UIScrollViewDelegate {
 
     public static void init(UIViewController vc) {
-        // TODO get main screen another way, UIScreen screen = vc.view().window().windowScene().screen();
+        try {
+            // for unknown reasons, the UIScrollView needs to have the width of the screen
+            UIScrollView scrollView = UIScrollView.alloc().initWithFrame(new CGRect(CoreGraphics.CGPointZero(),
+                    new CGSize(iOSUtil.getMainUIScreen().bounds().size().width(), 0)));
 
-        // for unknown reasons, the UIScrollView needs to have the width of the screen
-        UIScrollView scrollView = UIScrollView.alloc().initWithFrame(new CGRect(CoreGraphics.CGPointZero(),
-                new CGSize(UIScreen.mainScreen().bounds().size().width(),0)));
-
-        scrollView.setDelegate(new ScrollToTopGestureRecognizer());
-        scrollView.setContentSize(new CGSize(0.0f,1.0f));
-        scrollView.setContentOffsetAnimated(new CGPoint(0.0f,1.0f), false);
-        vc.view().addSubview(scrollView);
+            scrollView.setDelegate(new ScrollToTopGestureRecognizer());
+            scrollView.setContentSize(new CGSize(0.0f, 1.0f));
+            scrollView.setContentOffsetAnimated(new CGPoint(0.0f, 1.0f), false);
+            vc.view().addSubview(scrollView);
+        }
+        catch (Throwable th) {
+            // we can live without this feature
+            th.printStackTrace();
+        }
     }
 
     @Override
