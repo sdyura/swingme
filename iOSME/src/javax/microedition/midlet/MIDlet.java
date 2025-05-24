@@ -110,7 +110,7 @@ public abstract class MIDlet {
             this.pauseApp();
         }
         catch (Throwable ex) {
-            Logger.warn("error in pauseApp");
+            Logger.warn("error in pauseApp", ex);
         }
     }
 
