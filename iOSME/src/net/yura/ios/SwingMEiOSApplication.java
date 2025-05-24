@@ -43,7 +43,9 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
          */
         Ptr<BytePtr> iOSArgs = null;
         try {
-            iOSArgs = iOSUtil.toPtr(args);
+            if (args.length > 0) {
+                iOSArgs = iOSUtil.toPtr(args);
+            }
         }
         catch (Throwable th) {
             // just in case something goes wrong we still want to be able to launch
