@@ -4,6 +4,8 @@ import net.yura.mobile.logging.Logger;
 import org.moe.GCUtil;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
+import org.moe.natj.general.ptr.BytePtr;
+import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.objc.ann.Selector;
 import java.util.Locale;
 import javax.microedition.midlet.MIDlet;
@@ -39,7 +41,16 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
          * When simulating other languages, Xcode will add arguments to the app which we would
          * like to pass to UIApplicationMain.
          */
-        UIKit.UIApplicationMain(args.length, iOSUtil.toPtr(args), null, SwingMEiOSApplication.class.getName());
+        Ptr<BytePtr> iOSArgs = null;
+        try {
+            iOSArgs = iOSUtil.toPtr(args);
+        }
+        catch (Throwable th) {
+            // just in case something goes wrong we still want to be able to launch
+            th.printStackTrace();
+        }
+
+        UIKit.UIApplicationMain(iOSArgs == null ? 0 : args.length, iOSArgs, null, SwingMEiOSApplication.class.getName());
     }
 
     @Selector("alloc")
