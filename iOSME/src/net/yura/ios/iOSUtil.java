@@ -6,6 +6,7 @@ import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
@@ -13,13 +14,21 @@ import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
+import apple.foundation.NSEnumerator;
 import apple.foundation.NSError;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
 import apple.foundation.NSOperationQueue;
+import apple.foundation.NSProcessInfo;
+import apple.foundation.NSSet;
 import apple.foundation.NSString;
 import apple.foundation.NSThread;
 import apple.foundation.NSURL;
+import apple.foundation.struct.NSOperatingSystemVersion;
+import apple.uikit.UIApplication;
+import apple.uikit.UIScene;
+import apple.uikit.UIScreen;
+import apple.uikit.UIWindowScene;
 
 public class iOSUtil {
 
@@ -201,6 +210,46 @@ public class iOSUtil {
         else {
             return NSURL.URLWithString(url);
         }
+    }
+
+    public static <T> Iterable<T> asIterable(NSSet<T> set) {
+        return new Iterable<T>() {
+            @Override
+            public Iterator<T> iterator() {
+                NSEnumerator<T> enumerator = set.objectEnumerator();
+                return new Iterator<T>() {
+                    T current = enumerator.nextObject();
+                    @Override
+                    public boolean hasNext() {
+                        return current != null;
+                    }
+                    @Override
+                    public T next() {
+                        T result = current;
+                        current = enumerator.nextObject();
+                        return result;
+                    }
+                };
+            }
+        };
+    }
+
+    public static UIScreen getMainUIScreen() {
+        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(13, 0, 0))) {
+            NSSet<? extends UIScene> connectedScenes = UIApplication.sharedApplication().connectedScenes();
+            if (connectedScenes.count() > 1) {
+                Logger.warn("more then 1 connected scenes: " + connectedScenes);
+            }
+            for (UIScene scene : asIterable(connectedScenes)) {
+                if (scene instanceof UIWindowScene) {
+                    UIWindowScene windowScene = (UIWindowScene)scene;
+                    // TODO a scene has an activationState(), it can be any of UISceneActivationState
+                    return windowScene.screen();
+                }
+            }
+            Logger.warn("unable to find main scene! " + connectedScenes);
+        }
+        return UIScreen.mainScreen();
     }
 
     public static <R> R invokeChecked(Function<Ptr<NSError>, R> method) throws Exception {

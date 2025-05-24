@@ -62,7 +62,8 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         vc.setRestorationIdentifier("SwingMEAppController");
         navigationController.setRestorationIdentifier("SwingMENavigationController");
 
-        UIScreen screen = UIScreen.mainScreen();
+        UIScreen screen = iOSUtil.getMainUIScreen();
+        // TODO the more modern way iOS 13+ is to use UIWindow.alloc().initWithWindowScene
         window = UIWindow.alloc().initWithFrame(screen.bounds());
         window.setRootViewController(navigationController);
 
@@ -156,7 +157,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             System.setProperty("debug", "true");
         }
 
-        System.setProperty("display.scale", String.valueOf(UIScreen.mainScreen().scale()));
+        System.setProperty("display.scale", String.valueOf(iOSUtil.getMainUIScreen().scale()));
 
         System.out.println("Running app from " + iOSUtil.MAIN_BUNDLE.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
@@ -214,6 +215,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         try {
             Class myClass = Class.forName(className);
 
+            // if crash reporter is used, (e.g. Grasshopper) it will be initialized here
             MIDlet midlet = (MIDlet)myClass.newInstance();
 
             midlet.doStartApp();
