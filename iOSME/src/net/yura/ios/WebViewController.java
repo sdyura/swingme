@@ -73,7 +73,13 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
     public void viewWillAppear(boolean animated) {
         super.viewWillAppear(animated);
 
-        navigationController().setNavigationBarHiddenAnimated(false, false);
+        try {
+            navigationController().setNavigationBarHiddenAnimated(false, animated);
+        }
+        catch (Throwable th) {
+            // we seem to get crashes sometimes, so maybe this fallback will help
+            navigationController().navigationBar().setHidden(false);
+        }
     }
 
     private void openURL(String url) {
