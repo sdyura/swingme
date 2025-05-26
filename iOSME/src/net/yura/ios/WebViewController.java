@@ -1,5 +1,6 @@
 package net.yura.ios;
 
+import net.yura.mobile.logging.Logger;
 import org.moe.natj.general.Pointer;
 import apple.foundation.NSData;
 import apple.foundation.NSError;
@@ -7,7 +8,6 @@ import apple.foundation.NSProcessInfo;
 import apple.foundation.NSURL;
 import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.UINavigationBarAppearance;
-import apple.uikit.UIScreen;
 import apple.uikit.UIViewController;
 import apple.uikit.NSLayoutConstraint;
 import apple.uikit.enums.UIUserInterfaceStyle;
@@ -60,28 +60,39 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
         WKWebViewConfiguration wkWebConfig = WKWebViewConfiguration.alloc().init();
         wkWebConfig.setUserContentController(wkUController);
 
-        myWebView = WKWebView.alloc().initWithFrameConfiguration(UIScreen.mainScreen().bounds(), wkWebConfig);
+        myWebView = WKWebView.alloc().initWithFrameConfiguration(iOSUtil.getMainUIScreen().bounds(), wkWebConfig);
         myWebView.setUIDelegate(this);
         myWebView.setNavigationDelegate(this);
 
         view().addSubview(myWebView);
 
-        if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(9, 0, 0))) {
-            // support screen rotation (New method, use Constraints, must be activated After addSubview)
-            myWebView.setTranslatesAutoresizingMaskIntoConstraints(false);
-            NSLayoutConstraint.activateConstraints(iOSUtil.arrayWithObjects(
-                    myWebView.topAnchor().constraintEqualToAnchor(view().topAnchor()),
-                    myWebView.leadingAnchor().constraintEqualToAnchor(view().leadingAnchor()),
-                    myWebView.trailingAnchor().constraintEqualToAnchor(view().trailingAnchor()),
-                    myWebView.bottomAnchor().constraintEqualToAnchor(view().bottomAnchor())
-            ));
+        // support screen rotation (OLD method, this does not seem to work on macOS when 'Requires full screen' is disabled)
+        myWebView.setAutoresizingMask(UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight);
+
+        try {
+            if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(9, 0, 0))) {
+                // support screen rotation (New method, use Constraints, must be activated After addSubview)
+                NSLayoutConstraint.activateConstraints(iOSUtil.arrayWithObjects(
+                        myWebView.topAnchor().constraintEqualToAnchor(view().topAnchor()),
+                        myWebView.leadingAnchor().constraintEqualToAnchor(view().leadingAnchor()),
+                        myWebView.trailingAnchor().constraintEqualToAnchor(view().trailingAnchor()),
+                        myWebView.bottomAnchor().constraintEqualToAnchor(view().bottomAnchor())
+                ));
+                // once we have successfully activated the constraints, we can tell iOS to ignore the AutoresizingMask
+                myWebView.setTranslatesAutoresizingMaskIntoConstraints(false);
+            }
         }
-        else {
-            // support screen rotation (OLD method, this does not seem to work on macOS when 'Requires full screen' is disabled)
-            myWebView.setAutoresizingMask(UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight);
+        catch (Throwable th) {
+            // we can handle and error here as we will then fallback to the old AutoresizingMask method
+            Logger.warn("error setting constraints", th);
         }
 
         openURL(url);
+    }
+
+    @Override
+    public boolean prefersStatusBarHidden() {
+        return Boolean.getBoolean("isMacCatalystApp");
     }
 
     @Override

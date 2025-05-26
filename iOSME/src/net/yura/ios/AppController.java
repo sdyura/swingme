@@ -73,6 +73,11 @@ public class AppController extends UIViewController {
 */
     }
 
+    @Override
+    public boolean prefersStatusBarHidden() {
+        return Boolean.getBoolean("isMacCatalystApp");
+    }
+
     @Selector("keyboardWillShow:")
     public void keyboardWillShow(NSNotification notification) {
         double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
