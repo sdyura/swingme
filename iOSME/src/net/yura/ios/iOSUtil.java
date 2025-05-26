@@ -5,7 +5,6 @@ import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.UnsupportedEncodingException;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -18,6 +17,7 @@ import apple.foundation.NSEnumerator;
 import apple.foundation.NSError;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSNull;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.NSSet;
@@ -68,27 +68,28 @@ public class iOSUtil {
     }
 
     /**
+     * WARNING!! NSArray does not allow null items, you must use {@link apple.foundation.NSNull} instead.
+     *
      * for converting a collection to a NSArray, just use:
      * <code>
      *     NSMutableArray<T> stuff = (NSMutableArray<T>)NSMutableArray.arrayWithCapacity(items.size());
      *     stuff.addAll(items);
      *     stuff.add(item);
      * </code>
+     * @see apple.foundation.NSNull#null_objc()
      */
     public static <T> NSArray<T> arrayWithObjects(T... items) {
         if (items.length == 0) {
             return (NSArray<T>)NSArray.array();
         }
-        else if (items.length == 1) {
+        if (items.length == 1) {
             return (NSArray<T>)NSArray.arrayWithObject(items[0]);
         }
-        else {
-            // CRAZY!!! obj-c array creation requires a null terminating list!!
-            T firstObj = items[0];
-            System.arraycopy(items, 1, items, 0, items.length - 1);
-            items[items.length - 1] = null;
-            return (NSArray<T>)NSArray.arrayWithObjects(firstObj, (Object[]) items);
-        }
+        // CRAZY!!! obj-c array creation requires a null terminating list!!
+        T firstObj = items[0];
+        System.arraycopy(items, 1, items, 0, items.length - 1);
+        items[items.length - 1] = null;
+        return (NSArray<T>)NSArray.arrayWithObjects(firstObj, (Object[]) items);
     }
 
     /**

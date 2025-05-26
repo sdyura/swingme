@@ -248,6 +248,11 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         window = value;
     }
 
+    /**
+     * technically new versions of iOS allow a single app to have multiple windows in multiple UIScenes
+     * @see iOSUtil#getMainUIScreen()
+     * @see iOSUtil#getKeyUIWindow()
+     */
     @Override
     public UIWindow window() {
         return window;
