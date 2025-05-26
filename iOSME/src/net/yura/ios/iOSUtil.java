@@ -83,8 +83,11 @@ public class iOSUtil {
             return (NSArray<T>)NSArray.arrayWithObject(items[0]);
         }
         else {
-            T[] others = Arrays.copyOfRange(items, 1, items.length);
-            return (NSArray<T>)NSArray.arrayWithObjects(items[0], (Object[]) others);
+            // CRAZY!!! obj-c array creation requires a null terminating list!!
+            T firstObj = items[0];
+            System.arraycopy(items, 1, items, 0, items.length - 1);
+            items[items.length - 1] = null;
+            return (NSArray<T>)NSArray.arrayWithObjects(firstObj, (Object[]) items);
         }
     }
 
