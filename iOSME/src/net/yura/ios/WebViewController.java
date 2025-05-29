@@ -90,6 +90,9 @@ public class WebViewController extends UIViewController implements WKUIDelegate,
         openURL(url);
     }
 
+    /**
+     * @see net.yura.ios.AppController#prefersStatusBarHidden()
+     */
     @Override
     public boolean prefersStatusBarHidden() {
         return Boolean.getBoolean("isMacCatalystApp");

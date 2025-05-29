@@ -101,8 +101,18 @@ public abstract class MIDlet {
         }.start();
     }
 
-    public final void doStartApp() throws MIDletStateChangeException {
-        this.startApp();
+    /**
+     * called whenever we want to un-pause, so can be called many times
+     *
+     * @throws MIDletStateChangeException is thrown if the MIDlet cannot start now but might be able to start at a later time.
+     */
+    public final void doStartApp() {
+        try {
+            this.startApp();
+        }
+        catch (Throwable ex) {
+            Logger.warn("error in startApp", ex);
+        }
     }
 
     public final void doPauseApp() {

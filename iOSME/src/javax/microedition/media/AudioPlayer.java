@@ -20,7 +20,7 @@ import apple.foundation.NSURL;
 import apple.uniformtypeidentifiers.UTType;
 import libcore.io.Streams;
 
-class AudioPlayer implements Player, AVAudioPlayerDelegate {
+public class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
     public static final AVAudioSession audioSession = AVAudioSession.sharedInstance();
 
@@ -222,5 +222,29 @@ class AudioPlayer implements Player, AVAudioPlayerDelegate {
     @Override
     public String toString() {
         return super.toString() + " " + player + " " + player.url();
+    }
+
+    public static void pauseAll() {
+        AudioPlayer[] sounds = allSounds.toArray(new AudioPlayer[0]);
+        for (AudioPlayer sound : sounds) {
+            try {
+                sound.player.pause();
+            }
+            catch (Exception ex) {
+                Logger.getLogger(AudioPlayer.class.getName()).log(Level.WARNING, "unable to pause " + sound, ex);
+            }
+        }
+    }
+
+    public static void unpauseAll() {
+        AudioPlayer[] sounds = allSounds.toArray(new AudioPlayer[0]);
+        for (AudioPlayer sound : sounds) {
+            try {
+                sound.player.play();
+            }
+            catch (Exception ex) {
+                Logger.getLogger(AudioPlayer.class.getName()).log(Level.WARNING, "unable to unpause " + sound, ex);
+            }
+        }
     }
 }

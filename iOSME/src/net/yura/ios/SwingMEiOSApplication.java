@@ -1,13 +1,17 @@
 package net.yura.ios;
 
 import net.yura.mobile.logging.Logger;
+import org.jetbrains.annotations.NotNull;
 import org.moe.GCUtil;
+import org.moe.MOE;
 import org.moe.natj.general.Pointer;
 import org.moe.natj.general.ann.RegisterOnStartup;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.Ptr;
+import org.moe.natj.objc.SEL;
 import org.moe.natj.objc.ann.Selector;
 import java.util.Locale;
+import javax.microedition.media.AudioPlayer;
 import javax.microedition.midlet.MIDlet;
 import apple.NSObject;
 import apple.foundation.NSArray;
@@ -16,6 +20,8 @@ import apple.foundation.NSData;
 import apple.foundation.NSDictionary;
 import apple.foundation.NSError;
 import apple.foundation.NSLocale;
+import apple.foundation.NSNotification;
+import apple.foundation.NSNotificationCenter;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.c.Foundation;
 import apple.foundation.enums.NSSearchPathDirectory;
@@ -90,6 +96,16 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
 
         // setup and launch swingme app
         setupSystemProperties();
+
+        try {
+            // setup catching app moving to background and foreground in macOS
+            NSNotificationCenter notificationCenter = NSNotificationCenter.defaultCenter();
+            notificationCenter.addObserverSelectorNameObject(this, new SEL("macOSWillEnterForeground:"), "NSApplicationWillBecomeActiveNotification", null);
+            notificationCenter.addObserverSelectorNameObject(this, new SEL("macOSWillResignActive:"), "NSApplicationWillResignActiveNotification", null);
+        }
+        catch (Throwable th) {
+            th.printStackTrace();
+        }
 
         iOSNotifications.init();
         NativeTextEntry.init();
@@ -171,7 +187,7 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         String environmentDebug = environment.get("DEBUG");
 
         NSArray<String> arguments = processInfo.arguments();
-        if (arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) { // || org.moe.MOE.DEBUG
+        if (MOE.Build.DEBUG || arguments.contains("-Ddebug=true") || "true".equals(environmentDebug)) { // || org.moe.MOE.DEBUG
             System.setProperty("debug", "true");
         }
 
@@ -258,15 +274,54 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
         return window;
     }
 
+    // #############################################################################################
+
+    // NSApplicationWillBecomeActiveNotification
+    @Override
+    public void applicationWillEnterForeground(@NotNull UIApplication application) {
+        // called when the app is currently in the background, and goes into the foreground
+        System.out.println("[SwingMEiOS] applicationWillEnterForeground (startApp)");
+        MIDlet midlet = MIDlet.DEFAULT_MIDLET;
+        if (midlet != null) {
+            midlet.doStartApp();
+        }
+    }
+    @Selector("macOSWillEnterForeground:")
+    public void macOSWillEnterForeground(NSNotification notification) {
+        System.out.println("[SwingMEiOS] macOS NSApplicationWillBecomeActiveNotification (AudioPlayer.unpauseAll)");
+        AudioPlayer.unpauseAll();
+    }
+
+    // NSApplicationDidBecomeActiveNotification
+    //@Override
+    //public void applicationDidBecomeActive(@NotNull UIApplication application) {
+    //    System.out.println("[SwingMEiOS] applicationDidBecomeActive");
+    //}
+
+    // #############################################################################################
+
+    // NSApplicationWillResignActiveNotification
     @Override
     public void applicationWillResignActive(UIApplication application) {
-        System.out.println("[SwingMEiOS] pauseApp");
-
+        System.out.println("[SwingMEiOS] applicationWillResignActive (pauseApp)");
         MIDlet midlet = MIDlet.DEFAULT_MIDLET;
         if (midlet != null) {
             midlet.doPauseApp();
         }
     }
+    @Selector("macOSWillResignActive:")
+    public void macOSWillResignActive(NSNotification notification) {
+        System.out.println("[SwingMEiOS] macOS NSApplicationWillResignActiveNotification (AudioPlayer.pauseAll)");
+        AudioPlayer.pauseAll();
+    }
+
+    // NSApplicationDidResignActiveNotification
+    //@Override
+    //public void applicationDidEnterBackground(@NotNull UIApplication application) {
+    //    System.out.println("[SwingMEiOS] applicationDidEnterBackground");
+    //}
+
+    // #############################################################################################
 
     @Override
     public void applicationWillTerminate(UIApplication application) {
