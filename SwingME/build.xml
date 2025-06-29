@@ -6,9 +6,16 @@
     <description>Builds, tests, and runs the project .</description>
     <import file="nbproject/build-impl.xml"/>
 
-
     <target name="demo-setup">
-        <property name="deployment.jar" value="dist/SwingME.jar"/>
+        <property name="config.active" value=""/>
+        <property file="nbproject/project.properties"/>   
+        <property file="nbproject/private/private.properties"/>     
+        <xmlproperty file="pom.xml" prefix="pom"/>
+
+        <property name="deployment.jar" value="${dist.dir}/${dist.jar}"/>
+        <property name="sources.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-sources.zip"/>
+        <property name="javadoc.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.zip"/>
+        <property name="staging.dir" value="${build.dir}/staging"/>
     </target>
 
     <target name="demo" description="demo compile" depends="demo-setup">
@@ -19,17 +26,17 @@
             <echo>Java/JVM version: ${ant.java.version}</echo>
             <echo>Java/JVM detail version: ${java.version}</echo>
 
-            <delete dir="build" includeemptydirs="true"/>
-            <delete dir="dist" includeemptydirs="true"/>
+            <delete dir="${build.dir}" includeemptydirs="true"/>
+            <delete dir="${dist.dir}" includeemptydirs="true"/>
 
-            <mkdir dir="build"/>
-            <mkdir dir="dist"/>
+            <mkdir dir="${build.classes.dir}"/>
+            <mkdir dir="${dist.dir}"/>
 
-            <javac debug="on" srcdir="src" destdir="build" source="1.4" target="1.4" classpath="lib/UtilME.jar:lib/midletrunner.jar:lib/m3gbasic.jar:lib/opt.jar" encoding="Cp1252"/>
+            <javac debug="on" srcdir="src" destdir="${build.classes.dir}" source="1.4" target="1.4" classpath="lib/UtilME.jar:lib/midletrunner.jar:lib/m3gbasic.jar:lib/opt.jar" encoding="Cp1252"/>
 
-            <unzip src="lib/UtilME.jar" dest="build"/>
+            <unzip src="lib/UtilME.jar" dest="${build.classes.dir}"/>
 
-            <jar destfile="${deployment.jar}" basedir="build"/>
+            <jar destfile="${deployment.jar}" basedir="${build.classes.dir}"/>
     </target>
 
     <available file="../SwingMETest" type="dir" property="SwingMETest"/>
@@ -164,4 +171,68 @@
             </target>
 
             -->
+            
+
+    <!-- Generate sources jar -->
+    <target name="sources-jar">
+        <mkdir dir="${dist.dir}"/>
+        <jar destfile="${sources.zip}" basedir="src"/>
+    </target>
+
+    <!-- Generate javadoc jar -->
+    <target name="javadoc-jar">
+        <mkdir dir="${build.dir}/javadoc"/>
+        <javadoc destdir="${build.dir}/javadoc" sourcepath="src" Encoding="Cp1252" use="yes"/>
+        <jar destfile="${javadoc.zip}" basedir="${build.dir}/javadoc"/>
+    </target>
+
+    <!-- Sign and checksum artifacts -->
+    <target name="sign-and-checksums" depends="demo,sources-jar,javadoc-jar">
+
+        <!-- replace . with / in group id -->
+        <loadresource property="groupId.path">
+            <propertyresource name="pom.project.groupId"/>
+            <filterchain>
+                <tokenfilter>
+                    <replacestring from="." to="/"/>
+                </tokenfilter>
+            </filterchain>
+        </loadresource>
+        
+        <property name="bundle.dir" value="${staging.dir}/${groupId.path}/${pom.project.artifactId}/${pom.project.version}"/>
+        
+        <mkdir dir="${bundle.dir}"/>
+
+        <copy file="pom.xml" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.pom"/>
+        <copy file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
+        <copy file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
+        <copy file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
+
+        <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
+
+        <checksum algorithm="md5">
+            <fileset refid="artifacts.to.sign"/>
+        </checksum>
+        <checksum algorithm="sha1">
+            <fileset refid="artifacts.to.sign"/>
+        </checksum>
+
+        <apply executable="gpg" failonerror="true">
+            <arg value="-ab"/><!-- armor & detach-sign -->
+            <arg value="--passphrase"/>
+            <arg value="${maven.sign.password}"/>
+            <arg value="--pinentry-mode"/>
+            <arg value="loopback"/>
+            <srcfile/>
+            <fileset refid="artifacts.to.sign"/>
+        </apply>
+    </target>
+
+    <!-- Package into zip -->
+    <target name="zip-release" depends="sign-and-checksums">
+        <zip destfile="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-release.zip">
+            <zipfileset dir="${staging.dir}"/>
+        </zip>
+    </target>
+
 </project>
