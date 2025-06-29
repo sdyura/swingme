@@ -202,10 +202,10 @@
 
         <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
 
-        <checksum algorithm="MD5">
+        <checksum algorithm="md5">
             <fileset refid="artifacts.to.sign"/>
         </checksum>
-        <checksum algorithm="SHA1">
+        <checksum algorithm="sha1">
             <fileset refid="artifacts.to.sign"/>
         </checksum>
 
