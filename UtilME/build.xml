@@ -13,8 +13,8 @@
         <xmlproperty file="pom.xml" prefix="pom"/>
 
         <property name="deployment.jar" value="${dist.dir}/${dist.jar}"/>
-        <property name="sources.jar" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
-        <property name="javadoc.jar" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
+        <property name="sources.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-sources.zip"/>
+        <property name="javadoc.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.zip"/>
 
         <property name="staging.dir" value="${build.dir}/staging"/>
     </target>
@@ -168,14 +168,14 @@
     <!-- Generate sources jar -->
     <target name="sources-jar">
         <mkdir dir="${dist.dir}"/>
-        <jar destfile="${sources.jar}" basedir="src"/>
+        <jar destfile="${sources.zip}" basedir="src"/>
     </target>
 
     <!-- Generate javadoc jar -->
     <target name="javadoc-jar">
         <mkdir dir="${build.dir}/javadoc"/>
         <javadoc destdir="${build.dir}/javadoc" sourcepath="src" use="yes"/>
-        <jar destfile="${javadoc.jar}" basedir="${build.dir}/javadoc"/>
+        <jar destfile="${javadoc.zip}" basedir="${build.dir}/javadoc"/>
     </target>
 
     <!-- Sign and checksum artifacts -->
@@ -197,8 +197,8 @@
 
         <copy file="pom.xml" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.pom"/>
         <copy file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
-        <copy file="${sources.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
-        <copy file="${javadoc.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
+        <copy file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
+        <copy file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
 
         <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
 
@@ -209,7 +209,7 @@
             <fileset refid="artifacts.to.sign"/>
         </checksum>
 
-        <apply executable="gpg">
+        <apply executable="gpg" failonerror="true">
             <arg value="-ab"/>
             <srcfile/>
             <fileset refid="artifacts.to.sign"/>
