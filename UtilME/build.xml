@@ -9,13 +9,13 @@
 
     <target name="demo-setup">
         <property name="config.active" value=""/>
-        <property file="nbproject/project.properties"/>        
+        <property file="nbproject/project.properties"/>
+        <property file="nbproject/private/private.properties"/>
         <xmlproperty file="pom.xml" prefix="pom"/>
 
         <property name="deployment.jar" value="${dist.dir}/${dist.jar}"/>
         <property name="sources.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-sources.zip"/>
         <property name="javadoc.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.zip"/>
-
         <property name="staging.dir" value="${build.dir}/staging"/>
     </target>
 
