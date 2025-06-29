@@ -21,7 +21,9 @@
   </licenses>
 
   <scm>
-    <url>https://svn.code.sf.net/p/swingme/code/UtilME</url>
+    <connection>scm:svn:https://svn.code.sf.net/p/swingme/code/UtilME</connection>
+    <developerConnection>scm:svn:https://svn.code.sf.net/p/swingme/code/UtilME</developerConnection>
+    <url>https://sourceforge.net/p/swingme/code/HEAD/tree/UtilME</url>
   </scm>
 
   <developers>
