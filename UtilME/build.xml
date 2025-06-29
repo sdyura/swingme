@@ -168,7 +168,10 @@
     <!-- Generate sources jar -->
     <target name="sources-jar">
         <mkdir dir="${dist.dir}"/>
-        <jar destfile="${sources.zip}" basedir="src"/>
+        <jar destfile="${sources.zip}">
+            <fileset dir="src"/>
+            <fileset dir="src_se"/>
+        </jar>
     </target>
 
     <!-- Generate javadoc jar -->
@@ -210,7 +213,11 @@
         </checksum>
 
         <apply executable="gpg" failonerror="true">
-            <arg value="-ab"/>
+            <arg value="-ab"/><!-- armor & detach-sign -->
+            <arg value="--passphrase"/>
+            <arg value="${maven.sign.password}"/>
+            <arg value="--pinentry-mode"/>
+            <arg value="loopback"/>
             <srcfile/>
             <fileset refid="artifacts.to.sign"/>
         </apply>
