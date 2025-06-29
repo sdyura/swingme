@@ -42,7 +42,7 @@
 <ul>
 <li>faster when the renderer is very complex</li>
 <li>optimised, buffered, creates multiple components</li>
-<li>if itmes are of different size, it does not need to check ALL the sizes to know how big to make the scrollbar</li>
+<li>if items are of different size, it does not need to check ALL the sizes to know how big to make the scrollbar</li>
 <li>supports sections</li>
 <li>header+footer (items in the list that are unrelated to the rest of the list and are at the top or bottom)</li>
 <li>supports fading when scrolling</li>

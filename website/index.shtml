@@ -12,8 +12,57 @@
 <img src="swingme_logo.png" alt="yura.net Swing ME"/>
 </h1>
 
+
+    
+<table border="0" cellspacing="10" cellpadding="10" style="table-layout: fixed; float:right; margin: 0 0 15px 15px;"">
+  <colgroup>
+    <col style="width: 200px;">
+    <col style="width: 200px;">
+  </colgroup>
+  <tr>
+    <td bgcolor="lightcyan" style="border: 1px solid black; text-align: center;">
+      <b>ThinG</b><br>
+      XUL UI Editor
+    </td>
+    <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
+      <b>ME4SE</b><br>
+      Run Swing ME on J2SE
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+      <b>Swing ME Test</b>
+    </td>
+    <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
+      <b>Android ME</b><br>
+      Mapping android to Swing ME
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="pink" style="border: 1px solid black; text-align: center;">
+      <b>Swing ME</b><br>
+      Java Swing UI Framework
+    </td>
+    <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
+      <b>BlackBerryME</b><br>
+      Mapping blackberry to Swing ME
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="pink" style="border: 1px solid black; text-align: center;">
+      <b>Util ME</b><br>
+      Serialization & Marshalling
+    </td>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+      <b>Tools ME</b><br>
+      Code gen for Util ME<br>
+      Translation tool for XUL
+    </td>
+  </tr>
+</table>
+    
 <p>
-<img src="architecture.png" alt="Swing ME architecture" style="float:right; margin: 0 0 15px 15px;"/>
+<!--<img src="architecture.png" alt="Swing ME architecture" style="float:right; margin: 0 0 15px 15px;"/>-->
 A cross platform GUI Framework similar to Java Swing, with Layouts, Borders, Renderers and lots of components including TextField, Buttons, Window, TabbedPane and many others. ALL visual and behavioural aspects can be fully customised of ANY component.
 </p>
 
