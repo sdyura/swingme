@@ -16,22 +16,55 @@
     
 <table border="0" cellspacing="10" cellpadding="10" style="table-layout: fixed; float:right; margin: 0 0 15px 15px;"">
   <colgroup>
-    <col style="width: 200px;">
-    <col style="width: 200px;">
+    <col style="width: 150px;">
+    <col style="width: 150px;">
+    <col style="width: 150px;">
   </colgroup>
+  <tr>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+      <b>quickstart</b>
+    </td>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+      <b>HelloWorld</b>
+    </td>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+      <b>Swing ME Test</b>
+    </td>
+  </tr>
   <tr>
     <td bgcolor="lightcyan" style="border: 1px solid black; text-align: center;">
       <b>ThinG</b><br>
       XUL UI Editor
     </td>
+    <td bgcolor="lightcyan" style="border: 1px solid black; text-align: center;">
+      <b>Cunning Linguist</b><br>
+      Translation tool for XUL
+    </td>
+    <td bgcolor="lightcyan" style="border: 1px solid black; text-align: center;">
+      <b>Tools ME</b><br>
+      Code gen for Util ME
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
+      <b>Swing ME</b><br>
+      Java GUI widget toolkit
+    </td>
+  </tr>
+  <tr>
+    <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
+      <b>Util ME</b><br>
+      Serialization & Marshalling
+    </td>
+  </tr>
+  <tr>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
       <b>ME4SE</b><br>
       Run Swing ME on J2SE
     </td>
-  </tr>
-  <tr>
-    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
-      <b>Swing ME Test</b>
+    <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
+      <b>iOS ME</b><br>
+      Mapping iOS to Swing ME
     </td>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
       <b>Android ME</b><br>
@@ -39,24 +72,17 @@
     </td>
   </tr>
   <tr>
-    <td bgcolor="pink" style="border: 1px solid black; text-align: center;">
-      <b>Swing ME</b><br>
-      Java Swing UI Framework
+    <td bgcolor="LightSeaGreen" style="border: 1px solid black; text-align: center;">
+      <b>Java SE</b><br>
+      Windows/macOS/Linux/etc
     </td>
-    <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-      <b>BlackBerryME</b><br>
-      Mapping blackberry to Swing ME
+    <td bgcolor="LightSeaGreen" style="border: 1px solid black; text-align: center;">
+      <b>Multi-OS-Engine</b><br>
+      iOS
     </td>
-  </tr>
-  <tr>
-    <td bgcolor="pink" style="border: 1px solid black; text-align: center;">
-      <b>Util ME</b><br>
-      Serialization & Marshalling
-    </td>
-    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
-      <b>Tools ME</b><br>
-      Code gen for Util ME<br>
-      Translation tool for XUL
+    <td bgcolor="LightSeaGreen" style="border: 1px solid black; text-align: center;">
+      <b>Android Runtime</b><br>
+      Android OS
     </td>
   </tr>
 </table>
@@ -249,7 +275,7 @@ The project has a <a href="http://www.netbeans.org/">NetBeans</a> build file
 </p>
 
 <p>
-Copyright &copy; 2008-2023 <a href="http://yura.net/">yura.net</a>
+Copyright &copy; 2008-2025 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
@@ -260,7 +286,7 @@ Copyright &copy; 2008-2023 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
-This website was last updated 13-May-2023
+This website was last updated 30-June-2025
 </p>
 
 </body>
