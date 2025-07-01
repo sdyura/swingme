@@ -271,10 +271,18 @@
         
         <mkdir dir="${bundle.dir}"/>
 
+        <condition property="copy.jars">
+            <or>
+                <isset property="deployment.jar"/>
+                <isset property="sources.zip"/>
+                <isset property="javadoc.zip"/>
+            </or>
+        </condition>
+
         <copy file="${pom.file}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.pom"/>
-        <copy failonerror="false" file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
-        <copy failonerror="false" file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
-        <copy failonerror="false" file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
+        <copy failonerror="${copy.jars}" file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
+        <copy failonerror="${copy.jars}" file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
+        <copy failonerror="${copy.jars}" file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
 
         <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
 
