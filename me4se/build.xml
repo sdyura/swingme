@@ -41,6 +41,7 @@
                     <fileset dir="opt/location/src"/>
                     <fileset dir="opt/contactless/src"/>
                     <fileset dir="opt/bluetooth/src"/>
+                    <fileset dir="opt/pim/src"/>
 		</zip>
 
 		<zip zipfile="dist/m3gbasic-src.zip" basedir="opt/m3g_basic/src"/>

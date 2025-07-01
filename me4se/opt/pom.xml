@@ -8,7 +8,7 @@
 
   <name>yura.net SwingME ME4SE opt</name>
   <description>
-    Optional components of me4se. Includes: pim, contactless, location, bluetooth and obex.
+    Optional components of me4se. Includes: pim, contactless, location and bluetooth.
   </description>
   <url>http://swingme.org/</url>
 
