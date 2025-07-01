@@ -1,8 +1,8 @@
 <project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>net.yura</groupId>
-  <artifactId>swingme</artifactId>
+  <groupId>org.swingme</groupId>
+  <artifactId>swingme-ui-toolkit</artifactId>
   <version>1.7.1</version>
   <packaging>jar</packaging>
 
@@ -12,7 +12,7 @@
     Buttons, Window, TabbedPane and many others. ALL visual and behavioural aspects can be fully customised of ANY component
   </description>
   <url>http://swingme.org/</url>
-
+<!-- this dependency is included inside the jar
   <dependencies>
     <dependency>
       <groupId>net.yura</groupId>
@@ -20,6 +20,7 @@
       <version>1.0</version>
     </dependency>
   </dependencies>
+-->
 
   <licenses>
     <license>
