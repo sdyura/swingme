@@ -1,0 +1,38 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.swingme</groupId>
+    <artifactId>swingme-binding-desktop</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+  <name>yura.net SwingME Desktop binding</name>
+  <description>
+    BOM to allows SwingME apps to run with Java SE on Mac, Windows and Linux.
+  </description>
+  <url>http://swingme.org/</url>
+
+  <licenses>
+    <license>
+      <name>LGPL 3.0</name>
+      <url>https://www.gnu.org/licenses/lgpl-3.0.html</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.swingme</groupId>
+            <artifactId>me4se-midletrunner</artifactId>
+            <version>4.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.swingme</groupId>
+            <artifactId>swingme-binding-desktop-basic</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+    </dependencies>
+</project>

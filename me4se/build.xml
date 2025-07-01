@@ -137,11 +137,11 @@
 	     	 <include name="javax/microedition/pim/*.class"/>
 	     	 <include name="javax/microedition/pim/*.txt"/>
 	     	 <include name="javax/microedition/contactless/*.class"/>
-	       <include name="javax/microedition/contactless/ndef/*.class"/>
-         <include name="javax/microedition/contactless/rf/*.class"/>
-         <include name="javax/microedition/contactless/sc/*.class"/>
-         <include name="javax/microedition/contactless/visual/*.class"/>	     	
-         <include name="javax/microedition/location/*.class"/>
+	     	 <include name="javax/microedition/contactless/ndef/*.class"/>
+	     	 <include name="javax/microedition/contactless/rf/*.class"/>
+	     	 <include name="javax/microedition/contactless/sc/*.class"/>
+	     	 <include name="javax/microedition/contactless/visual/*.class"/>	     	
+	     	 <include name="javax/microedition/location/*.class"/>
 	     	 <include name="javax/bluetooth/*.class"/>
 	     	 <include name="javax/obex/*.class"/>
 	     </fileset>
@@ -271,9 +271,9 @@
         <mkdir dir="${bundle.dir}"/>
 
         <copy file="${pom.file}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.pom"/>
-        <copy file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
-        <copy file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
-        <copy file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
+        <copy failonerror="false" file="${deployment.jar}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}.jar"/>
+        <copy failonerror="false" file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
+        <copy failonerror="false" file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
 
         <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
 
@@ -322,6 +322,10 @@
             <param name="deployment.jar" value="${dist.dir}/opt.jar"/>
             <param name="sources.zip" value="${dist.dir}/opt-src.zip"/>
             <param name="javadoc.zip" value="${dist.dir}/opt-javadoc.zip"/>
+        </antcall>
+        <antcall target="sign-and-checksums">
+            <param name="staging.dir" value="${build.dir}/staging/desktop"/>
+            <param name="pom.file" value="opt/swingme/pom.xml"/>
         </antcall>
 
     </target>
