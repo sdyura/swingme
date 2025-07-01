@@ -35,4 +35,19 @@
             <version>1.0.0</version>
         </dependency>
     </dependencies>
+
+  <scm>
+    <connection>scm:svn:https://svn.code.sf.net/p/swingme/code/me4se</connection>
+    <developerConnection>scm:svn:https://svn.code.sf.net/p/swingme/code/me4se</developerConnection>
+    <url>https://sourceforge.net/p/swingme/code/HEAD/tree/me4se</url>
+  </scm>
+
+  <developers>
+    <developer>
+      <name>Yura</name>
+      <organization>yura.net</organization>
+      <organizationUrl>http://yura.net/</organizationUrl>
+    </developer>
+  </developers>
+
 </project>
