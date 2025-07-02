@@ -2,13 +2,13 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>org.swingme</groupId>
-  <artifactId>swingme-binding-desktop-basic</artifactId>
-  <version>1.0.0</version>
+  <artifactId>me4se-image-support</artifactId>
+  <version>4.0.0</version>
   <packaging>jar</packaging>
 
-  <name>yura.net SwingME m3g basic</name>
+  <name>yura.net SwingME ME4SE - basic image support (m3gbasic)</name>
   <description>
-    Allows 2D SwingME to render correctly on Java SE. Also allows saving JPEG image files.
+    Basic 2D image rendering on Java SE using AWT. Also allows saving images to JPEG files.
   </description>
   <url>http://swingme.org/</url>
 

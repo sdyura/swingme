@@ -31,8 +31,8 @@
         </dependency>
         <dependency>
             <groupId>org.swingme</groupId>
-            <artifactId>swingme-binding-desktop-basic</artifactId>
-            <version>1.0.0</version>
+            <artifactId>me4se-image-support</artifactId>
+            <version>4.0.0</version>
         </dependency>
         <dependency>
             <groupId>com.googlecode.soundlibs</groupId>
