@@ -1,6 +1,6 @@
 rootProject.name = "quickstart"
 
-include ':android', ':ios'
+include ':desktop', ':ios', ':android'
 
 //include ':..:AndroidME'
 // can not do as above as does not build on Windows http://b.android.com/79505
