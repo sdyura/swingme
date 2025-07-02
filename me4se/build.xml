@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <project name="me4se" default="build" basedir=".">
 
     <property file="nbproject/project.properties"/>
@@ -337,6 +336,12 @@
             <param name="pom.file" value="opt/swingme/pom.xml"/>
         </antcall>
 
+        <zip destfile="${dist.dir}/me4se-full-4.0.0-release.zip">
+            <zipfileset dir="${build.dir}/staging/midletrunner"/>
+            <zipfileset dir="${build.dir}/staging/m3gbasic"/>
+            <zipfileset dir="${build.dir}/staging/opt"/>
+            <zipfileset dir="${build.dir}/staging/desktop"/>
+        </zip>
     </target>
 
 </project>
