@@ -356,7 +356,8 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
 
     final private Vector requestImage = new Vector();
 
-    private void yield() {
+    private static void tryYield() {
+        // java does not like it if i use the name "yield()"
         try {
             Thread.yield();
             Thread.sleep(0);
@@ -426,19 +427,19 @@ public class FileChooser extends Frame implements Runnable, ActionListener {
               String absoultePath = file.getAbsolutePath();
   //#debug debug
   //Logger.debug("start load 1: "+absoultePath);
-              yield();
+              tryYield();
               Image image = ImageUtil.getThumbnailFromFile(absoultePath);
   //#debug debug
   //Logger.debug("start load 2: "+absoultePath);
               if (image == null) {
-                  yield();
+                  tryYield();
                   image = ImageUtil.getImageFromFile( absoultePath );
               }
   //#debug debug
   //Logger.debug("start load 3: "+absoultePath);
               int th = thumbSize;
               if (image!=null) {
-                  yield();
+                  tryYield();
                   image = ImageUtil.scaleImage(image, th, th);
               }
   //#debug debug
