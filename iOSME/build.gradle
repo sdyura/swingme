@@ -1,11 +1,11 @@
 buildscript {
     repositories {
         mavenCentral()
-        maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+        maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
         mavenLocal()
     }
     dependencies {
-        classpath group: 'org.multi-os-engine', name: 'moe-gradle', version: '1.10.1'
+        classpath group: 'org.multi-os-engine', name: 'moe-gradle', version: '1.10.2'
     }
     // this is here to tell gradle to refresh the moe dependency in the event i am trying a snapshot
     // but this does not seem to work instead if the snapshot is sticky i need to go into Intelij/Android Studio
@@ -13,6 +13,7 @@ buildscript {
     //configurations.all {
     //    resolutionStrategy.cacheChangingModulesFor 60, 'seconds'
     //}
+    // or "./gradlew dependencies --refresh-dependencies"
 }
 
 apply plugin: 'moe-sdk'
@@ -33,5 +34,6 @@ sourceSets {
 
 dependencies {
     compileOnly files(moe.platformJar, moe.sdk.coreJar)
+    // maybe could use 'compileOnly' as swingme is needed, but the main app should be already depending on it
     implementation project(":SwingME")
 }
