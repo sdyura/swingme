@@ -12,10 +12,25 @@ buildscript {
 }
 
 apply plugin: 'com.android.library'
+apply plugin: 'maven-publish'
+apply plugin: 'signing'
+
+// this is needed or the android plugin cant find its dependancies
+allprojects {
+    repositories {
+        mavenCentral()
+        google()
+    }
+}
 
 android {
-    compileOptions.encoding = 'cp1252'
-    // updating to 35 may require a update of the gradle plugin!!
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+        encoding = 'cp1252'
+    }
+
     compileSdkVersion 34
     buildToolsVersion '34.0.0'
 
@@ -33,4 +48,103 @@ android {
 
 dependencies {
     api project(":SwingME")
+}
+
+// Sources jar
+task sourcesJar(type: Jar) {
+    //archiveClassifier.set('sources')
+    classifier = 'sources'
+    from android.sourceSets.main.java.srcDirs
+}
+
+task javadoc(type: Javadoc) {
+    source = android.sourceSets.main.java.srcDirs
+    classpath += files(android.getBootClasspath())
+    // Add other needed classpath entries here
+
+    // Optional: configure links to Android docs etc.
+}
+
+// Javadoc jar
+task javadocJar(type: Jar) {
+    //archiveClassifier.set('javadoc')
+    classifier = 'javadoc'
+    from tasks.javadoc.destinationDir
+}
+
+// from: https://developer.android.com/build/publish-library/upload-library
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = 'org.swingme'
+            artifactId = 'swingme-binding-android'
+            version = '1.0.0'
+
+            pom {
+                packaging = 'aar'
+                name.set('Swingme Binding Android')
+                description.set('Binding to allow SwingME app to run nativly on android')
+                url.set('https://swingme.org')
+
+                licenses {
+                    license {
+                        name.set('LGPL 3.0')
+                        url.set('https://www.gnu.org/licenses/lgpl-3.0.html')
+                    }
+                }
+
+                developers {
+                    developer {
+                        id.set('net.yura') // not sure if this is correct, no way to check other then upload,
+                        // may want to try just 'yura' first too
+                        name.set('Yura')
+                        email.set('yura@yura.net')
+                    }
+                }
+
+                scm {
+                    connection.set('scm:svn:https://svn.code.sf.net/p/swingme/code/AndroidME')
+                    developerConnection.set('scm:svn:https://svn.code.sf.net/p/swingme/code/AndroidME')
+                    url.set('https://sourceforge.net/p/swingme/code/HEAD/tree/AndroidME')
+                }
+            }
+
+            artifact sourcesJar
+            artifact javadocJar
+
+            // docs says to do this, but this does not seem to work on this version of gradle
+            //afterEvaluate {
+            //    from components.release
+            //}
+            // from components.release seems to not work, so referencing actual aar
+            artifact("$buildDir/outputs/aar/$project.name-release.aar")
+        }
+    }
+
+    // from: https://developer.android.com/build/publish-library/upload-library
+    repositories {
+        maven {
+            name = 'myrepo'
+            url = layout.buildDirectory.dir("repo")
+        }
+    }
+}
+
+// from: https://developer.android.com/build/publish-library/upload-library
+// we HAVE to have "enableFeaturePreview('STABLE_PUBLISHING')" in the settings.gradle or this will not work
+tasks.register('generateRepo', Zip) {
+    def publishTask = tasks.named('publishReleasePublicationToMyrepoRepository')
+    into 'mylibrary'
+    from publishTask.map { it.getRepository().getUrl() }
+    // archiveFileName.set in newer versions of gradle
+    archiveName = 'swingme-binding-android.zip'
+}
+
+afterEvaluate {
+    tasks.getByName('publishReleasePublicationToMyrepoRepository') {
+        dependsOn 'assembleRelease'
+    }
+    tasks.getByName('generateRepo') {
+        dependsOn 'publishReleasePublicationToMyrepoRepository'
+    }
 }
