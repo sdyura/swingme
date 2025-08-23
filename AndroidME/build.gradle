@@ -24,13 +24,12 @@ allprojects {
 }
 
 android {
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
         encoding = 'cp1252'
     }
-
+    // updating to 35 may require a update of the gradle plugin!!
     compileSdkVersion 34
     buildToolsVersion '34.0.0'
 
@@ -58,15 +57,18 @@ task sourcesJar(type: Jar) {
 }
 
 task javadoc(type: Javadoc) {
+    options.encoding = 'cp1252'
+    options.addBooleanOption('Xdoclint:none', true)
     source = android.sourceSets.main.java.srcDirs
     classpath += files(android.getBootClasspath())
+    include "**/**.java"
     // Add other needed classpath entries here
 
     // Optional: configure links to Android docs etc.
 }
 
 // Javadoc jar
-task javadocJar(type: Jar) {
+task javadocJar(type: Jar, dependsOn: javadoc) {
     //archiveClassifier.set('javadoc')
     classifier = 'javadoc'
     from tasks.javadoc.destinationDir
