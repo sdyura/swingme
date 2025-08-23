@@ -9,13 +9,18 @@
     <target name="demo-setup">
         <property name="config.active" value=""/>
         <property file="nbproject/project.properties"/>   
-        <property file="nbproject/private/private.properties"/>     
-        <xmlproperty file="pom.xml" prefix="pom"/>
+        <property file="nbproject/private/private.properties"/>
+        <property name="staging.dir" value="${build.dir}/staging"/>
 
+        <xmlproperty file="pom.xml" prefix="pom"/>
         <property name="deployment.jar" value="${dist.dir}/${dist.jar}"/>
         <property name="sources.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-sources.zip"/>
         <property name="javadoc.zip" value="${dist.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.zip"/>
-        <property name="staging.dir" value="${build.dir}/staging"/>
+
+        <xmlproperty file="pom_binding_common.xml" prefix="pom_binding_common"/>
+        <property name="binding_common.build.classes.dir" value="${build.dir}/compiled_binding_common"/>
+        <property name="binding_common.deployment.jar" value="${dist.dir}/${pom_binding_common.project.artifactId}-${pom_binding_common.project.version}.jar"/>
+        <property name="binding_common.sources.zip" value="${dist.dir}/${pom_binding_common.project.artifactId}-${pom_binding_common.project.version}-sources.zip"/>
     </target>
 
     <target name="demo" description="demo compile" depends="demo-setup">
@@ -37,6 +42,11 @@
             <unzip src="lib/UtilME.jar" dest="${build.classes.dir}"/>
 
             <jar destfile="${deployment.jar}" basedir="${build.classes.dir}"/>
+
+            <!-- also compile the bindings common lib -->
+            <mkdir dir="${binding_common.build.classes.dir}"/>
+            <javac debug="on" srcdir="src_se" destdir="${binding_common.build.classes.dir}" source="1.5" target="1.5" encoding="Cp1252" classpath="lib/midletrunner.jar"/>
+            <jar destfile="${binding_common.deployment.jar}" basedir="${binding_common.build.classes.dir}"/>
     </target>
 
     <available file="../SwingMETest" type="dir" property="SwingMETest"/>
@@ -69,7 +79,7 @@
         <mkdir dir="${preprocessed.dir}"/>
         <echo message="ignore me" file="${build.dir}/.timestamp"/>
 
-		<taskdef resource="net/sf/antcontrib/antlib.xml">
+        <taskdef resource="net/sf/antcontrib/antlib.xml">
             <classpath>
                 <pathelement path="${libs.ant-contrib.classpath}"/>
             </classpath>
@@ -177,6 +187,7 @@
     <target name="sources-jar">
         <mkdir dir="${dist.dir}"/>
         <jar destfile="${sources.zip}" basedir="src"/>
+        <jar destfile="${binding_common.sources.zip}" basedir="src_se"/>
     </target>
 
     <!-- Generate javadoc jar -->
@@ -208,13 +219,24 @@
         <copy file="${sources.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-sources.jar"/>
         <copy file="${javadoc.zip}" tofile="${bundle.dir}/${pom.project.artifactId}-${pom.project.version}-javadoc.jar"/>
 
-        <fileset id="artifacts.to.sign" dir="${bundle.dir}" includes="*.jar,*.pom"/>
+
+        <!-- bindings common lib -->
+        <property name="binding_common.bundle.dir" value="${staging.dir}/${groupId.path}/${pom_binding_common.project.artifactId}/${pom_binding_common.project.version}"/>
+        <mkdir dir="${binding_common.bundle.dir}"/>
+        <copy file="pom_binding_common.xml" tofile="${binding_common.bundle.dir}/${pom_binding_common.project.artifactId}-${pom_binding_common.project.version}.pom"/>
+        <copy file="${binding_common.deployment.jar}" tofile="${binding_common.bundle.dir}/${pom_binding_common.project.artifactId}-${pom_binding_common.project.version}.jar"/>
+        <copy file="${binding_common.sources.zip}" tofile="${binding_common.bundle.dir}/${pom_binding_common.project.artifactId}-${pom_binding_common.project.version}-sources.jar"/>
+
+
+        <!-- now actually sign-and-checksums everything -->
+
+        <multirootfileset id="artifacts.to.sign" basedirs="${bundle.dir},${binding_common.bundle.dir}" includes="*.jar,*.pom"/>
 
         <checksum algorithm="md5">
-            <fileset refid="artifacts.to.sign"/>
+            <multirootfileset refid="artifacts.to.sign"/>
         </checksum>
         <checksum algorithm="sha1">
-            <fileset refid="artifacts.to.sign"/>
+            <multirootfileset refid="artifacts.to.sign"/>
         </checksum>
 
         <apply executable="gpg" failonerror="true">
@@ -224,7 +246,7 @@
             <arg value="--pinentry-mode"/>
             <arg value="loopback"/>
             <srcfile/>
-            <fileset refid="artifacts.to.sign"/>
+            <multirootfileset refid="artifacts.to.sign"/>
         </apply>
     </target>
 

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.swingme</groupId>
+  <artifactId>swingme-binding-common</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>yura.net SwingME cross platform bindings</name>
+  <description>
+    Common binding files for running SwingME apps on iOS, Android etc
+  </description>
+  <url>http://swingme.org/</url>
+
+  <licenses>
+    <license>
+      <name>LGPL 3.0</name>
+      <url>https://www.gnu.org/licenses/lgpl-3.0.html</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:svn:https://svn.code.sf.net/p/swingme/code/SwingME</connection>
+    <developerConnection>scm:svn:https://svn.code.sf.net/p/swingme/code/SwingME</developerConnection>
+    <url>https://sourceforge.net/p/swingme/code/HEAD/tree/SwingME</url>
+  </scm>
+
+  <developers>
+    <developer>
+      <name>Yura</name>
+      <organization>yura.net</organization>
+      <organizationUrl>http://yura.net/</organizationUrl>
+    </developer>
+  </developers>
+
+</project>

@@ -1,7 +1,6 @@
 package net.yura.midp.io;
 
 import java.io.IOException;
-
 import javax.microedition.io.Connector;
 import javax.microedition.io.HttpsConnection;
 import javax.microedition.io.SecurityInfo;
