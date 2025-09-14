@@ -18,6 +18,7 @@ apply plugin: 'signing'
 // this is needed or the android plugin cant find its dependancies
 allprojects {
     repositories {
+        mavenLocal()
         mavenCentral()
         google()
     }
@@ -108,6 +109,20 @@ publishing {
                     connection.set('scm:svn:https://svn.code.sf.net/p/swingme/code/AndroidME')
                     developerConnection.set('scm:svn:https://svn.code.sf.net/p/swingme/code/AndroidME')
                     url.set('https://sourceforge.net/p/swingme/code/HEAD/tree/AndroidME')
+                }
+
+                // Add dependencies from project to POM
+                withXml {
+                    def dependenciesNode = asNode().appendNode('dependencies')
+                    // WARNING!! this ONLY includes 'implementation' dependencies, and NOT 'api' ones!!
+                    configurations.implementation.allDependencies.each { dep ->
+                        if (dep.group && dep.name && dep.version) {
+                            def dependencyNode = dependenciesNode.appendNode('dependency')
+                            dependencyNode.appendNode('groupId', dep.group)
+                            dependencyNode.appendNode('artifactId', dep.name)
+                            dependencyNode.appendNode('version', dep.version)
+                        }
+                    }
                 }
             }
 
