@@ -21,43 +21,43 @@
 package javax.microedition.lcdui;
 
 /**
- * @API MIDP-1.0
+ * @since MIDP-1.0
  */
 public class AlertType {
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	public static final AlertType INFO = new AlertType();
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	public static final AlertType WARNING = new AlertType();
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	public static final AlertType ERROR = new AlertType();
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
  	 */
 	public static final AlertType ALARM = new AlertType();
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	public static final AlertType CONFIRMATION = new AlertType();
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	protected AlertType() {
 	}
 
 	/**
-	 * @API MIDP-1.0
+	 * @since MIDP-1.0
 	 */
 	public boolean playSound(Display display) {
 		// TODO

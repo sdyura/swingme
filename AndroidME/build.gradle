@@ -85,8 +85,8 @@ publishing {
             pom {
                 packaging = 'aar'
                 name.set('Swingme Binding Android')
-                description.set('Binding to allow SwingME app to run nativly on android')
-                url.set('https://swingme.org')
+                description.set('Binding to allow SwingME app to run natively on android')
+                url.set('http://swingme.org')
 
                 licenses {
                     license {
@@ -133,7 +133,7 @@ publishing {
 }
 
 // ATTENTION!! you MUST set 'signing.gnupg.passphrase' in your 'gradle.properties' (NOT local.properties)
-// optonally you can also set 'signing.gnupg.keyName'
+// optionally you can also set 'signing.gnupg.keyName'
 
 // for full list of properties look in: https://github.com/gradle/gradle/blob/master/platforms/software/signing/src/main/java/org/gradle/security/internal/gnupg/GnupgSignatoryFactory.java
 // and how to use them look in: https://github.com/gradle/gradle/blob/v4.10.1/subprojects/signing/src/main/java/org/gradle/plugins/signing/signatory/internal/gnupg/GnupgSignatory.java
