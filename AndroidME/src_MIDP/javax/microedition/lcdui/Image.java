@@ -57,8 +57,8 @@ public class Image {
                 Bitmap bmp;
                 try {
                     bmp = Bitmap.createBitmap(image.bitmap, x, y, w, h);
-
-                } catch (OutOfMemoryError e) {
+                }
+                catch (OutOfMemoryError e) {
                     cleanMem();
                     bmp = Bitmap.createBitmap(image.bitmap, x, y, w, h);
                 }

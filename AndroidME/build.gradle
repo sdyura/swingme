@@ -136,7 +136,7 @@ publishing {
 // we HAVE to have "enableFeaturePreview('STABLE_PUBLISHING')" in the settings.gradle or this will not work
 tasks.register('generateRepo', Zip) {
     def publishTask = tasks.named('publishReleasePublicationToMyrepoRepository')
-    into 'mylibrary'
+    // into 'mylibrary' // maven cetral does not like this
     from publishTask.map { it.getRepository().getUrl() }
     // archiveFileName.set in newer versions of gradle
     archiveName = 'swingme-binding-android.zip'
