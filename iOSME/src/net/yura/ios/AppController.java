@@ -21,6 +21,7 @@ import apple.foundation.struct.NSOperatingSystemVersion;
 import apple.uikit.NSLayoutConstraint;
 import apple.uikit.UIView;
 import apple.uikit.UIViewController;
+import apple.uikit.UIWindow;
 import apple.uikit.c.UIKit;
 import apple.uikit.enums.UIStatusBarStyle;
 import apple.uikit.struct.UIEdgeInsets;
@@ -101,12 +102,16 @@ public class AppController extends UIViewController {
 
     @Selector("keyboardWillChange:")
     public void keyboardWillChange(NSNotification notification) {
-        double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
-        if (bottomConstraint == null) {
-            setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+        try {
+            double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
+            if (bottomConstraint == null) {
+                setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+            } else {
+                bottomConstraint.setConstant(additionalSafeAreaBottom);
+            }
         }
-        else {
-            bottomConstraint.setConstant(additionalSafeAreaBottom);
+        catch (Throwable th) {
+            Logger.warn("unable to update additionalSafeAreaBottom " + notification, th);
         }
     }
 /*
@@ -121,7 +126,16 @@ public class AppController extends UIViewController {
         double keyboardHeight = ((NSValue)notification.userInfo().get(UIKit.UIKeyboardFrameEndUserInfoKey())).CGRectValue().size().height();
         double bottomPadding;
         if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(IOS_11)) {
-            bottomPadding = view().window().safeAreaInsets().bottom();
+            UIWindow window = view().window();
+            // unfortunately this can be null, when another UIViewController is open on screen
+            // and the app wide keyboardWillChange is called
+            if (window == null) {
+                double current = bottomConstraint == null ? additionalSafeAreaInsets().bottom() : bottomConstraint.constant();
+                Logger.warn("window is null, current additionalSafeAreaBottom: " + current);
+                // for now lets just fallback to default app window
+                window = iOSUtil.getKeyUIWindow();
+            }
+            bottomPadding = window.safeAreaInsets().bottom();
         }
         else {
             bottomPadding = 0;
