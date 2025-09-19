@@ -252,7 +252,7 @@ public class iOSUtil {
                     return windowScene.screen();
                 }
             }
-            Logger.warn("unable to find main scene! " + connectedScenes);
+            Logger.warn("unable to find main scene! " + connectedScenes, new Exception());
         }
         return UIScreen.mainScreen();
     }
@@ -270,7 +270,7 @@ public class iOSUtil {
                     return windowScene.keyWindow();
                 }
             }
-            Logger.warn("unable to find main scene! " + connectedScenes);
+            Logger.warn("unable to find main scene! " + connectedScenes, new Exception());
         }
         return UIApplication.sharedApplication().keyWindow();
     }
