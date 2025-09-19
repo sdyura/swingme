@@ -56,6 +56,7 @@ public class AppController extends UIViewController {
         super.loadView();
 
         NSNotificationCenter notificationCenter = NSNotificationCenter.defaultCenter();
+        // WARNING!!! these will fire even when this is NOT the current view controller, so can fire for things unrelated to this UIViewController
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillShow:"), UIKit.UIKeyboardWillShowNotification(), null);
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillHide:"), UIKit.UIKeyboardWillHideNotification(), null);
         notificationCenter.addObserverSelectorNameObject(this, new SEL("keyboardWillChange:"), UIKit.UIKeyboardWillChangeFrameNotification(), null);
@@ -79,30 +80,56 @@ public class AppController extends UIViewController {
         return Boolean.getBoolean("isMacCatalystApp");
     }
 
+    private boolean isVisible() {
+        // viewIfLoaded()
+        return isViewLoaded() && view().window() != null;
+    }
+
     @Selector("keyboardWillShow:")
     public void keyboardWillShow(NSNotification notification) {
-        double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
-        if (bottomConstraint == null) {
-            setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+        try {
+            if (!isVisible()) {
+                return;
+            }
+
+            double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
+            if (bottomConstraint == null) {
+                setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
+            }
+            else {
+                bottomConstraint.setConstant(additionalSafeAreaBottom);
+            }
         }
-        else {
-            bottomConstraint.setConstant(additionalSafeAreaBottom);
+        catch (Throwable th) {
+            Logger.warn("unable to update additionalSafeAreaBottom " + notification, th);
         }
     }
 
     @Selector("keyboardWillHide:")
     public void keyboardWillHide(NSNotification notification) {
-        if (bottomConstraint == null) {
-            setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
+        try {
+            if (!isVisible()) {
+                return;
+            }
+
+            if (bottomConstraint == null) {
+                setAdditionalSafeAreaInsets(UIKit.UIEdgeInsetsZero());
+            } else {
+                bottomConstraint.setConstant(0.0);
+            }
         }
-        else {
-            bottomConstraint.setConstant(0.0);
+        catch (Throwable th) {
+            Logger.warn("unable to update additionalSafeAreaBottom " + notification, th);
         }
     }
 
     @Selector("keyboardWillChange:")
     public void keyboardWillChange(NSNotification notification) {
         try {
+            if (!isVisible()) {
+                return;
+            }
+
             double additionalSafeAreaBottom = getAdditionalSafeAreaBottom(notification);
             if (bottomConstraint == null) {
                 setAdditionalSafeAreaInsets(new UIEdgeInsets(0, 0, additionalSafeAreaBottom, 0));
