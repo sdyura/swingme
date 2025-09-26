@@ -3,17 +3,17 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>org.swingme</groupId>
-  <artifactId>swingme-ui-toolkit</artifactId>
-  <version>1.7.1</version>
+  <artifactId>swingme</artifactId>
+  <version>1.8.0</version>
   <packaging>jar</packaging>
 
-  <name>yura.net SwingME UI Toolkit</name>
+  <name>yura.net SwingME GUI Toolkit</name>
   <description>
     A cross platform GUI Framework similar to Java Swing, with Layouts, Borders, Renderers and lots of components including TextField,
     Buttons, Window, TabbedPane and many others. ALL visual and behavioural aspects can be fully customised of ANY component
   </description>
   <url>http://swingme.org/</url>
-<!-- this dependency is included inside the jar
+
   <dependencies>
     <dependency>
       <groupId>net.yura</groupId>
@@ -21,7 +21,6 @@
       <version>1.0</version>
     </dependency>
   </dependencies>
--->
 
   <licenses>
     <license>
