@@ -50,6 +50,9 @@ dependencies {
     api project(":SwingME")
 }
 
+group = 'org.swingme'
+version = '1.0.0'
+
 // Sources jar
 task sourcesJar(type: Jar) {
     //archiveClassifier.set('sources')
@@ -80,9 +83,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
 publishing {
     publications {
         release(MavenPublication) {
-            groupId = 'org.swingme'
             artifactId = 'swingme-binding-android'
-            version = '1.0.0'
 
             pom {
                 packaging = 'aar'
@@ -178,7 +179,7 @@ tasks.register('generateRepo', Zip) {
     // into 'mylibrary' // maven cetral does not like this
     from publishTask.map { it.getRepository().getUrl() }
     // archiveFileName.set in newer versions of gradle
-    archiveName = 'swingme-binding-android.zip'
+    archiveName = "swingme-binding-android-${version}.zip"
 }
 
 afterEvaluate {
