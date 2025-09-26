@@ -32,5 +32,6 @@ dependencies {
     implementation project(":SwingME")
 
     // these are needed for compile only, the actual versions used are specific to android/ios
+    // opt.jar is only needed for net.yura.mobile.test.BlueToothTest
     compileOnly fileTree(dir: 'lib', include: ['midletrunner.jar', 'opt.jar'])
 }

@@ -1,12 +1,6 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-
 package net.yura.mobile.test;
 
 import javax.bluetooth.UUID;
-import javax.microedition.lcdui.Graphics;
 import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.components.TextArea;
 import net.yura.mobile.gui.layout.BorderLayout;
@@ -14,10 +8,6 @@ import net.yura.mobile.io.BTDiscovery;
 import net.yura.mobile.io.BTService;
 import net.yura.mobile.test.MainPane.Section;
 
-/**
- *
- * @author Administrator
- */
 public class BlueToothTest extends Section {
         MyBluetoothClient btClient;
         private MyBTDiscovery btDiscovery;
@@ -87,7 +77,6 @@ public class BlueToothTest extends Section {
     }
 
     public void openTest(String actionCommand) {
-
 
                 if ("BTServer".equals(actionCommand)) {
 			if (info==null) {
