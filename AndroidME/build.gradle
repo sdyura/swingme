@@ -15,7 +15,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 apply plugin: 'signing'
 
-// this is needed or the android plugin cant find its dependancies
+// this is needed or the android plugin cant find its dependencies
 allprojects {
     repositories {
         mavenLocal()
@@ -76,6 +76,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
 }
 
 // from: https://developer.android.com/build/publish-library/upload-library
+// to create maven central deployment run './gradlew generateRepo'
 publishing {
     publications {
         release(MavenPublication) {
@@ -98,10 +99,9 @@ publishing {
 
                 developers {
                     developer {
-                        id.set('net.yura') // not sure if this is correct, no way to check other then upload,
-                        // may want to try just 'yura' first too
                         name.set('Yura')
                         email.set('yura@yura.net')
+                        organizationUrl.set('http://yura.net/')
                     }
                 }
 
@@ -117,10 +117,19 @@ publishing {
                     // WARNING!! this ONLY includes 'implementation' dependencies, and NOT 'api' ones!!
                     configurations.implementation.allDependencies.each { dep ->
                         if (dep.group && dep.name && dep.version) {
-                            def dependencyNode = dependenciesNode.appendNode('dependency')
-                            dependencyNode.appendNode('groupId', dep.group)
-                            dependencyNode.appendNode('artifactId', dep.name)
-                            dependencyNode.appendNode('version', dep.version)
+                            if (dep.name.equalsIgnoreCase('swingme')) {
+                                // this is part of 'project(":SwingME")' but we need to add it manually here
+                                def swingmeNode = dependenciesNode.appendNode('dependency')
+                                swingmeNode.appendNode('groupId', 'org.swingme')
+                                swingmeNode.appendNode('artifactId', 'swingme')
+                                swingmeNode.appendNode('version', '1.8.0')
+                            }
+                            else {
+                                def dependencyNode = dependenciesNode.appendNode('dependency')
+                                dependencyNode.appendNode('groupId', dep.group)
+                                dependencyNode.appendNode('artifactId', dep.name)
+                                dependencyNode.appendNode('version', dep.version)
+                            }
                         }
                     }
                 }
