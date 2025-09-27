@@ -2,6 +2,7 @@
 
 allprojects {
     repositories {
+        mavenLocal()
         mavenCentral()
         google()
     }
@@ -27,8 +28,10 @@ sourceSets {
 }
 
 dependencies {
-    implementation project(":SwingME")
+    implementation 'org.swingme:swingme:1.8.0'
 
     // these are needed for compile only, the actual versions used are specific to android/ios
-    compileOnly fileTree(dir: '../SwingME/lib', include: ['midletrunner.jar', 'opt.jar'])
+    compileOnly 'org.swingme:me4se-midletrunner:4.0.0'
+    // in case we want to use any optional apis, like bluetooth
+    //compileOnly 'org.swingme:me4se-opt:4.0.0'
 }
