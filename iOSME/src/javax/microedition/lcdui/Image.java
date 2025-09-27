@@ -64,6 +64,9 @@ public class Image {
 
         // for images that are copied during build step, they are in a folder not a group, so we need to have a folder name
         // https://stackoverflow.com/questions/11499925/uiimage-imagenamed-does-not-find-image-within-blue-referenced-xcode-folder
+        // blue folders can actually be configured in 2 ways, in Xcode they can be 'Build Rules' set to:
+        // - 'Apply Once to Folder' this means that the folder name IS part of the path inside the packaged app
+        // - 'Apply to Each File' this means each file is copied into the ROOT of the default app resource bundle
         img = UIImage.imageNamed("Graphics" + resource);
 
         if (img != null) {

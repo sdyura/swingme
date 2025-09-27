@@ -37,6 +37,16 @@ sourceSets {
     }
 }
 
+tasks.jar {
+    from("iosmeimg") {
+        into("META-INF/moe-lib/ios-res/iosmeimg")
+    }
+    from(".") {
+        include "proguard.append.cfg"
+        into("META-INF/moe-lib")
+    }
+}
+
 repositories {
     mavenCentral()
     mavenLocal()
@@ -67,6 +77,7 @@ task javadocJar(type: Jar) {
 
 // docs: https://docs.gradle.org/4.10.1/userguide/publishing_maven.html
 // to create maven central deployment run './gradlew stagingZip'
+// to install to local maven: './gradlew publishToMavenLocal'
 publishing {
     publications {
 
