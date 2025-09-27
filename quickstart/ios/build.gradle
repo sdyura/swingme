@@ -40,21 +40,6 @@ dependencies {
     implementation 'org.swingme:swingme-binding-ios:1.0.0'
 }
 
-moeMainReleaseProGuard {
-    appendCfgFile "proguard.append.cfg"
-}
-moeMainDebugProGuard {
-    appendCfgFile "proguard.append.cfg"
-}
-moeTestDebugProGuard {
-    appendCfgFile "proguard.append.cfg"
-}
-
-// copy the 'iosmeimg' folder into the main app resource bundle
-
-// Default excludes are: ("LICENSE", "LICENSE.*", "META-INF/LICENSE", "META-INF/LICENSE.*", "NOTICE", "NOTICE.*", "META-INF/NOTICE", "META-INF/NOTICE.*", "**/.*")
-moe.packaging.exclude("META-INF/moe-lib/**")
-
 task extractFileFromJar(type: Copy) {
     def jarFile = configurations.runtimeClasspath.find { it.name.contains("swingme-binding-ios") }
     from zipTree(jarFile)
@@ -65,7 +50,26 @@ task extractFileFromJar(type: Copy) {
     includeEmptyDirs = false
     into projectDir
 }
-task copyiOSresources(dependsOn: extractFileFromJar) {
+
+moeMainReleaseProGuard {
+    dependsOn(extractFileFromJar)
+    appendCfgFile "proguard.append.cfg"
+}
+moeMainDebugProGuard {
+    dependsOn(extractFileFromJar)
+    appendCfgFile "proguard.append.cfg"
+}
+moeTestDebugProGuard {
+    dependsOn(extractFileFromJar)
+    appendCfgFile "proguard.append.cfg"
+}
+
+// copy the 'iosmeimg' folder into the main app resource bundle
+
+// Default excludes are: ("LICENSE", "LICENSE.*", "META-INF/LICENSE", "META-INF/LICENSE.*", "NOTICE", "NOTICE.*", "META-INF/NOTICE", "META-INF/NOTICE.*", "**/.*")
+moe.packaging.exclude("META-INF/moe-lib/**")
+
+task copyiOSresources() {
     doLast {
         def subDir = "META-INF/moe-lib/ios-res/"
         configurations.runtimeClasspath.files.each { jar ->
