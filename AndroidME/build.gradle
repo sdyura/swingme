@@ -80,6 +80,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
 
 // from: https://developer.android.com/build/publish-library/upload-library
 // to create maven central deployment run './gradlew generateRepo'
+// to install to local maven: './gradlew publishToMavenLocal'
 publishing {
     publications {
         release(MavenPublication) {
