@@ -17,7 +17,6 @@ import apple.foundation.NSEnumerator;
 import apple.foundation.NSError;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
-import apple.foundation.NSNull;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.NSSet;
@@ -71,11 +70,11 @@ public class iOSUtil {
      * WARNING!! NSArray does not allow null items, you must use {@link apple.foundation.NSNull} instead.
      *
      * for converting a collection to a NSArray, just use:
-     * <code>
+     * <pre>
      *     NSMutableArray<T> stuff = (NSMutableArray<T>)NSMutableArray.arrayWithCapacity(items.size());
      *     stuff.addAll(items);
      *     stuff.add(item);
-     * </code>
+     * </pre>
      * @see apple.foundation.NSNull#null_objc()
      */
     public static <T> NSArray<T> arrayWithObjects(T... items) {

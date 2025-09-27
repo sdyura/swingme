@@ -28,6 +28,11 @@ public class Connector {
     }
 
     public static final Connection open(String name, int mode) throws IOException {
+        return open(name, mode, false);
+    }
+
+    // TODO support timeouts for connections
+    public static final Connection open(String name, int mode, boolean timeouts) throws IOException {
         Connection connection = null;
         if (name.startsWith(iOSUtil.PROTOCOL_ASSET)) {
             connection = new BundleConnection(name.substring( iOSUtil.PROTOCOL_ASSET.length() ));

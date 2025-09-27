@@ -77,6 +77,8 @@ public class AppController extends UIViewController {
 
     @Override
     public boolean prefersStatusBarHidden() {
+        // we could also use isiOSAppOnMac, but that was added in iOS 14 as opposed to iOS 13
+        // in ALL logs from the real world, either both are true or neither are true
         return Boolean.getBoolean("isMacCatalystApp");
     }
 

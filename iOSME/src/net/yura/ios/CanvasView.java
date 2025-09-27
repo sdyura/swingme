@@ -27,7 +27,7 @@ import apple.uikit.protocol.UIKeyInput;
 /**
  * from: https://discuss.multi-os-engine.org/t/cpu-usage-profiling/1326/2
  * How to profile iOS app:
- * <code>
+ * <pre>{@code
  *         List<NSURL> l = (List<NSURL>) NSFileManager.defaultManager().
  *                 URLsForDirectoryInDomains(
  *                         NSSearchPathDirectory.DocumentDirectory,
@@ -42,7 +42,7 @@ import apple.uikit.protocol.UIKeyInput;
  *                 Debug.stopMethodTracing();
  *             }
  *         }, 10000);
- * </code>
+ * }</pre>
  */
 public class CanvasView extends UIView implements UIKeyInput {
 

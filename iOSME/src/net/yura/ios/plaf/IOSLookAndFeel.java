@@ -23,13 +23,13 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
 
     @Override
     protected Border getBorder(String path) {
-        MatteBorder ninePatch = (MatteBorder)super.getBorder(path);
+        Border ninePatch = super.getBorder(path);
         return convertBorder(ninePatch);
     }
 
     @Override
     protected Border getBorder(String path, int top, int left, int bottom, int right, int t, int l, int b, int r, boolean back, int color) {
-        MatteBorder border = (MatteBorder)super.getBorder(path, top, left, bottom, right, t, l, b, r, back, color);
+        Border border = super.getBorder(path, top, left, bottom, right, t, l, b, r, back, color);
         return convertBorder(border);
     }
 
@@ -152,6 +152,10 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         return new Style(defaultStyle);
     }
 
+    /**
+     * @see UIImage#systemImageNamedCompatibleWithTraitCollection(String, apple.uikit.UITraitCollection)
+     * @see UIImage#systemImageNamedWithConfiguration(String, apple.uikit.UIImageConfiguration)
+     */
     private static Icon getSystemImage(String name, UIColor color) {
         UIImage image;
         try {
