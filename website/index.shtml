@@ -22,17 +22,6 @@
     <col style="width: 150px;">
   </colgroup>
   <tr>
-    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
-      <b>quickstart</b>
-    </td>
-    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
-      <b>HelloWorld</b>
-    </td>
-    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
-      <b>Swing ME Test</b>
-    </td>
-  </tr>
-  <tr>
     <td bgcolor="lightcyan" style="border: 1px solid black; text-align: center;">
       <b>ThinG</b><br>
       XUL UI Editor
@@ -47,28 +36,39 @@
     </td>
   </tr>
   <tr>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+        <b>quickstart</b>
+    </td>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+        <b>HelloWorld</b>
+    </td>
+    <td bgcolor="lightblue" style="border: 1px solid black; text-align: center;">
+        <b>Swing ME Test</b>
+    </td>
+  </tr>
+  <tr>
     <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
-      <b>Swing ME</b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme/1.8.0">Swing ME</a></b><br>
       Java GUI widget toolkit
     </td>
   </tr>
   <tr>
     <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
-      <b>Util ME</b><br>
+        <b><a href="https://mvnrepository.com/artifact/net.yura/io-util/1.0">Util ME</a></b><br>
       Serialization & Marshalling
     </td>
   </tr>
   <tr>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-      <b>ME4SE</b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-desktop/4.0.0">ME4SE</a></b><br>
       Run Swing ME on J2SE
     </td>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-      <b>iOS ME</b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-ios/1.0.0">iOS ME</a></b><br>
       Mapping iOS to Swing ME
     </td>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-      <b>Android ME</b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-android/1.0.0">Android ME</a></b><br>
       Mapping android to Swing ME
     </td>
   </tr>
@@ -146,6 +146,17 @@ where URL and NAME is one of those listed bellow:
      info
      </td>
    </tr>
+    <tr>
+        <td>
+            quickstart
+        </td>
+        <td style="white-space:nowrap;">
+            <a href="https://sourceforge.net/p/swingme/code/HEAD/tree/quickstart">https://svn.code.sf.net/p/swingme/code/quickstart</a>
+        </td>
+        <td>
+            Simple starter project already configured to build for ios, desktop and android
+        </td>
+    </tr>
    <tr>
      <td>
 UtilME
@@ -287,7 +298,7 @@ Copyright &copy; 2008-2025 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
-This website was last updated 30-June-2025
+This website was last updated 28-Sep-2025
 </p>
 
 </body>
