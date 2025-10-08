@@ -166,7 +166,7 @@
             -->
 
     <!-- Generate sources jar -->
-    <target name="sources-jar">
+    <target name="sources-jar" depends="demo-setup">
         <mkdir dir="${dist.dir}"/>
         <jar destfile="${sources.zip}">
             <fileset dir="src"/>
@@ -175,9 +175,14 @@
     </target>
 
     <!-- Generate javadoc jar -->
-    <target name="javadoc-jar">
+    <target name="javadoc-jar" depends="demo-setup">
         <mkdir dir="${build.dir}/javadoc"/>
-        <javadoc destdir="${build.dir}/javadoc" sourcepath="src" use="yes"/>
+        <javadoc destdir="${build.dir}/javadoc" use="yes">
+            <sourcepath>
+                <pathelement location="src"/>
+                <pathelement location="src_se"/>
+            </sourcepath>
+        </javadoc>
         <jar destfile="${javadoc.zip}" basedir="${build.dir}/javadoc"/>
     </target>
 
