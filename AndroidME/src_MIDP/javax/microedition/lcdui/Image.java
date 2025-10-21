@@ -18,6 +18,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.util.DisplayMetrics;
 
 /**
  * for saving of image please use
@@ -92,6 +93,10 @@ public class Image {
     }
 
     public static Image createImage(InputStream stream) throws IOException {
+        return createImage(stream, 0);
+    }
+
+    private static Image createImage(InputStream stream, int inDensity) throws IOException {
         Bitmap bitmap = null;
         if (stream instanceof ResourceInputStream) {
             try {
@@ -114,6 +119,17 @@ public class Image {
             options.inPurgeable = true; // http://www.droidnova.com/2d-sprite-animation-in-android-addendum,505.html
             options.inScaled = false;
             options.inSampleSize = 1;
+
+            if (inDensity != 0) {
+                options.inDensity = inDensity;
+                options.inTargetDensity = getTargetDensity();
+                // old versions of android used to always scale the images that are loaded from resources
+                // and so we want to do the same if we load them from lib jars
+                // this is needed as getWidth()/getHeight() use the raw bitmap size on older versions
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                    options.inScaled = true;
+                }
+            }
 
             // on API-35, fran_andalucia_pic.gif image does not open the standard way, android is f-ing nuts
             // https://maps.yura.net/storage/2012-12-31-15-24-29/fran_andalucia_pic.gif
@@ -182,7 +198,7 @@ public class Image {
             }
 
             // some Samsungs will set density to a random number, so we fix it so it draws correctly
-            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != systemDensity) {
+            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != systemDensity && inDensity == 0) {
 
                 int bitmapDensity = bitmap.getDensity();
                 int w = bitmap.getWidth();
@@ -243,11 +259,32 @@ public class Image {
 
     public static Image createImage(String resource) throws IOException {
         InputStream in = getResourceAsStream(resource);// try and load from android res
-        if (in==null) {
-            in = Image.class.getResourceAsStream(resource);
-            if (in == null) {
-                throw new IOException("can not find: "+resource);
+        if (in != null) {
+            return createImage(in);
+        }
+
+        int target = getTargetDensity();
+        String extension = resource.endsWith(".9.png") ? ".9.png" : resource.substring(resource.lastIndexOf('.'));
+        if (target > DisplayMetrics.DENSITY_DEFAULT) {
+            if (target > DisplayMetrics.DENSITY_XHIGH) {
+                // attempt to get "@3x" image
+                String name3 = resource.substring(0, resource.length() - extension.length()) + "@3x" + extension;
+                in = Image.class.getResourceAsStream(name3);
+                if (in != null) {
+                    return createImage(in, DisplayMetrics.DENSITY_XXHIGH);
+                }
             }
+            // attempt to get "@2x" image
+            String name2 = resource.substring(0, resource.length() - extension.length()) + "@2x" + extension;
+            in = Image.class.getResourceAsStream(name2);
+            if (in != null) {
+                return createImage(in, DisplayMetrics.DENSITY_XHIGH);
+            }
+        }
+
+        in = Image.class.getResourceAsStream(resource);
+        if (in == null) {
+            throw new IOException("can not find: "+resource);
         }
         return createImage(in);
     }
