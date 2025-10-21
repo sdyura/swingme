@@ -160,8 +160,17 @@ public class Image {
             if (multiplier > 1.1 && name.startsWith("/")) {
                 try {
                     String name2 = "/drawable-xhdpi" + name;
-                    // try and load an image that is double resolution
-                    img = ApplicationManager.getInstance().getImage(name2);
+                    try {
+                        // try and load an image that is double resolution
+                        img = ApplicationManager.getInstance().getImage(name2);
+                    }
+                    catch (Exception ex) {
+                        // try to load apple/javafx standard name for double resolution images
+                        String extension = name.endsWith(".9.png") ? ".9.png" : name.substring(name.lastIndexOf('.'));
+                        name2 = name.substring(0, name.length() - extension.length()) + "@2x" + extension;
+                        img = ApplicationManager.getInstance().getImage(name2);
+                    }
+                    
                     if (multiplier == 2) {
                         return new Image(img, false, true, name2);
                     }
