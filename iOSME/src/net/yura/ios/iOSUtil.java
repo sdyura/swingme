@@ -1,14 +1,20 @@
 package net.yura.ios;
 
 import net.yura.mobile.logging.Logger;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.Ptr;
+import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import apple.coregraphics.struct.CGDataProviderSequentialCallbacks;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
 import apple.foundation.NSData;
@@ -112,6 +118,42 @@ public class iOSUtil {
             argsPtrIt = (Ptr<BytePtr>) argsPtrIt.ofs(1);
         }
         return argsPtr;
+    }
+
+    public static CGDataProviderSequentialCallbacks getDataProvider(final InputStream input) {
+
+        CGDataProviderSequentialCallbacks dataProvider = new CGDataProviderSequentialCallbacks();
+        dataProvider.setGetBytes(new CGDataProviderSequentialCallbacks.Function_getBytes() {
+            private byte[] bytes;
+            @Override
+            public long call_getBytes(@Nullable VoidPtr info, @NotNull VoidPtr buffer, long count) {
+                if (bytes == null || bytes.length < count) {
+                    bytes = new byte[(int) count];
+                }
+                try {
+                    int size = input.read(bytes);
+                    if (size == -1) { // end of stream
+                        return 0;
+                    }
+                    buffer.getBytePtr().copyFrom(bytes, 0, size);
+                    return size;
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                    return 0;
+                }
+            }
+        });
+        dataProvider.setReleaseInfo(new CGDataProviderSequentialCallbacks.Function_releaseInfo() {
+            @Override
+            public void call_releaseInfo(@Nullable VoidPtr info) {
+                try {
+                    input.close();
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
+        return dataProvider;
     }
 
     public static Locale toLocale(NSLocale iOSlocale) {

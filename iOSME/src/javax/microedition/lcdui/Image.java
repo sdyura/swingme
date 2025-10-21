@@ -8,22 +8,28 @@ import javax.microedition.lcdui.game.Sprite;
 import android.graphics.ColorMatrix;
 import net.yura.ios.iOSUtil;
 import org.moe.natj.general.ptr.IntPtr;
+import apple.corefoundation.c.CoreFoundation;
 import apple.coregraphics.enums.CGBitmapInfo;
 import apple.coregraphics.enums.CGImageAlphaInfo;
 import apple.coregraphics.enums.CGInterpolationQuality;
 import apple.coregraphics.opaque.CGColorSpaceRef;
 import apple.coregraphics.opaque.CGContextRef;
+import apple.coregraphics.opaque.CGDataProviderRef;
 import apple.coregraphics.opaque.CGImageRef;
 import apple.corefoundation.struct.CGPoint;
 import apple.corefoundation.struct.CGRect;
 import apple.corefoundation.struct.CGSize;
+import apple.coregraphics.struct.CGDataProviderSequentialCallbacks;
 import apple.foundation.NSData;
+import apple.imageio.c.ImageIO;
+import apple.imageio.opaque.CGImageSourceRef;
 import apple.uikit.UIGraphicsImageRenderer;
 import apple.uikit.UIGraphicsImageRendererContext;
 import apple.uikit.UIGraphicsImageRendererFormat;
 import apple.uikit.UIImage;
 import apple.uikit.c.UIKit;
 import apple.coregraphics.c.CoreGraphics;
+import apple.uikit.enums.UIImageOrientation;
 import libcore.io.Streams;
 
 /**
@@ -69,6 +75,7 @@ public class Image {
         // - 'Apply to Each File' this means each file is copied into the ROOT of the default app resource bundle
         img = UIImage.imageNamed("Graphics" + resource);
 
+        boolean ninePatch = resource.endsWith(".9.png");
         if (img != null) {
 
             if (img.size().width() % 1 != 0 || img.size().height() % 1 != 0) {
@@ -78,7 +85,7 @@ public class Image {
                 System.err.println("ERROR unexpected scale " + resource + " " + img.scale());
             }
 
-            if (resource.endsWith(".9.png") && img.scale() != 1.0) {
+            if (ninePatch && img.scale() != 1.0) {
                 img = grow9patch(img);
                 if (img.scale() == 3.0) {
                     img = grow9patch(img);
@@ -107,12 +114,52 @@ public class Image {
         }
 */
 
+        double deviceScale = iOSUtil.getMainUIScreen().scale();
+        String extension = ninePatch ? ".9.png" : resource.substring(resource.lastIndexOf('.'));
+        if (deviceScale != 1.0) {
+            if (deviceScale >= 3.0) {
+                String name3 = resource.substring(0, resource.length() - extension.length()) + "@3x" + extension;
+                InputStream in = Image.class.getResourceAsStream(name3);
+                if (in != null) {
+                    img = createImageWithScale(in, 3.0);
+                    if (ninePatch) {
+                        img = grow9patch(grow9patch(img));
+                    }
+                    return new Image(img);
+                }
+            }
+            String name2 = resource.substring(0, resource.length() - extension.length()) + "@2x" + extension;
+            InputStream in = Image.class.getResourceAsStream(name2);
+            if (in != null) {
+                img = createImageWithScale(in, 2.0);
+                if (ninePatch) {
+                    img = grow9patch(img);
+                }
+                return new Image(img);
+            }
+        }
+
         InputStream in = Image.class.getResourceAsStream(resource);
         if (in == null) {
             throw new IOException("can not find: " + resource);
         }
         Image image = createImage(in);
         in.close();
+        return image;
+    }
+
+    private static UIImage createImageWithScale(InputStream in, double scale) throws IOException {
+        CGDataProviderSequentialCallbacks cb = iOSUtil.getDataProvider(in);
+        CGDataProviderRef provider = CoreGraphics.CGDataProviderCreateSequential(null, cb);
+        CGImageSourceRef imageSource = ImageIO.CGImageSourceCreateWithDataProvider(provider, null);
+        CoreGraphics.CGDataProviderRelease(provider);
+        CGImageRef cgImage = ImageIO.CGImageSourceCreateImageAtIndex(imageSource, 0, null);
+        CoreFoundation.CFRelease(imageSource);
+        if (cgImage == null) {
+            throw new IOException("can not load, cgImage is null");
+        }
+        UIImage image = UIImage.imageWithCGImageScaleOrientation(cgImage, scale, UIImageOrientation.Up);
+        CoreGraphics.CGImageRelease(cgImage);
         return image;
     }
 
