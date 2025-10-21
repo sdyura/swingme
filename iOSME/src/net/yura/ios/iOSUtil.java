@@ -131,15 +131,15 @@ public class iOSUtil {
                     bytes = new byte[(int) count];
                 }
                 try {
-                    int size = input.read(bytes);
+                    int size = input.read(bytes, 0, (int)count);
                     if (size == -1) { // end of stream
-                        return 0;
+                        return 0L;
                     }
                     buffer.getBytePtr().copyFrom(bytes, 0, size);
                     return size;
-                } catch (IOException ex) {
+                } catch (Exception ex) {
                     ex.printStackTrace();
-                    return 0;
+                    return 0L;
                 }
             }
         });
@@ -148,8 +148,19 @@ public class iOSUtil {
             public void call_releaseInfo(@Nullable VoidPtr info) {
                 try {
                     input.close();
-                } catch (IOException ex) {
+                } catch (Exception ex) {
                     ex.printStackTrace();
+                }
+            }
+        });
+        dataProvider.setSkipForward(new CGDataProviderSequentialCallbacks.Function_skipForward() {
+            @Override
+            public long call_skipForward(@Nullable VoidPtr info, long count) {
+                try {
+                    return input.skip(count);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    return 0L;
                 }
             }
         });
