@@ -100,7 +100,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         // pure swingme java libs may contain uncompiled 9patch images, we want to be able to load them also
         Image img = createImage(path);
         if (img != null) {
-            NinePatchDrawable ninePatch = NinePatchBitmapFactory.createNinePatchDrawable(AndroidMeApp.getContext().getResources(), img.getBitmap(), path);
+            NinePatchDrawable ninePatch = NinePatchBitmapFactory.createNinePatchDrawable(AndroidMeApp.getContext().getResources(), img.getBitmap());
             return new AndroidBorder(ninePatch);
         }
 
