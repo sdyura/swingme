@@ -13,6 +13,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.NinePatchDrawable;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.view.ViewConfiguration;
@@ -91,10 +92,18 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
     @Override
     protected Border getBorder(String path) {
         Image.ResourceInputStream resimg = Image.getResourceAsStream(path);
-        if (resimg!=null) {
+        if (resimg != null) {
             Drawable d = resimg.getDrawable();
             return new AndroidBorder(d);
         }
+
+        // pure swingme java libs may contain uncompiled 9patch images, we want to be able to load them also
+        Image img = createImage(path);
+        if (img != null) {
+            NinePatchDrawable ninePatch = NinePatchBitmapFactory.createNinePatchDrawable(AndroidMeApp.getContext().getResources(), img.getBitmap(), path);
+            return new AndroidBorder(ninePatch);
+        }
+
         return super.getBorder(path);
     }
 
