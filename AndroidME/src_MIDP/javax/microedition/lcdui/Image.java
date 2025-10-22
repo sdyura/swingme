@@ -305,27 +305,29 @@ public class Image {
         Canvas canvas = new Canvas(target);
         Paint paint = new Paint();
         paint.setFilterBitmap(true);
-        paint.setAntiAlias(true);
 
         // middle
-        canvas.drawBitmap(img.bitmap, new Rect(1, 1, 1+oldWidth, 1+oldHeight),
-                          new Rect(1, 1, 1+newWidth, 1+newHeight), paint);
+        //canvas.drawBitmap(img.bitmap, new Rect(1, 1, 1+oldWidth, 1+oldHeight),
+        //        new Rect(1, 1, 1+newWidth, 1+newHeight), paint);
+        // this is a bit strange, but if we try and draw the source directly, we can end up with strange artefacts, ghosts of the 9patch lines on high-res phones
+        canvas.drawBitmap(Bitmap.createBitmap(img.bitmap, 1, 1, oldWidth, oldHeight), new Rect(0, 0, oldWidth, oldHeight),
+                new Rect(1, 1, 1+newWidth, 1+newHeight), paint);
 
         // left
         canvas.drawBitmap(img.bitmap, new Rect(0, 1, 1, 1 + oldHeight),
-                new Rect(0, 1, 1, 1 + newHeight), paint);
+                new Rect(0, 1, 1, 1 + newHeight), null);
 
         // top
         canvas.drawBitmap(img.bitmap, new Rect(1, 0, 1 + oldWidth, 1),
-                new Rect(1, 0, 1 + newWidth, 1), paint);
+                new Rect(1, 0, 1 + newWidth, 1), null);
 
         // right
         canvas.drawBitmap(img.bitmap, new Rect(1 + oldWidth, 1, oldWidth + 2, 1 + oldHeight),
-                new Rect(1 + newWidth, 1, newWidth + 2, 1 + newHeight), paint);
+                new Rect(1 + newWidth, 1, newWidth + 2, 1 + newHeight), null);
 
         // bottom
         canvas.drawBitmap(img.bitmap, new Rect(1, 1 + oldHeight, 1 + oldWidth, oldHeight + 2),
-                new Rect(1, 1 + newHeight, 1 + newWidth, newHeight + 2), paint);
+                new Rect(1, 1 + newHeight, 1 + newWidth, newHeight + 2), null);
 
         return new Image(target);
     }
