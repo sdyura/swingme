@@ -15,6 +15,8 @@ import android.graphics.Bitmap.Config;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -93,9 +95,8 @@ public class Image {
     }
 
     public static Image createImage(InputStream stream) throws IOException {
-
+        Bitmap bitmap = null;
         if (stream instanceof ResourceInputStream) {
-            Bitmap bitmap;
             try {
                 bitmap = ((ResourceInputStream) stream).getBitmap();
             }
@@ -108,110 +109,92 @@ public class Image {
             if (bitmap == null) {
                 throw new IOException("ResourceInputStream.getBitmap returned null "+stream);
             }
-            return new Image(bitmap);
         }
+        else {
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            options.inDither = false;
+            options.inPurgeable = true; // http://www.droidnova.com/2d-sprite-animation-in-android-addendum,505.html
+            options.inScaled = false;
+            options.inSampleSize = 1;
 
-        return createImage(stream, 0);
-    }
-
-    private static Image createImage(InputStream stream, int inDensity) throws IOException {
-
-        Bitmap bitmap = null;
-
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        options.inDither = false;
-        options.inPurgeable = true; // http://www.droidnova.com/2d-sprite-animation-in-android-addendum,505.html
-        options.inScaled = false;
-        options.inSampleSize = 1;
-
-        if (inDensity != 0) {
-            options.inDensity = inDensity;
-            options.inTargetDensity = getTargetDensity();
-            // old versions of android used to always scale the images that are loaded from resources
-            // and so we want to do the same if we load them from lib jars
-            // this is needed as getWidth()/getHeight() use the raw bitmap size on older versions
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-                options.inScaled = true;
+            // on API-35, fran_andalucia_pic.gif image does not open the standard way, android is f-ing nuts
+            // https://maps.yura.net/storage/2012-12-31-15-24-29/fran_andalucia_pic.gif
+            // but it DOES open correctly if we use the path or FileDescriptor to load the image
+            // this ONLY works if we try it first, if we try and read with another method first, this fails also
+            if (stream instanceof FileInputStream) {
+                FileInputStream fIn = (FileInputStream) stream;
+                FileDescriptor fd = fIn.getFD();
+                bitmap = BitmapFactory.decodeFileDescriptor(fd, null, options);
             }
-        }
 
-        // on API-35, fran_andalucia_pic.gif image does not open the standard way, android is f-ing nuts
-        // https://maps.yura.net/storage/2012-12-31-15-24-29/fran_andalucia_pic.gif
-        // but it DOES open correctly if we use the path or FileDescriptor to load the image
-        // this ONLY works if we try it first, if we try and read with another method first, this fails also
-        if (stream instanceof FileInputStream) {
-            FileInputStream fIn = (FileInputStream) stream;
-            FileDescriptor fd = fIn.getFD();
-            bitmap = BitmapFactory.decodeFileDescriptor(fd, null, options);
-        }
+            int available = 0;
+            BufferedInputStream buffInput = null;
+            OutOfMemoryError error = null;
+            if (bitmap == null) {
+                available = stream.available();
+                int size = Math.max(available, 8 * 1024);
+                buffInput = new BufferedInputStream(stream, size);
+                buffInput.mark(size);
 
-        int available = 0;
-        BufferedInputStream buffInput = null;
-        OutOfMemoryError error = null;
-        if (bitmap == null) {
-            available = stream.available();
-            int size = Math.max(available, 8 * 1024);
-            buffInput = new BufferedInputStream(stream, size);
-            buffInput.mark(size);
+                try {
+                    // decodeStream is the most simple, but least reliable method on android
+                    bitmap = BitmapFactory.decodeStream(buffInput, null, options);
 
-            try {
-                // decodeStream is the most simple, but least reliable method on android
-                bitmap = BitmapFactory.decodeStream(buffInput, null, options);
-
-                // TODO not sure why this sometimes happens, very random and no error given, the available size is showing the correct value for this file
-                // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
-                // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
-                // decodeByteArray seems to be more reliable, and works correctly in times when decodeStream returns null
-                if (bitmap == null) {
-                    buffInput.reset();
-                    byte[] allData = SystemUtil.getData(buffInput, -1);
-                    bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length, options);
-
-                    // no harm in trying without the options
+                    // TODO not sure why this sometimes happens, very random and no error given, the available size is showing the correct value for this file
+                    // other people have similar error: https://stackoverflow.com/questions/1630258/android-bug-with-threadsafeclientconnmanager-downloading-images
+                    // loading solar2_pic.png - BitmapFactory.decodeStream returns null java.io.FileInputStream@c6d489b available=1725844 image/png 1056x798
+                    // decodeByteArray seems to be more reliable, and works correctly in times when decodeStream returns null
                     if (bitmap == null) {
-                        bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length);
+                        buffInput.reset();
+                        byte[] allData = SystemUtil.getData(buffInput, -1);
+                        bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length, options);
+
+                        // no harm in trying without the options
+                        if (bitmap == null) {
+                            bitmap = BitmapFactory.decodeByteArray(allData, 0, allData.length);
+                        }
                     }
                 }
+                catch (OutOfMemoryError e) {
+                    cleanMem();
+                    error = e;
+                    buffInput.reset();
+                    options.inScaled = true; // this prob does nothing
+                    options.inSampleSize = 0; // this prob does nothing
+                    bitmap = BitmapFactory.decodeStream(buffInput, null, options);
+                }
             }
-            catch (OutOfMemoryError e) {
-                cleanMem();
-                error = e;
-                buffInput.reset();
-                options.inScaled = true; // this prob does nothing
-                options.inSampleSize = 0; // this prob does nothing
-                bitmap = BitmapFactory.decodeStream(buffInput, null, options);
+
+            if (bitmap == null) {
+                throw new IOException("BitmapFactory.decodeStream returned null " + stream + " oldAvailable=" + available + " newAvailable=" + buffInput.available() + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
             }
-        }
 
-        if (bitmap == null) {
-            throw new IOException("BitmapFactory.decodeStream returned null " + stream + " oldAvailable=" + available + " newAvailable=" + buffInput.available() + " " + options.outMimeType + " " + options.outWidth + "x" + options.outHeight + " " + error);
-        }
+            int systemDensity = getTargetDensity();
 
-        int systemDensity = getTargetDensity();
+            if (systemDensity == Bitmap.DENSITY_NONE) {
+                // does this ever happen? should we return DisplayMetrics.DENSITY_DEFAULT?
+                System.err.println("startup density is zero");
+            }
+            if (systemDensity != AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi) {
+                // on API-26 and API-30 on some Samsungs the current density does not seem to match bitmaps density
+                // app context density changes to a new value once the activity is started
+                // and the activity context returns the original app context density
+                // any new images loaded have the new incorrect app context density
+                System.out.println("startup density does not match current (app context) density: " + AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi);
+            }
 
-        if (systemDensity == Bitmap.DENSITY_NONE) {
-            // does this ever happen? should we return DisplayMetrics.DENSITY_DEFAULT?
-            System.err.println("startup density is zero");
-        }
-        if (systemDensity != AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi) {
-            // on API-26 and API-30 on some Samsungs the current density does not seem to match bitmaps density
-            // app context density changes to a new value once the activity is started
-            // and the activity context returns the original app context density
-            // any new images loaded have the new incorrect app context density
-            System.out.println("startup density does not match current (app context) density: " + AndroidMeApp.getContext().getResources().getDisplayMetrics().densityDpi);
-        }
+            // some Samsungs will set density to a random number, so we fix it so it draws correctly
+            if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != systemDensity) {
 
-        // some Samsungs will set density to a random number, so we fix it so it draws correctly
-        if (bitmap.getDensity() != Bitmap.DENSITY_NONE && bitmap.getDensity() != systemDensity && inDensity == 0) {
-
-            int bitmapDensity = bitmap.getDensity();
-            int w = bitmap.getWidth();
-            int h = bitmap.getHeight();
-            System.out.println("unexpected bitmap density=" + bitmapDensity + " " + w + "x" + h +
-                    " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")" +
-                    " for " + stream);
-            bitmap.setDensity(systemDensity);
+                int bitmapDensity = bitmap.getDensity();
+                int w = bitmap.getWidth();
+                int h = bitmap.getHeight();
+                System.out.println("unexpected bitmap density=" + bitmapDensity + " " + w + "x" + h +
+                        " (system=" + systemDensity + " " + scaleFromDensity(w, bitmapDensity, systemDensity) + "x" + scaleFromDensity(h, bitmapDensity, systemDensity) + ")" +
+                        " for " + stream);
+                bitmap.setDensity(systemDensity);
+            }
         }
 
         return new Image(bitmap);
@@ -268,21 +251,26 @@ public class Image {
         }
 
         int target = getTargetDensity();
-        String extension = resource.endsWith(".9.png") ? ".9.png" : resource.substring(resource.lastIndexOf('.'));
+        boolean ninePatch = resource.endsWith(".9.png");
+        String extension = ninePatch ? ".9.png" : resource.substring(resource.lastIndexOf('.'));
         if (target > DisplayMetrics.DENSITY_DEFAULT) {
             if (target > DisplayMetrics.DENSITY_XHIGH) {
                 // attempt to get "@3x" image
                 String name3 = resource.substring(0, resource.length() - extension.length()) + "@3x" + extension;
                 in = Image.class.getResourceAsStream(name3);
                 if (in != null) {
-                    return createImage(in, DisplayMetrics.DENSITY_XXHIGH);
+                    Image img = createImage(in);
+                    img = scaleToTargetDensity(img, DisplayMetrics.DENSITY_XXHIGH, ninePatch);
+                    return img;
                 }
             }
             // attempt to get "@2x" image
             String name2 = resource.substring(0, resource.length() - extension.length()) + "@2x" + extension;
             in = Image.class.getResourceAsStream(name2);
             if (in != null) {
-                return createImage(in, DisplayMetrics.DENSITY_XHIGH);
+                Image img = createImage(in);
+                img = scaleToTargetDensity(img, DisplayMetrics.DENSITY_XHIGH, ninePatch);
+                return img;
             }
         }
 
@@ -291,6 +279,55 @@ public class Image {
             throw new IOException("can not find: "+resource);
         }
         return createImage(in);
+    }
+
+    private static Image scaleToTargetDensity(Image img, int density, boolean ninePatch) {
+        int targetDensity = getTargetDensity();
+        if (targetDensity == density) {
+            return img;
+        }
+        if (!ninePatch) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                img.bitmap.setDensity(density);
+                return img;
+            }
+            double scale = (double) targetDensity / (double) density;
+            return new Image(Bitmap.createScaledBitmap(img.bitmap, (int) (img.getWidth() * scale), (int) (img.getWidth() * scale), true));
+        }
+
+        double scale = (double) targetDensity / (double) density;
+        int oldWidth = img.getWidth() - 2;
+        int oldHeight = img.getHeight() - 2;
+        int newWidth = (int) (oldWidth * scale);
+        int newHeight = (int) (oldHeight * scale);
+        Bitmap target = Bitmap.createBitmap(newWidth + 2, newHeight + 2, Bitmap.Config.ARGB_8888);
+
+        Canvas canvas = new Canvas(target);
+        Paint paint = new Paint();
+        paint.setFilterBitmap(true);
+        paint.setAntiAlias(true);
+
+        // middle
+        canvas.drawBitmap(img.bitmap, new Rect(1, 1, 1+oldWidth, 1+oldHeight),
+                          new Rect(1, 1, 1+newWidth, 1+newHeight), paint);
+
+        // left
+        canvas.drawBitmap(img.bitmap, new Rect(0, 1, 1, 1 + oldHeight),
+                new Rect(0, 1, 1, 1 + newHeight), paint);
+
+        // top
+        canvas.drawBitmap(img.bitmap, new Rect(1, 0, 1 + oldWidth, 1),
+                new Rect(1, 0, 1 + newWidth, 1), paint);
+
+        // right
+        canvas.drawBitmap(img.bitmap, new Rect(1 + oldWidth, 1, oldWidth + 2, 1 + oldHeight),
+                new Rect(1 + newWidth, 1, newWidth + 2, 1 + newHeight), paint);
+
+        // bottom
+        canvas.drawBitmap(img.bitmap, new Rect(1, 1 + oldHeight, 1 + oldWidth, oldHeight + 2),
+                new Rect(1, 1 + newHeight, 1 + newWidth, newHeight + 2), paint);
+
+        return new Image(target);
     }
 
     public static Image createImage(byte[] imgData, int offset, int length) {
