@@ -735,4 +735,11 @@ public class Graphics {
             }
         }
 
+        public void rotate(double theta) {
+            if (awtGraphics instanceof Graphics2D) {
+                Graphics2D g2 = (Graphics2D)awtGraphics;
+                g2.rotate(theta);
+            }
+        }
+
 }
