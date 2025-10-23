@@ -1,6 +1,6 @@
 rootProject.name = "SwingMETest"
 
-include ':android', ':ios'
+include ':android', ':ios', ':desktop'
 
 //include ':..:AndroidME'
 // can not do as above as does not build on Windows http://b.android.com/79505
@@ -17,7 +17,3 @@ project(':AndroidME').projectDir = new File(rootDir.getParentFile(), 'AndroidME'
 
 include ':iOSME'
 project(':iOSME').projectDir = new File(rootDir.getParentFile(), 'iOSME')
-
-// even though this project does not publish anything itself
-// this is needed so AndroidME and iOSME can setup all task dependencies
-enableFeaturePreview('STABLE_PUBLISHING')
