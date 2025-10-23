@@ -534,4 +534,12 @@ public class Graphics {
     public void setStrokeWidth(int i) {
         paint.setStrokeWidth(i);
     }
+
+    /**
+     * @param theta - the angle of rotation in radians
+     */
+    public void rotate(double theta) {
+        // we use radians as that is what swing uses
+        canvas.rotate((float) Math.toDegrees(theta), tx, ty);
+    }
 }
