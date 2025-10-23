@@ -147,6 +147,12 @@ public class Graphics {
         return strokeWidth;
     }
 
+    public void rotate(double theta) {
+        CoreGraphics.CGContextTranslateCTM(context, tx, ty);
+        CoreGraphics.CGContextRotateCTM(context, theta);
+        CoreGraphics.CGContextTranslateCTM(context, -tx, -ty);
+    }
+
     public void setColor(int color) {
         this.color = getColor(color);
         CGColorRef cgColorRef = this.color.CGColor();
