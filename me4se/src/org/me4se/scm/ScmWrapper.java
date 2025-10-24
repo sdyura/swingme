@@ -6,12 +6,9 @@ package org.me4se.scm;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
-
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.midlet.ApplicationManager;
-
-import org.me4se.System;
 import org.me4se.impl.Log;
 
 /**
@@ -264,8 +261,9 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
 
         // YURA for some crazy reason that makes no sense, this is a LOT faster on JavaSE Windows then what is above!
         // even though really it is doing the exact same thing!
-        g.getClipBounds(clip);
-        
+        clip.setBounds(0, 0, getWidth(), getHeight()); // first reset it to default, in case we have no clip set (e.g. drawing to image)
+        g.getClipBounds(clip); // this method ONLY sets the values if there is a clip, otherwise it just returns the Rectangle
+
         Graphics2D g2 = ((Graphics2D)g);
         g2.scale(scale, scale); // we have to scale the graphics as a pixel location on the image may not align exactly with a dip location
         int x1 = (int) (clip.x/scale),y1 = (int) (clip.y/scale),x2 = (int) ((clip.x+clip.width)/scale),y2 = (int) ((clip.y+clip.height)/scale);
