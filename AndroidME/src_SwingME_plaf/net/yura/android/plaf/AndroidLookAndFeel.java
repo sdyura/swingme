@@ -27,6 +27,7 @@ import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.CompoundBorder;
+import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
@@ -250,7 +251,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
 
         Style titleBarStyle = new Style(defaultStyle);
 
-        titleBarStyle.addBorder(getBorder(ctx, 0, android.R.drawable.title_bar),Style.ALL);
+        titleBarStyle.addBorder(new EdgeToEdgeBorder(getBorder(ctx, 0, android.R.drawable.title_bar)),Style.ALL);
         setStyleFor("TitleBar", titleBarStyle);
 
         // This a non focusable component. Just set Style.ALL
