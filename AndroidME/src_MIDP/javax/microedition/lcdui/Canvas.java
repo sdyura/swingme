@@ -824,6 +824,8 @@ public abstract class Canvas extends Displayable {
             dist.right = src.right;
             // but just to be sure we do it anyway, as we ALWAYS want them to be the same size, or the image is stretched
 
+            // we HAVE to translate the Graphics and NOT the Canvas! (or call save() after the translate)
+            // if we translate the Canvas it will be lost when setClip is called, as that relies on save/restore
             graphics.translate(getPaddingLeft(), getPaddingTop());
             paint(graphics);
 

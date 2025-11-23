@@ -241,11 +241,13 @@ public class Graphics {
 
     public void setClip(int x, int y, int w, int h) {
         // the only way to get rid of the current clip is with restore()
-        // but we do not want to lose our current matrix, so we will reset it
-        canvas.getMatrix(matrix);
+        // but we do not want to lose our current matrix.
+        // unfortunately this method is broken on android, maybe fixed in API-28
+        // but as its broken on most versions we can not do this, so we can only hope we have nothing in the matrix
+        //canvas.getMatrix(matrix);
         canvas.restore();
         canvas.save();
-        canvas.setMatrix(matrix);
+        //canvas.setMatrix(matrix); // buggy, does not work as expected on all versions, broken on API-21
         //canvas.translate(tx, ty);
         canvas.clipRect(tx+x, ty+y, tx+x + w, ty+y + h);
         dirtyClip = true;
