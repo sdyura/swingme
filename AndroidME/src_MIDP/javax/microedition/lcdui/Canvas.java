@@ -10,7 +10,6 @@ import net.yura.mobile.logging.Logger;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Build;
@@ -24,7 +23,6 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
-import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
@@ -672,21 +670,10 @@ public abstract class Canvas extends Displayable {
                 // Nothing. Methods not available.
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                setOnApplyWindowInsetsListener(new OnApplyWindowInsetsListener() {
-                    @Override
-                    public WindowInsets onApplyWindowInsets(View v, WindowInsets windowInsets) {
-
-                        // Get the system bar insets (top, bottom, left, right padding needed)
-                        Insets insets = windowInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-
-                        // Apply the insets as padding to this view
-                        v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
-
-                        // Return CONSUMED to indicate that we have handled these insets
-                        return WindowInsets.CONSUMED;
-                    }
-                });
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+                // this tells android to set padding on this view for the system UI components
+                // this only has any effect in API-35+
+                setFitsSystemWindows(true);
             }
         }
 
@@ -704,7 +691,7 @@ public abstract class Canvas extends Displayable {
             }
             catch (Throwable e) {
                 //#debug info
-                Logger.warn(null, e);
+                Logger.warn("error in onDraw", e);
             }
         }
 
