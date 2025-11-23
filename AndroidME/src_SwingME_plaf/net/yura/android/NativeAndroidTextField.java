@@ -134,7 +134,6 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
             }
             @Override
             public void onTextChanged(CharSequence cs, int i, int i1, int i2) {
-
                 try {
                     android2swing();
                 }
@@ -142,7 +141,6 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
                     //#debug debug
                     Logger.warn("[NativeAndroidTextField] error in onTextChanged "+editText+" PLEASE SHOW YURA!!!", ex);
                 }
-
             }
             @Override
             public void afterTextChanged(Editable edtbl) {
@@ -249,7 +247,6 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
 
             DesktopPane.mySizeChanged(textField);
         }
-
     }
 
     int tx=-100,ty=-100,tw=-100,th=-100; // some random none valid numbers
@@ -257,8 +254,9 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
 
         // this is the only swing me specific method
 
-        int x = textField.getXOnScreen();
-        int y = textField.getYOnScreen();
+        Canvas.CanvasView canvasView = textBox.getCanvasView();
+        int x = canvasView.getPaddingLeft() + textField.getXOnScreen();
+        int y = canvasView.getPaddingTop() + textField.getYOnScreen();
         int w = textField.getWidth();
         int h = textField.getHeight();
 
@@ -341,18 +339,18 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
 
 //System.out.println("[NativeAndroidTextField] ##################### close");
 
-        Canvas.CanvasView view = textBox.getCanvasView();
+        Canvas.CanvasView canvasView = textBox.getCanvasView();
 
-        view.requestFocus();
+        canvasView.requestFocus();
 
         // remove it
 
-        final ViewGroup group = (ViewGroup)view.getParent();
+        final ViewGroup group = (ViewGroup)canvasView.getParent();
         int count = group.getChildCount();
         final List<View> remove = new ArrayList<View>(1);
         for (int c=0;c<count;c++) {
             View child = group.getChildAt(c);
-            if (child != view) {
+            if (child != canvasView) {
                 remove.add(child);
             }
         }
@@ -384,10 +382,9 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
         android2swing();
 
         // reset everything in the class
-        view.clearInputHelper();
+        canvasView.clearInputHelper();
         editText = null;
         tx=-100;ty=-100;tw=-100;th=-100;
-
     }
 
     void midp2android() {
@@ -543,6 +540,13 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
          */
         @Override
         protected void onSelectionChanged(int selStart, int selEnd) {
+                try {
+                    super.onSelectionChanged(selStart, selEnd);
+                }
+                catch (Throwable th) {
+                    //#debug debug
+                    Logger.warn("Error in super.onSelectionChanged selStart="+selStart+" selEnd="+selEnd+" textField: >"+textField+"< >"+this+"< >"+getText()+"< PLEASE SHOW YURA!!!", th);
+                }
 
         	try {
 	            if (canvasView !=null) { // we check the view is not null to make sure this is not the call from the constructor
@@ -567,7 +571,7 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
 
             Window win = textField.getWindow();
             Button b = win.findMnemonicButton(swingMeCode);
-            if (b!=null) {
+            if (b != null) {
                 android2swing(); // send text to swingME
 
                 //b.fireActionPerformed();// WE CAN NOT FIRE THE BUTTON DIRECTLY, as this may be the menu button
@@ -623,7 +627,6 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
             return true;
         }
         */
-
     }
 
     public static void setNativeSettings(final EditText editText, TextComponent textField, int constraints,String initialInputMode) {
@@ -661,5 +664,4 @@ public class NativeAndroidTextField implements InputHelper,ChangeListener {
             editText.setHint(hint);
         }
     }
-
 }
