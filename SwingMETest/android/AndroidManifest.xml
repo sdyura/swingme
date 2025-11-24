@@ -4,7 +4,7 @@
       android:versionCode="1"
       android:versionName="1.0">
 
-    <uses-sdk android:targetSdkVersion="34" />
+    <uses-sdk android:targetSdkVersion="35" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
