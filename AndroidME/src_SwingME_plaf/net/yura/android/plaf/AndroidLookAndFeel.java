@@ -355,7 +355,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         Style windowStyle = new Style(defaultStyle);
         //DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
         //int size = Math.max(dm.widthPixels, dm.heightPixels);
-        windowStyle.addProperty( new Integer(0x80000000), "dim", Style.ALL);
+        windowStyle.addProperty(new EdgeToEdgeBorder(0x80000000), "dim", Style.ALL);
         windowStyle.addForeground(colorForeground, Style.ALL);
         setStyleFor("Window", windowStyle);
 
