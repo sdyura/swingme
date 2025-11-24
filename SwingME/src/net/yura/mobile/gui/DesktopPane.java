@@ -707,7 +707,12 @@ public class DesktopPane extends Canvas implements Runnable {
                         if (c == (windows.size() - 2) && fade != null) {
                             int w = getWidth();
                             int h = getHeight();
-                            if (fade instanceof Icon) {
+                            if (fade instanceof Border) {
+                                Border tint = (Border) fade;
+                                // we need a component, so we use our dummy parent thats at 0,0
+                                tint.paintBorder(tooltip.getWindow(), graphics, w, h);
+                            }
+                            else if (fade instanceof Icon) {
                                 Image i = ((Icon)fade).getImage();
                                 // hack for synth and MIDP, here we tile some poor image to fill the whole screen
                                 graphics.drawImage(i, 0, 0, i.getWidth(), i.getHeight(), 0, 0, w, h );
