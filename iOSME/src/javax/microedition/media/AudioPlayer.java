@@ -1,6 +1,7 @@
 package javax.microedition.media;
 
 import net.yura.ios.iOSUtil;
+import net.yura.mobile.util.SystemUtil;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import java.io.IOException;
@@ -18,7 +19,6 @@ import apple.foundation.NSData;
 import apple.foundation.NSError;
 import apple.foundation.NSURL;
 import apple.uniformtypeidentifiers.UTType;
-import libcore.io.Streams;
 
 public class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
@@ -66,7 +66,15 @@ public class AudioPlayer implements Player, AVAudioPlayerDelegate {
             throw new MediaException("unknown media type: " + mimeType);
         }
 
-        byte[] bytes = Streams.readFully(ins);
+        //byte[] bytes = libcore.io.Streams.readFully(ins);
+        byte[] bytes;
+        try {
+            bytes = SystemUtil.getData(ins, -1);
+        }
+        finally {
+            ins.close();
+        }
+
         NSData data = iOSUtil.toNSData(bytes, 0, bytes.length);
 
         Ptr<NSError> outError = PtrFactory.newObjectReference(NSError.class);
