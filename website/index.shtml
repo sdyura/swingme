@@ -102,6 +102,7 @@ A cross platform GUI Framework similar to Java Swing, with Layouts, Borders, Ren
 <li><a href="thinlet/label.html">SwingME supports almost all thinlet XML Widgets</a></li>
 <li><a href="synth/synthFileFormat.html">SwingME supports most of Synth File Format</a></li>
 <li><a href="http://developer.android.com/guide/developing/tools/draw9patch.html">SwingME supports Android 9patch</a></li>
+<li><a href="https://sourceforge.net/p/swingme/code/HEAD/tree/SwingME/ChangeLog.txt">SwingME ChangeLog</a></li>
 </ul>
 
 <h3>Tools</h3>
@@ -298,7 +299,7 @@ Copyright &copy; 2008-2025 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
-This website was last updated 28-Sep-2025
+This website was last updated 24-Nov-2025
 </p>
 
 </body>
