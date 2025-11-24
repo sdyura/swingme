@@ -102,7 +102,9 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
             }
 
             listView.setAdapter(new ArrayAdapter<String>(AndroidMeActivity.this, android.R.layout.simple_list_item_1, listValues));
-
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+                listView.setFitsSystemWindows(true);
+            }
             showContentView(listView);
         }
         else {
