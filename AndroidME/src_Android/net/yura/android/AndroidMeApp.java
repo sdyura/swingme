@@ -132,8 +132,8 @@ public class AndroidMeApp extends Application {
     @Override
     public void onTerminate() {
         super.onTerminate();
-      //#debug debug
-        Logger.debug("[AndroidMeApp] onTerminate");
+        //#debug info
+        Logger.info("[AndroidMeApp] onTerminate (ONLY CALLED ON SOME EMULATORS!)");
 
         try {
             for (BroadcastReceiver receiver : broadcastReceiverList) {
