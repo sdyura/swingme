@@ -71,6 +71,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         // can ONLY be done here as shouldShowRequestPermissionRationale ONLY exists in the public API on Activity
         updateNotificationState();
 
+        Logger.info("[AndroidMeActivity] onCreate " + (DEFAULT_ACTIVITY != null ? "(already running -> finish())" : "(starting -> onSingleCreate())"));
+
         if (DEFAULT_ACTIVITY != null) {
             // This can only run as single instance!!
             // Forward the intent that started us, and then die.
