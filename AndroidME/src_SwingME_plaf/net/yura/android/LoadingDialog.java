@@ -1,6 +1,7 @@
 package net.yura.android;
 
 import net.yura.mobile.logging.Logger;
+import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.view.WindowManager;
@@ -108,7 +109,11 @@ public class LoadingDialog implements Runnable {
         try {
             int mask = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
             int flag = touchable ? 0 : mask;
-            AndroidMeActivity.DEFAULT_ACTIVITY.getWindow().setFlags(flag, mask);
+            Activity activity = AndroidMeActivity.DEFAULT_ACTIVITY;
+            // while loading was happening the user may have switched app and the activity killed
+            if (activity != null) {
+                activity.getWindow().setFlags(flag, mask);
+            }
         } catch (Throwable e) {
            //#debug debug
             Logger.warn("cant set " + touchable, e);
