@@ -31,6 +31,7 @@ android {
         encoding = 'cp1252'
     }
     // updating to 35 may require a update of the gradle plugin!!
+    // 31+ does not support gradle 6 at all, ONLY gradle 4 and 7+ is supported!
     compileSdkVersion 34
     buildToolsVersion '34.0.0'
 
@@ -40,14 +41,29 @@ android {
             java.srcDirs = ['src_Android','src_JSR120_SMS','src_JSR135_Multimedia','src_JSR179_Location','src_JSR184_3D','src_JSR234_Advanced_Multimedia','src_JSR82_Bluetooth','src_MIDP','src_SwingME_plaf']
             res.srcDirs = ['res']
         }
+        test {
+            java.srcDirs = ['test']
+        }
     }
     defaultConfig {
         minSdkVersion 4
+    }
+    packagingOptions {
+        exclude 'META-INF/LICENSE.md'
+        exclude 'META-INF/LICENSE-notice.md'
     }
 }
 
 dependencies {
     api project(":SwingME")
+
+    // 5.11.4 is the last version that works with gradle 4
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.11.4'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.11.4'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 group = 'org.swingme'

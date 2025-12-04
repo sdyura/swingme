@@ -1,10 +1,13 @@
 package javax.microedition.media.player;
 
 import android.content.res.AssetFileDescriptor;
+import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import net.yura.android.AndroidMeApp;
 import net.yura.mobile.logging.Logger;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import javax.microedition.media.Control;
@@ -48,6 +51,19 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
 
     @Override
     public boolean onError(MediaPlayer mp, int what, int extra) {
+
+        try {
+            String whatString = findConstantsByValueAndPrefix(MediaPlayer.class, "MEDIA_ERROR_", what);
+            String extraString = findConstantsByValueAndPrefix(MediaPlayer.class, "MEDIA_ERROR_", extra);
+            if (extraString == null) {
+                extraString = findConstantsByValueAndPrefix(AudioTrack.class, "ERROR_", extra);
+            }
+            System.out.println("AudioPlayer onError what " + whatString + " (" + what + ") extra " + extraString + " (" + extra + ")");
+        }
+        catch (Throwable ex) {
+            System.out.println("unable to print error string" + ex);
+        }
+
         sendListenerEvent(PlayerListener.ERROR, what + " " + extra);
         return false;
     }
@@ -151,6 +167,28 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
     public String getContentType() {
         // getTrackInfo returns a empty array, so this does not work
         //return player.getTrackInfo()[0].getFormat().getString(MediaFormat.KEY_MIME);
+        return null;
+    }
+
+    public static String findConstantsByValueAndPrefix(Class<?> clazz, String prefix, int value) {
+        Field[] fields = clazz.getDeclaredFields();
+
+        for (Field field : fields) {
+            try {
+                if (Modifier.isStatic(field.getModifiers())
+                        && Modifier.isFinal(field.getModifiers())
+                        && field.getType() == int.class
+                        && field.getName().startsWith(prefix)) {
+
+                    field.setAccessible(true);
+                    if (field.getInt(null) == value) {
+                        return field.getName();
+                    }
+                }
+            }
+            catch (Exception e) { }
+        }
+
         return null;
     }
 }
