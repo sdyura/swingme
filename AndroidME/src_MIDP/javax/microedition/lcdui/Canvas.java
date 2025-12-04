@@ -162,13 +162,13 @@ public abstract class Canvas extends Displayable {
             y = y+graphicsY;
 
             // TODO do we want to extend what we repaint to the view edge?
-            int left = getView().getPaddingLeft();
-            int top = getView().getPaddingTop();
+            int left = canvasView.getPaddingLeft();
+            int top = canvasView.getPaddingTop();
             this.canvasView.postInvalidate(left + x, top + y, left + x+w, top + y+h);
 
             //#mdebug debug
             if (net.yura.mobile.BuildConfig.DEBUG) {
-                this.canvasView.postInvalidate(0, 0, 10, 10);
+                this.canvasView.postInvalidate(left, top, left + 10, top + 10);
             }
             //#enddebug
         }
