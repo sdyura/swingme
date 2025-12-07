@@ -30,21 +30,21 @@ public class EdgeToEdgeBorder implements Border {
         if (xOnScreen == 0) { // fillLeft
             int safeAreaLeft = Integer.getInteger("safeArea.left", 0);
             if (safeAreaLeft > 0) {
-                startX = xOnScreen - safeAreaLeft + getLeft();
+                startX = - safeAreaLeft;
             }
         }
         int startY = 0;
         if (yOnScreen == 0) { // fillTop
             int safeAreaTop = Integer.getInteger("safeArea.top", 0);
             if (safeAreaTop > 0) {
-                startY = yOnScreen - safeAreaTop + getTop();
+                startY = - safeAreaTop;
             }
         }
         int width = w;
         if (rOnScreen == dp.getWidth()) { // fillRight
             int safeAreaRight = Integer.getInteger("safeArea.right", 0);
             if (safeAreaRight > 0) {
-                width = rOnScreen + safeAreaRight - xOnScreen - getRight();
+                width = w + safeAreaRight;
             }
         }
 
@@ -52,7 +52,7 @@ public class EdgeToEdgeBorder implements Border {
         if (bOnScreen == dp.getHeight()) { // fillBottom
             int safeAreaBottom = Integer.getInteger("safeArea.bottom", 0);
             if (safeAreaBottom > 0) {
-                height = bOnScreen + safeAreaBottom - yOnScreen - getBottom();
+                height = h + safeAreaBottom;
             }
         }
 
