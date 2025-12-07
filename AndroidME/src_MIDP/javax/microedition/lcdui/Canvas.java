@@ -23,6 +23,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
+import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
@@ -675,6 +676,17 @@ public abstract class Canvas extends Displayable {
                 // this only has any effect in API-35+
                 setFitsSystemWindows(true);
             }
+        }
+
+        public WindowInsets onApplyWindowInsets(WindowInsets windowInsets) {
+            WindowInsets result = super.onApplyWindowInsets(windowInsets);
+
+            System.setProperty("safeArea.left", String.valueOf(getPaddingLeft()));
+            System.setProperty("safeArea.top", String.valueOf(getPaddingTop()));
+            System.setProperty("safeArea.right", String.valueOf(getPaddingRight()));
+            System.setProperty("safeArea.bottom", String.valueOf(getPaddingBottom()));
+
+            return result;
         }
 
         // Override > 2.1 only
