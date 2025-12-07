@@ -11,6 +11,7 @@ import javax.microedition.lcdui.Graphics;
 import apple.corefoundation.struct.CGPoint;
 import apple.corefoundation.struct.CGRect;
 import apple.corefoundation.struct.CGSize;
+import apple.coregraphics.c.CoreGraphics;
 import apple.foundation.NSEnumerator;
 import apple.foundation.NSSet;
 import apple.uikit.UIBezierPath;
@@ -23,6 +24,7 @@ import apple.uikit.enums.UIKeyboardType;
 import apple.uikit.enums.UITextAutocapitalizationType;
 import apple.uikit.enums.UIViewContentMode;
 import apple.uikit.protocol.UIKeyInput;
+import apple.uikit.struct.UIEdgeInsets;
 
 /**
  * from: https://discuss.multi-os-engine.org/t/cpu-usage-profiling/1326/2
@@ -85,7 +87,8 @@ public class CanvasView extends UIView implements UIKeyInput {
             return;
         }
 
-        CGRect bounds = bounds();
+        CGRect bounds = UIKit.UIEdgeInsetsInsetRect(bounds(), getSafeAreaInsets());
+        CGPoint origin = bounds.origin();
         CGSize size = bounds.size();
 
         // Check for size changes...
@@ -95,7 +98,33 @@ public class CanvasView extends UIView implements UIKeyInput {
         }
 
         graphics.setContext(UIKit.UIGraphicsGetCurrentContext());
+        graphics.translate((int)origin.x(), (int)origin.y());
         canvas.doPaint(graphics);
+    }
+
+    @Override
+    public void safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange();
+
+        UIEdgeInsets insets = getSafeAreaInsets();
+        System.setProperty("safeArea.left", String.valueOf((int)insets.left()));
+        System.setProperty("safeArea.top", String.valueOf((int)insets.top()));
+        System.setProperty("safeArea.right", String.valueOf((int)insets.right()));
+        System.setProperty("safeArea.bottom", String.valueOf((int)insets.bottom()));
+    }
+
+    public void repaint(CGRect rect) {
+        UIEdgeInsets insets = getSafeAreaInsets();
+        CGPoint origin = rect.origin();
+        CGSize size = rect.size();
+
+        rect = CoreGraphics.CGRectMake(
+                insets.left() + origin.x(),
+                insets.top() + origin.y(),
+                size.width(),
+                size.height());
+
+        setNeedsDisplayInRect(rect);
     }
 
     @Override
@@ -116,7 +145,7 @@ public class CanvasView extends UIView implements UIKeyInput {
      */
     private static final int POINTER_RELEASED = 2;
 
-    private void fireMultitouchEvent(NSSet<? extends UITouch> touches, int type) {
+    private void fireMultitouchEvent(NSSet<? extends UITouch> touches, int type, double leftOffset, double topOffset) {
         try {
             int count = (int) touches.count();
             int[] xs = new int[count];
@@ -128,8 +157,8 @@ public class CanvasView extends UIView implements UIKeyInput {
             UITouch touch = it.nextObject();
             while (touch != null) {
                 CGPoint point = touch.locationInView(this);
-                xs[c] = (int) point.x();
-                ys[c] = (int) point.y();
+                xs[c] = (int) (point.x() - leftOffset);
+                ys[c] = (int) (point.y() - topOffset);
                 types[c] = type;
 
                 touch = it.nextObject();
@@ -149,15 +178,17 @@ public class CanvasView extends UIView implements UIKeyInput {
     public void touchesBeganWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
         super.touchesBeganWithEvent(touches, event);
 
+        UIEdgeInsets insets = getSafeAreaInsets();
+
         UITouch touch = touches.anyObject();
         touches = event.allTouches(); // this gives us ALL current touches, even ones that are not involved in this current event, (fingers that are being still)
         CGPoint point = touch.locationInView(this);
 
-        //System.out.println("firePointerPressed(1) " + (int) point.x() + " " + (int) point.y());
-        canvas.firePointerPressed((int) point.x(), (int) point.y());
+        //System.out.println("firePointerPressed(1) " + (int) point.x() + " (insets.left=" + insets.left() + ") " + (int) point.y() +" (insets.top="+insets.top()+")");
+        canvas.firePointerPressed((int) (point.x() - insets.left()), (int) (point.y() - insets.top()));
 
         if (touches.count() > 1) {
-            fireMultitouchEvent(touches, POINTER_PRESSED);
+            fireMultitouchEvent(touches, POINTER_PRESSED, insets.left(), insets.top());
         }
     }
 
@@ -165,15 +196,17 @@ public class CanvasView extends UIView implements UIKeyInput {
     public void touchesMovedWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
         super.touchesMovedWithEvent(touches, event);
 
+        UIEdgeInsets insets = getSafeAreaInsets();
+
         UITouch touch = touches.anyObject();
         touches = event.allTouches();
         CGPoint point = touch.locationInView(this);
 
         //System.out.println("firePointerDragged(0) " + (int) point.x() + " " + (int) point.y());
-        canvas.firePointerDragged((int)point.x(), (int)point.y());
+        canvas.firePointerDragged((int) (point.x() - insets.left()), (int) (point.y() - insets.top()));
 
         if (touches.count() > 1) {
-            fireMultitouchEvent(touches, POINTER_DRAGGED);
+            fireMultitouchEvent(touches, POINTER_DRAGGED, insets.left(), insets.top());
         }
     }
 
@@ -181,16 +214,18 @@ public class CanvasView extends UIView implements UIKeyInput {
     public void touchesEndedWithEvent(NSSet<? extends UITouch> touches, UIEvent event) {
         super.touchesEndedWithEvent(touches, event);
 
+        UIEdgeInsets insets = getSafeAreaInsets();
+
         UITouch touch = touches.anyObject();
         touches = event.allTouches();
         CGPoint point = touch.locationInView(this);
 
         if (touches.count() > 1) {
-            fireMultitouchEvent(touches, POINTER_RELEASED);
+            fireMultitouchEvent(touches, POINTER_RELEASED, insets.left(), insets.top());
         }
 
         //System.out.println("firePointerReleased(2) " + (int) point.x() + " " + (int) point.y());
-        canvas.firePointerReleased((int) point.x(), (int) point.y());
+        canvas.firePointerReleased((int) (point.x() - insets.left()), (int) (point.y() - insets.top()));
 
         // we only want to hide the keyboard if the user has clicked on something that is not a text field
         if (textField != null && !textField.isFocusOwner()) {
@@ -290,6 +325,15 @@ public class CanvasView extends UIView implements UIKeyInput {
             Logger.warn("error is autocapitalizationType", th);
             // return default value as per apple docs
             return UITextAutocapitalizationType.Sentences;
+        }
+    }
+
+    private UIEdgeInsets getSafeAreaInsets() {
+        try {
+            return safeAreaInsets(); // API-11 (first OS on the very first notch iPhone X)
+        }
+        catch (Throwable th) {
+            return new UIEdgeInsets();
         }
     }
 }

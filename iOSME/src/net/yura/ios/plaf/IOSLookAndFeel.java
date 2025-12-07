@@ -4,6 +4,7 @@ import net.yura.ios.iOSUtil;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
+import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.plaf.Style;
@@ -103,6 +104,10 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         //spinner.addProperty(getSystemImage("plus.square.fill", gray), "iconRight", Style.DISABLED);
         setStyleFor("Spinner", spinner);
 
+        Style titleBar = makeStyleFor("TitleBar");
+        titleBar.addForeground(0xFFFFFFFF, Style.ALL);
+        titleBar.addBorder(new EdgeToEdgeBorder(0xFF000000), Style.ALL);
+        setStyleFor("TitleBar", titleBar);
 
         //NSBundle bundle = NSBundle.bundleWithIdentifier("com.apple.UIKit");
         NSBundle bundle = NSBundle.bundleForClass(org.moe.natj.objc.Class.fromJavaClass(UIButton.class));
@@ -138,6 +143,16 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
 
         long userInterfaceIdiom = UIDevice.currentDevice().userInterfaceIdiom();
         DesktopPane.getDesktopPane().VERY_BIG_SCREEN = userInterfaceIdiom == UIUserInterfaceIdiom.Pad || userInterfaceIdiom == UIUserInterfaceIdiom.Mac;
+/*
+//this does not work at all, its not possible to get the default images from iOS, this only returns nulls
+        UISlider slider = UISlider.alloc().init();
+        UIImage normalThumb = slider.thumbImageForState(UIControlState.Normal);
+        UIImage focusedThumb = slider.thumbImageForState(UIControlState.Focused);
+        Style sliderThumb = makeStyleFor("SliderThumb");
+        sliderThumb.addBorder(new IOSBorder(normalThumb,0,0,0,0), Style.ALL);
+        sliderThumb.addBorder(new IOSBorder(focusedThumb,0,0,0,0), Style.FOCUSED);
+        setStyleFor("SliderThumb", sliderThumb);
+*/
     }
 
     /**

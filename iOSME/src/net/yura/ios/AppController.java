@@ -75,6 +75,14 @@ public class AppController extends UIViewController {
 */
     }
 
+    /**
+     * @see #dealloc()
+     */
+    @Selector("dealloc")
+    private void mydealloc() {
+        NSNotificationCenter.defaultCenter().removeObserver(this);
+    }
+
     @Override
     public boolean prefersStatusBarHidden() {
         // we could also use isiOSAppOnMac, but that was added in iOS 14 as opposed to iOS 13
@@ -217,10 +225,10 @@ public class AppController extends UIViewController {
         try {
             // safeAreaLayoutGuide was added in iOS 11
             // TODO when running on M1 mac there is a bug: https://github.com/th3rdwave/react-native-safe-area-context/issues/210
-            renderer.bottomAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().bottomAnchor()).setActive(true);
-            renderer.topAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().topAnchor()).setActive(true);
-            renderer.rightAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().rightAnchor()).setActive(true);
-            renderer.leftAnchor().constraintEqualToAnchor(view().safeAreaLayoutGuide().leftAnchor()).setActive(true);
+            renderer.bottomAnchor().constraintEqualToAnchor(view().bottomAnchor()).setActive(true);
+            renderer.topAnchor().constraintEqualToAnchor(view().topAnchor()).setActive(true);
+            renderer.rightAnchor().constraintEqualToAnchor(view().rightAnchor()).setActive(true);
+            renderer.leftAnchor().constraintEqualToAnchor(view().leftAnchor()).setActive(true);
         }
         catch (Throwable th) {
             /*

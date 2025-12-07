@@ -66,10 +66,6 @@ public class Graphics {
 
     public void setContext(CGContextRef context) {
         this.context = context;
-        reset();
-    }
-
-    public void reset() {
         tx = 0;
         ty = 0;
         dirtyClip = true;

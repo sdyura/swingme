@@ -138,11 +138,11 @@ public abstract class Canvas extends Displayable {
                 }
                 else {
                     for (CGRect rect : repaintsQueue) {
-                        canvasView.setNeedsDisplayInRect(rect);
+                        canvasView.repaint(rect);
                     }
 
                     //#mdebug debug
-                    if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
+                    if (fpsRect != null) canvasView.repaint(fpsRect);
                     //#enddebug
                 }
                 repaintsQueue.clear();
@@ -155,14 +155,14 @@ public abstract class Canvas extends Displayable {
     private boolean fullRepaint;
     private final List<CGRect> repaintsQueue = new ArrayList();
 
-    public void repaint(int x, int y, int w, int h) {
+    public final void repaint(int x, int y, int w, int h) {
         CGRect rect = CoreGraphics.CGRectMake(x, y, w, h);
         // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (NSThread.isMainThread_static() && !painting) {
-            canvasView.setNeedsDisplayInRect(rect);
+            canvasView.repaint(rect);
 
             //#mdebug debug
-            if (fpsRect != null) canvasView.setNeedsDisplayInRect(fpsRect);
+            if (fpsRect != null) canvasView.repaint(fpsRect);
             //#enddebug
         }
         else {
@@ -180,7 +180,7 @@ public abstract class Canvas extends Displayable {
         }
     }
 
-    public void repaint() {
+    public final void repaint() {
         // we can only ever call setNeedsDisplay from main thread or it does nothing
         if (canvasView != null) {
             if (NSThread.isMainThread_static() && !painting) {
@@ -353,7 +353,7 @@ public abstract class Canvas extends Displayable {
         }
     }
 
-    public void serviceRepaints() {
+    public final void serviceRepaints() {
         iOSUtil.MAIN_QUEUE.waitUntilAllOperationsAreFinished();
         //CoreGraphics.CGContextFlush(canvasView.graphics.getContext());
     }
