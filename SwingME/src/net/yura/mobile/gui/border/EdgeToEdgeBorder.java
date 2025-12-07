@@ -26,23 +26,38 @@ public class EdgeToEdgeBorder implements Border {
         int rOnScreen = xOnScreen + w + getLeft() + getRight();
         int bOnScreen = yOnScreen + h + getTop() + getBottom();
 
-        boolean fillLeft = xOnScreen == 0;
-        boolean fillTop = yOnScreen == 0;
-        boolean fillRight = rOnScreen == dp.getWidth();
-        boolean fillBottom = bOnScreen == dp.getHeight();
+        int startX = 0;
+        if (xOnScreen == 0) { // fillLeft
+            int safeAreaLeft = Integer.getInteger("safeArea.left", 0);
+            if (safeAreaLeft > 0) {
+                startX = xOnScreen - safeAreaLeft + getLeft();
+            }
+        }
+        int startY = 0;
+        if (yOnScreen == 0) { // fillTop
+            int safeAreaTop = Integer.getInteger("safeArea.top", 0);
+            if (safeAreaTop > 0) {
+                startY = yOnScreen - safeAreaTop + getTop();
+            }
+        }
+        int width = w;
+        if (rOnScreen == dp.getWidth()) { // fillRight
+            int safeAreaRight = Integer.getInteger("safeArea.right", 0);
+            if (safeAreaRight > 0) {
+                width = rOnScreen + safeAreaRight - xOnScreen - getRight();
+            }
+        }
 
-        int clipXOnScreen = xOnScreen + g.getClipX();
-        int clipYOnScreen = yOnScreen + g.getClipY();
-        int clipROnScreen = clipXOnScreen + g.getClipWidth();
-        int clipBOnScreen = clipYOnScreen + g.getClipHeight();
-
-        int startX = ((fillLeft && clipXOnScreen < 0) ? clipXOnScreen + getLeft() : 0);
-        int startY = ((fillTop && clipYOnScreen < 0) ? clipYOnScreen + getTop() : 0);
-        int width = ((fillRight && clipROnScreen > rOnScreen) ? clipROnScreen - xOnScreen - getRight() : w) - startX;
-        int height = ((fillBottom && clipBOnScreen > bOnScreen) ? clipBOnScreen - yOnScreen - getBottom() : h) - startY;
+        int height = h;
+        if (bOnScreen == dp.getHeight()) { // fillBottom
+            int safeAreaBottom = Integer.getInteger("safeArea.bottom", 0);
+            if (safeAreaBottom > 0) {
+                height = bOnScreen + safeAreaBottom - yOnScreen - getBottom();
+            }
+        }
 
         g.translate(startX, startY);
-        border.paintBorder(cmpnt, g, width, height);
+        border.paintBorder(cmpnt, g, width - startX, height - startY);
         g.translate(-startX, -startY);
 
         // for debugging:

@@ -719,7 +719,7 @@ public class DesktopPane extends Canvas implements Runnable {
                             }
                             else {
                                 graphics.setColor( ((Integer)fade).intValue() );
-                                graphics.fillRect(0, 0, w, h);
+                                graphics.fillRect(graphics.getClipX(), graphics.getClipY(), graphics.getClipWidth(), graphics.getClipHeight());
                             }
                         }
     /*
@@ -918,8 +918,7 @@ public class DesktopPane extends Canvas implements Runnable {
         int ys = rc.getYOnScreen();
 
         int[] v = rc.getVisibleRect();
-        repaint(xs+v[0],ys+v[1],v[2],v[3]);
-
+        safeAreaRepaint(xs + v[0], ys + v[1], v[2], v[3]);
     }
 
     public void repaintHole(final Component rc) {
@@ -930,7 +929,38 @@ public class DesktopPane extends Canvas implements Runnable {
         synchronized(uiLock) {
             fullrepaint = true;
         }
-        repaint(x,y,width,height);
+        safeAreaRepaint(x, y, width, height);
+    }
+
+    private void safeAreaRepaint(int x, int y, int w, int h) {
+
+        if ((x + w) >= getWidth()) {
+            int safeAreaRight = Integer.getInteger("safeArea.right", 0);
+            if (safeAreaRight > 0) {
+                w = getWidth() - x + safeAreaRight;
+            }
+        }
+        if ((y + h) >= getHeight()) {
+            int safeAreaBottom = Integer.getInteger("safeArea.bottom", 0);
+            if (safeAreaBottom > 0) {
+                h = getHeight() - y + safeAreaBottom;
+            }
+        }
+        if (x <= 0) {
+            int safeAreaLeft = Integer.getInteger("safeArea.left", 0);
+            if (safeAreaLeft > 0) {
+                w = safeAreaLeft + x + w;
+                x = -safeAreaLeft;
+            }
+        }
+        if (y <= 0) {
+            int safeAreaTop = Integer.getInteger("safeArea.top", 0);
+            if (safeAreaTop > 0) {
+                h = safeAreaTop + y + h;
+                y = -safeAreaTop;
+            }
+        }
+        repaint(x, y, w, h);
     }
 
     private int validating=0;
