@@ -686,6 +686,12 @@ public abstract class Canvas extends Displayable {
             System.setProperty("safeArea.right", String.valueOf(getPaddingRight()));
             System.setProperty("safeArea.bottom", String.valueOf(getPaddingBottom()));
 
+            // only really needed in software mode as hardware mode seems to always repaint the full screen
+            // we clear at 90% black, we will see a faint ghost of unrepainted pixels
+            if (graphicsBitmap != null) {
+                graphicsBitmap.eraseColor(0xE5000000);
+            }
+
             return result;
         }
 
