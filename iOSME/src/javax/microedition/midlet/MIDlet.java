@@ -327,7 +327,7 @@ public abstract class MIDlet {
             else {
                 // on emulator this returns false correctly, but on real device this can return true, but then fail when open is called.
                 // e.g. mailto: url returns false on emulator, but true on device with no Mail app installed, resulting in open failing.
-                if (!UIApplication.sharedApplication().canOpenURL(nsUrl)) {
+                if (!url.startsWith(PROTOCOL_HTTP) && !url.startsWith(PROTOCOL_HTTPS) && !UIApplication.sharedApplication().canOpenURL(nsUrl)) {
                     throw new Exception("canOpenURL false for url: " + nsUrl);
                 }
 
