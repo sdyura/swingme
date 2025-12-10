@@ -204,8 +204,18 @@ public class Image {
                     img=newImg;
                 }
                 else {
-                    BufferedImage newImg = new BufferedImage((int)(multiplier*img.getWidth()), (int)(multiplier*img.getHeight()), type);
-                    java.awt.Graphics g = newImg.getGraphics();
+                    BufferedImage newImg;
+                    if (type == BufferedImage.TYPE_BYTE_INDEXED) {
+                        newImg = new BufferedImage((int)(multiplier*img.getWidth()), (int)(multiplier*img.getHeight()), type, (IndexColorModel)img.getColorModel());
+                    }
+                    else {
+                        newImg = new BufferedImage((int)(multiplier*img.getWidth()), (int)(multiplier*img.getHeight()), type);
+                    }
+                    java.awt.Graphics2D g = newImg.createGraphics();
+                    // for indexed images (gifs) we need to set this so that transparency is preserved
+                    if (type == BufferedImage.TYPE_BYTE_INDEXED) {
+                        g.setComposite(java.awt.AlphaComposite.Src);
+                    }
                     g.drawImage(img, 0, 0, newImg.getWidth(), newImg.getHeight(), 0, 0, img.getWidth(), img.getHeight(), null);
                     g.dispose();
                     img=newImg;
