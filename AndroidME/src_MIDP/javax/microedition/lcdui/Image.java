@@ -278,7 +278,9 @@ public class Image {
         if (in == null) {
             throw new IOException("can not find: "+resource);
         }
-        return createImage(in);
+        Image img = createImage(in);
+        img = scaleToTargetDensity(img, DisplayMetrics.DENSITY_MEDIUM, ninePatch);
+        return img;
     }
 
     private static Image scaleToTargetDensity(Image img, int density, boolean ninePatch) {
@@ -292,7 +294,7 @@ public class Image {
                 return img;
             }
             double scale = (double) targetDensity / (double) density;
-            return new Image(Bitmap.createScaledBitmap(img.bitmap, (int) (img.getWidth() * scale), (int) (img.getWidth() * scale), true));
+            return new Image(Bitmap.createScaledBitmap(img.bitmap, (int) (img.getWidth() * scale), (int) (img.getHeight() * scale), true));
         }
 
         double scale = (double) targetDensity / (double) density;
