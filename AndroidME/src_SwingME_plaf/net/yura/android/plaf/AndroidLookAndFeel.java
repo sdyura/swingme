@@ -761,10 +761,14 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
             error.printStackTrace(System.out);
         }
 
-        dp.HIDDEN_MENU = true;
+        dp.HIDDEN_MENU = false; // default is false since android 10.0 (api-29)
         try {
-            // API-14
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.ICE_CREAM_SANDWICH) { // API-14
+                // all old devices have a physical menu button
+                dp.HIDDEN_MENU = true;
+            }
+            else if ("small".equals(System.getProperty("display.size"))) {
+                // we want to have the option of a hidden menu ONLY on small screens
                 dp.HIDDEN_MENU = ViewConfiguration.get(AndroidMeActivity.DEFAULT_ACTIVITY).hasPermanentMenuKey();
             }
         }
