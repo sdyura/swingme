@@ -85,7 +85,7 @@ public class MetalIcon extends Icon {
                 }
         }
         else if (type == LookAndFeel.ICON_COMBO) {
-            g.drawLine(x, (c.getHeight()-height)/2, x , height);
+            g.drawLine(x, y, x , y + height);
             drawSelectionArrow(c, g, x, y, Sprite.TRANS_NONE);
         }
         else if (type == LookAndFeel.ICON_SPINNER_LEFT || type == LookAndFeel.ICON_ARROW_LEFT) {
