@@ -328,8 +328,8 @@ public class MatteBorder extends EmptyBorder {
                     }
                 }
                 else if (color!=Style.NO_COLOR) {
-                    boolean fillsides = (imageHeight-imageTop-imageBottom) == 0;
-                    boolean filltop = (imageWidth-imageRight-imageLeft) == 0;
+                    boolean fillsides = (imageHeight-imageTop-imageBottom) <= 0;
+                    boolean filltop = (imageWidth-imageRight-imageLeft) <= 0;
                     g.setColor(color);
                     g.fillRect(fillsides?-left:leftDiff,filltop?-top:topDiff,width-(fillsides?-(left+right):leftDiff+rightDiff),height-(filltop?-(top+bottom):topDiff+bottomDiff));
                 }
