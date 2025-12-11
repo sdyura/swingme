@@ -129,6 +129,10 @@ public class Font {
 		}
 	}
 
+	/**
+         * read font bin format
+         * more info: <a href="https://www.angelcode.com/products/bmfont/doc/file_format.html#bin">here</a>.
+         */
         public static Font getFont(InputStream is, Image[] imagesArray, int[] colorsArray) throws IOException {
 
             Font f = new Font();
@@ -151,8 +155,16 @@ public class Font {
             //Logger.debug("FONT: Reading common");
             dis.skipBytes(1);
             size = getLong(dis);
-            f.height = getShortUnsigned(dis);
-            dis.skipBytes(size - 2);
+            int height = getShortUnsigned(dis);
+
+            int base = getShortUnsigned(dis);
+            int scaleW = getShortUnsigned(dis);
+            int scaleH = getShortUnsigned(dis);
+
+	    double scale = imagesArray[0].getWidth() / (double)scaleW;
+            f.height = (int)(height * scale);
+
+            dis.skipBytes(size - 8);
 
             // block: page
             //Logger.debug("FONT: Reading pages");
@@ -181,13 +193,13 @@ public class Font {
                     Character key = new Character((char) id);
                     f.characters.put(key, new Integer(i));
 
-                    f.startX[i] = getShortUnsigned(dis);
-                    f.startY[i] = getShortUnsigned(dis);
-                    f.characterWidth[i] = (byte)getShortUnsigned(dis);
-                    f.characterHeight[i] = (byte)getShortUnsigned(dis);
-                    f.offsetX[i] = getShortSigned(dis);
-                    f.offsetY[i] = getShortSigned(dis);
-                    f.advance[i] = getShortSigned(dis);
+                    f.startX[i] = (int)(getShortUnsigned(dis) * scale);
+                    f.startY[i] = (int)(getShortUnsigned(dis) * scale);
+                    f.characterWidth[i] = (byte)(getShortUnsigned(dis) * scale);
+                    f.characterHeight[i] = (byte)(getShortUnsigned(dis) * scale);
+                    f.offsetX[i] = (int)(getShortSigned(dis) * scale);
+                    f.offsetY[i] = (int)(getShortSigned(dis) * scale);
+                    f.advance[i] = (int)(getShortSigned(dis) * scale);
                     glyphs[i] = null;
                     int page = dis.readByte();
                     int channel = dis.readByte();
@@ -212,7 +224,7 @@ public class Font {
                             char second = (char) getLong(dis);
                             Integer charPairIdentifier = getCharPairId(first,second);
 
-                            int amount = getShortSigned(dis);
+                            int amount = (int)(getShortSigned(dis) * scale);
 
                             Integer kerningValue = getInteger(amount);
                             f.kerning.put(charPairIdentifier, kerningValue);
