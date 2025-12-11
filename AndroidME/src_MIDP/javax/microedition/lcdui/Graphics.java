@@ -167,12 +167,12 @@ public class Graphics {
     public void drawLine(int x1, int y1, int x2, int y2) {
         if (x1 > x2) {
             x1++;
-        } else {
+        } else if (x1 < x2) {
             x2++;
         }
         if (y1 > y2) {
             y1++;
-        } else {
+        } else if (y1 < y2) {
             y2++;
         }
         canvas.drawLine(tx+x1, ty+y1, tx+x2, ty+y2, paint);
