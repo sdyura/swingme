@@ -457,7 +457,7 @@ public class Image {
             int systemDensity = getTargetDensity();
             if (bitmapDensity != Bitmap.DENSITY_NONE && bitmapDensity != systemDensity) {
                 if (scanlength < width) {
-                    throw new IllegalArgumentException("scanlength ("+scanHeight+") must be >= width ("+width+")");
+                    throw new IllegalArgumentException("scanlength ("+scanlength+") must be >= width ("+width+")");
                 }
                 x = scaleFromDensity(x, systemDensity, bitmapDensity);
                 y = scaleFromDensity(y, systemDensity, bitmapDensity);
@@ -508,7 +508,7 @@ public class Image {
             int systemDensity = getTargetDensity();
             if (bitmapDensity != Bitmap.DENSITY_NONE && bitmapDensity != systemDensity) {
                 for (int c = scanlength * scanHeight - 1; c >= 0; c--) {
-                    rgb[offset + c] = rgb[offset + ((c / scanlength) * scanlength) + scaleFromDensity(c % scanlength, systemDensity, bitmapDensity)];
+                    rgb[offset + c] = rgb[offset + scaleFromDensity(c / scanlength, systemDensity, bitmapDensity) * scanlength + scaleFromDensity(c % scanlength, systemDensity, bitmapDensity)];
                 }
             }
         }
