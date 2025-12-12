@@ -14,6 +14,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ArrayAdapter;
@@ -116,6 +118,15 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
 //        PrintStream log = new PrintStream(new LogOutputStream("AndroidMe"));
 //        System.setErr(log);
 //        System.setOut(log);
+
+        // this section is ALSO needed to allow edge-to-edge drawing on android API-35+
+        // make the navigation bar BLACK (the default seems to be white on some phones, e.g Samsung Galaxy S9)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            // it seems this flag is ALSO needed for when we swap from normal to fullscreen mode
+            // otherwise the very first time we go into fullscreen we will get a black bar at the bottom
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            getWindow().setNavigationBarColor(Color.BLACK);
+        }
     }
 
     public void startMIDlet() {
