@@ -496,7 +496,7 @@ public class Image {
         if (alphaMode == CGImageAlphaInfo.PremultipliedFirst || alphaMode == CGImageAlphaInfo.PremultipliedLast) {
             for (int a = 0; a < height; a++) {
                 for (int b = 0; b < width; b++) {
-                    rgb[offset + a * distScanLength + b] = unpremultiply(rgb[offset + a * distScanLength + b]);
+                    rgb[offset + a * distScanLength + b] = unpremultiplyAlpha(rgb[offset + a * distScanLength + b]);
                 }
             }
         }
@@ -554,7 +554,7 @@ public class Image {
      * TODO maybe we can use a system apple function to do this
      * @see apple.accelerate.c.Accelerate#vImageUnpremultiplyData_ARGB8888(apple.accelerate.struct.vImage_Buffer, apple.accelerate.struct.vImage_Buffer, int)
      */
-    public static int unpremultiply(int argb) {
+    private static int unpremultiplyAlpha(int argb) {
         int a = argb >>> 24;          // alpha 0..255
         if (a == 0 || a == 255) return argb; // fully transparent or opaque, no change needed
 
