@@ -103,30 +103,6 @@ public class GraphicsTest extends Section {
             g.setColor(0xFFFF0000); // red
             g.drawLine(0, 0, 50, 50);
 
-            int[] rgb = new int[img.getWidth() * img.getHeight()];
-            img.getRGB(rgb, 0, img.getWidth(), 0, 0, img.getWidth(), img.getHeight());
-
-            for (int a = 0; a < 15 * img.getWidth(); a++) {
-                int x = a % img.getWidth();
-                int y = a / img.getWidth();
-                int newColor;
-                int alpha = (int)(((img.getWidth()-x) / (double)img.getWidth()) * 255) << 24;
-                if (y < 5) {
-                    newColor = 0x00FF0000 | alpha;
-                }
-                else if (y < 10) {
-                    newColor = 0x0000FF00 | alpha;
-                }
-                else {
-                    newColor = 0x000000FF | alpha;
-                }
-
-                rgb[a + 17 * img.getWidth()] = newColor;
-            }
-
-            img = Image.createRGBImage(rgb, img.getWidth(), img.getHeight(), true);
-            rgb = null;
-
             // test saving file to disk
             try {
                 //OutputStream out=FileUtil.getWriteFileConnection("file:///root1/img.jpg").openOutputStream();
@@ -146,6 +122,30 @@ public class GraphicsTest extends Section {
             // testing Nokia DirectGraphics
             //com.nokia.mid.ui.DirectGraphics g2 = com.nokia.mid.ui.DirectUtils.getDirectGraphics(g);
             //g2.fillPolygon(new int[] { 25,35,45,25,5},0,new int[] { 25,5,25,45,35},0,5,0xAA115599);
+
+            // test getting and setting pixel data from int array
+            int[] rgb = new int[img.getWidth() * img.getHeight()];
+            img.getRGB(rgb, 0, img.getWidth(), 0, 0, img.getWidth(), img.getHeight());
+            for (int a = 0; a < 15 * img.getWidth(); a++) {
+                int x = a % img.getWidth();
+                int y = a / img.getWidth();
+                int newColor;
+                int alpha = (int)(((img.getWidth()-x) / (double)img.getWidth()) * 255) << 24;
+                if (y < 5) {
+                    newColor = 0x00FF0000 | alpha;
+                }
+                else if (y < 10) {
+                    newColor = 0x0000FF00 | alpha;
+                }
+                else {
+                    newColor = 0x000000FF | alpha;
+                }
+                // test also modifying some of the values
+                rgb[a + 17 * img.getWidth()] = newColor;
+            }
+            img = Image.createRGBImage(rgb, img.getWidth(), img.getHeight(), true);
+
+
 
             Label drawRegionPanel = new Label(new Icon(img));
             addToScrollPane(drawRegionPanel, null);
