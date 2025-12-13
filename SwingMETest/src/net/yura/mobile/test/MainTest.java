@@ -12,6 +12,7 @@ import javax.microedition.lcdui.Canvas;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Application;
+import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.CompoundBorder;
 import net.yura.mobile.gui.border.LineBorder;
 import net.yura.mobile.gui.KeyEvent;
@@ -713,6 +714,11 @@ public class MainTest extends Section {
 
 
         synth = new SynthLookAndFeel() {
+            @Override
+            protected Image createImage(String path) {
+                return super.createImage(dir+size+path);
+            }
+
             protected InputStream getResourceAsStream(String path) {
                 return getClass().getResourceAsStream(dir+size+path);
             }

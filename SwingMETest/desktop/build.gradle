@@ -29,5 +29,5 @@ run {
 
 dependencies {
     implementation rootProject
-    implementation fileTree(dir: '../lib', include: ['*.jar'])
+    implementation fileTree(dir: '../lib', include: ['midletrunner.jar','m3gbasic.jar','opt.jar'])
 }
