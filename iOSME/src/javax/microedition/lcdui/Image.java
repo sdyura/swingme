@@ -230,7 +230,7 @@ public class Image {
         int size = Math.max(available, 8 * 1024);
         BufferedInputStream buffInput = new BufferedInputStream(stream, size);
 
-        //byte[] bytes = stream.readAllBytes?(); // added in java 9
+        //byte[] bytes = stream.readAllBytes(); // added in java 9
         byte[] bytes = Streams.readFullyNoClose(buffInput);
 
         return createImage(bytes, 0, bytes.length);
@@ -495,12 +495,25 @@ public class Image {
 
     public void setRGB(int[] rgbData, int offset, int srcScanLength, int width, int height, boolean processAlpha) {
         Graphics g = getGraphics();
+        CGContextRef context = g.getContext();
+
         int distScanLength = getIntsPerRow();
 
-        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(g.getContext()).getIntPtr();
+        int info = CoreGraphics.CGBitmapContextGetBitmapInfo(context);
+        //int order = info & CGBitmapInfo.ByteOrderMask; // CGBitmapInfo.ByteOrder32Little
+        int alpha = info & CGBitmapInfo.AlphaInfoMask; // CGImageAlphaInfo.PremultipliedFirst
+
+        IntPtr intPtr = CoreGraphics.CGBitmapContextGetData(context).getIntPtr();
         for (int y = 0; y < height; y++) {
             if (processAlpha) {
-                intPtr.copyFrom(rgbData, offset+ y * srcScanLength, y * distScanLength, width);
+                if (alpha == CGImageAlphaInfo.PremultipliedFirst || alpha == CGImageAlphaInfo.PremultipliedLast) {
+                    for (int x = 0; x < width; x++) {
+                        intPtr.setValue(y * distScanLength + x, premultiplyAlpha(rgbData[offset + y * srcScanLength + x]));
+                    }
+                }
+                else {
+                    intPtr.copyFrom(rgbData, offset + y * srcScanLength, y * distScanLength, width);
+                }
             }
             else {
                 // TODO this could be better
@@ -509,6 +522,19 @@ public class Image {
                 }
             }
         }
+    }
+
+    private static int premultiplyAlpha(int argb) {
+        int a = argb >>> 24;
+        if (a == 255) return argb;
+        int r = (argb >> 16) & 0xFF;
+        int g = (argb >> 8)  & 0xFF;
+        int b = argb & 0xFF;
+        // + 127 is half of 255, and is added so we do not round down the result
+        r = (r * a + 127) / 255;
+        g = (g * a + 127) / 255;
+        b = (b * a + 127) / 255;
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     public void setRGB(int x, int y, int color) {
