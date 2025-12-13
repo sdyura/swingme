@@ -714,7 +714,7 @@ public class MainTest extends Section {
 
 
         synth = new SynthLookAndFeel() {
-            @Override
+
             protected Image createImage(String path) {
                 return super.createImage(dir+size+path);
             }

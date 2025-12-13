@@ -93,14 +93,39 @@ public class GraphicsTest extends Section {
             Graphics g = img.getGraphics();
 
             g.drawImage(mainPane.image.getImage(), 5, 5, 0);
-            g.setColor(0xFFFF0000); // red
-            g.drawLine(0, 0, 50, 50);
 
             g.setColor(0xFF00FF00); // green
             g.fillRoundRect(1,1, 48, 48, 5, 5);
 
             g.setColor(0xFF0000FF); // blue
             g.fillArc(1, 1, 48, 48, 0, 360);
+
+            g.setColor(0xFFFF0000); // red
+            g.drawLine(0, 0, 50, 50);
+
+            int[] rgb = new int[img.getWidth() * img.getHeight()];
+            img.getRGB(rgb, 0, img.getWidth(), 0, 0, img.getWidth(), img.getHeight());
+
+            for (int a = 0; a < 15 * img.getWidth(); a++) {
+                int x = a % img.getWidth();
+                int y = a / img.getWidth();
+                int newColor;
+                int alpha = (int)(((img.getWidth()-x) / (double)img.getWidth()) * 255) << 24;
+                if (y < 5) {
+                    newColor = 0x00FF0000 | alpha;
+                }
+                else if (y < 10) {
+                    newColor = 0x0000FF00 | alpha;
+                }
+                else {
+                    newColor = 0x000000FF | alpha;
+                }
+
+                rgb[a + 17 * img.getWidth()] = newColor;
+            }
+
+            img = Image.createRGBImage(rgb, img.getWidth(), img.getHeight(), true);
+            rgb = null;
 
             // test saving file to disk
             try {
