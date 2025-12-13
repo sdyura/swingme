@@ -14,6 +14,7 @@ import apple.corefoundation.struct.CGSize;
 import apple.coregraphics.c.CoreGraphics;
 import apple.foundation.NSEnumerator;
 import apple.foundation.NSSet;
+import apple.uikit.UIApplication;
 import apple.uikit.UIBezierPath;
 import apple.uikit.UIColor;
 import apple.uikit.UIEvent;
@@ -333,7 +334,8 @@ public class CanvasView extends UIView implements UIKeyInput {
             return safeAreaInsets(); // API-11 (first OS on the very first notch iPhone X)
         }
         catch (Throwable th) {
-            return new UIEdgeInsets();
+            // on old devices do we need space for the status bar?
+            return new UIEdgeInsets(UIApplication.sharedApplication().statusBarFrame().size().height(), 0d, 0d, 0d);
         }
     }
 }
