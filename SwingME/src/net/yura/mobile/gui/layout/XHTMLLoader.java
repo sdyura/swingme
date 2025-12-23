@@ -4,9 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Hashtable;
 import java.util.Vector;
-
 import javax.microedition.lcdui.Graphics;
-
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
@@ -665,7 +663,7 @@ Logger.debug("START: "+name);
                 Panel panel = (Panel) component;
                 int total = 0;
                 for (int c = 0; c < panel.getComponentCount(); c++) {
-                    total = total + getTextLength((Component)panel.getComponents().get(c));
+                    total = total + getTextLength((Component)panel.getComponents().elementAt(c));
                 }
                 return total;
             }
@@ -694,19 +692,19 @@ Logger.debug("START: "+name);
                 Vector lengths = new Vector();
                 int totalWidth = 0;
                 for (int c = components.size() - 1; c >= 0; c--) {
-                    Component component = (Component)components.get(c);
+                    Component component = (Component)components.elementAt(c);
                     GridBagConstraints constraint = (GridBagConstraints) ((Panel)currentComponent).getConstraints().get(component);
                     if (constraint.weightx != 0) {
                         break;
                     }
                     int textLength = getTextLength(component);
-                    lengths.add(new Integer(textLength));
+                    lengths.addElement(new Integer(textLength));
                     totalWidth = totalWidth + textLength;
                 }
                 if (totalWidth != 0) {
                     for (int c = 0; c < lengths.size(); c++) {
-                        int length = ((Integer)lengths.get(c)).intValue();
-                        Component component = (Component) components.get(components.size() - 1 - c);
+                        int length = ((Integer)lengths.elementAt(c)).intValue();
+                        Component component = (Component) components.elementAt(components.size() - 1 - c);
                         GridBagConstraints constraint = (GridBagConstraints) ((Panel) currentComponent).getConstraints().get(component);
                         constraint.weightx = length * 100 / totalWidth;
                     }

@@ -935,26 +935,26 @@ public class DesktopPane extends Canvas implements Runnable {
     private void safeAreaRepaint(int x, int y, int w, int h) {
 
         if ((x + w) >= getWidth()) {
-            int safeAreaRight = Integer.getInteger("safeArea.right", 0);
+            int safeAreaRight = getIntProperty("safeArea.right", 0);
             if (safeAreaRight > 0) {
                 w = getWidth() - x + safeAreaRight;
             }
         }
         if ((y + h) >= getHeight()) {
-            int safeAreaBottom = Integer.getInteger("safeArea.bottom", 0);
+            int safeAreaBottom = getIntProperty("safeArea.bottom", 0);
             if (safeAreaBottom > 0) {
                 h = getHeight() - y + safeAreaBottom;
             }
         }
         if (x <= 0) {
-            int safeAreaLeft = Integer.getInteger("safeArea.left", 0);
+            int safeAreaLeft = getIntProperty("safeArea.left", 0);
             if (safeAreaLeft > 0) {
                 w = safeAreaLeft + x + w;
                 x = -safeAreaLeft;
             }
         }
         if (y <= 0) {
-            int safeAreaTop = Integer.getInteger("safeArea.top", 0);
+            int safeAreaTop = getIntProperty("safeArea.top", 0);
             if (safeAreaTop > 0) {
                 h = safeAreaTop + y + h;
                 y = -safeAreaTop;
@@ -962,6 +962,15 @@ public class DesktopPane extends Canvas implements Runnable {
         }
         repaint(x, y, w, h);
     }
+   
+    /**
+     * @see Integer#getInteger(String, int)
+     */
+    public static int getIntProperty(String name, int defaultValue) {
+        String value = System.getProperty(name);
+        if (value == null) return defaultValue;
+        return Integer.parseInt(value);
+    } 
 
     private int validating=0;
     public void revalidateComponent(Component rc) {

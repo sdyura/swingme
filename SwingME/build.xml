@@ -4,6 +4,22 @@
 <!-- (If you delete it and reopen the project it will be recreated.) -->
 <project name="SwingME" default="demo" basedir=".">
     <description>Builds, tests, and runs the project .</description>
+
+
+    <!--
+	WARNING! build-impl.xml is the old j2me build file
+	it is NOT needed to build this project, and modern java can build this project fine using the default "demo" task
+
+	if you need class compatibility with older version then you need java 1.7 (for 1.4) or 1.8 (for 1.5)
+	if you want to build with actual j2me, you need to use:
+		- windows OS with WOW64 32-bit applications (x86) support (tested on windows 10)
+		- java 1.8 u112 i586
+			(newer versions contain a network filter that does not support j2me, e.g. 8u202 will NOT work)
+			(amd64 will also not work as j2me contains dlls that are not 64bit, and only load on 32bit java)
+		- j2me sdk 3.0
+		- Netbeans 8.2
+			(newer versions on netbeans do not show java mobile plugin as an available plugin)
+    -->
     <import file="nbproject/build-impl.xml"/>
 
     <target name="demo-setup">
