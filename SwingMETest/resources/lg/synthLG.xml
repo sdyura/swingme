@@ -92,7 +92,6 @@
         <imagePainter path="/lg/mainWindow.png" sourceInsets="24 119 24 119" paintCenter="false"/>
         <color type="BORDERFILL" value="#070707"/>
         <color type="FOREGROUND" value="#FFFFFF"/>
-        <color type="BACKGROUND" value="#000000"/>
       </state>
     </style>
     <bind style="window" key="Frame"/>
