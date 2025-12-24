@@ -200,6 +200,13 @@
 
 
 
+    <style id="titleBar">
+        <state>
+            <color type="BACKGROUND" value="#000000"/>
+            <color type="FOREGROUND" value="#FFFFFF"/>
+        </state>
+    </style>
+    <bind style="titleBar" key="TitleBar"/>
 
     <style id="listRenderer">
       <insets top="0" left="0" bottom="1" right="0"/>

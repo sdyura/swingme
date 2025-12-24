@@ -104,10 +104,6 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
         //spinner.addProperty(getSystemImage("plus.square.fill", gray), "iconRight", Style.DISABLED);
         setStyleFor("Spinner", spinner);
 
-        Style titleBar = makeStyleFor("TitleBar");
-        titleBar.addForeground(0xFFFFFFFF, Style.ALL);
-        titleBar.addBorder(new EdgeToEdgeBorder(0xFF000000), Style.ALL);
-        setStyleFor("TitleBar", titleBar);
 
         //NSBundle bundle = NSBundle.bundleWithIdentifier("com.apple.UIKit");
         NSBundle bundle = NSBundle.bundleForClass(org.moe.natj.objc.Class.fromJavaClass(UIButton.class));
