@@ -4,11 +4,11 @@ import net.yura.ios.iOSUtil;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.Border;
-import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
+import net.yura.mobile.io.FileUtil;
 import java.io.InputStream;
 import javax.microedition.lcdui.Image;
 import apple.foundation.NSBundle;
@@ -47,13 +47,15 @@ public class IOSLookAndFeel extends SynthLookAndFeel {
     }
 
     public IOSLookAndFeel() {
+        InputStream data = SynthLookAndFeel.class.getResourceAsStream("/iOS_theme.xml");
         try {
-            InputStream data = SynthLookAndFeel.class.getResourceAsStream("/iOS_theme.xml");
             load(data);
-            data.close();
         }
         catch (Exception ex) {
             throw new IllegalStateException("can't find synth file 'iOS_theme.xml' for ios theme", ex);
+        }
+        finally {
+            FileUtil.close(data);
         }
 
         //UIImage info = UIImage.systemImageNamed("info"); // info.circle info.circle.fill
