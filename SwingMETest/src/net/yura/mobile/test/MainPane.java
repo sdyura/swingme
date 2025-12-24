@@ -16,7 +16,6 @@
  */
 package net.yura.mobile.test;
 
-import java.io.IOException;
 import javax.microedition.lcdui.Graphics;
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
@@ -28,8 +27,6 @@ import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.components.ScrollPane;
 import net.yura.mobile.gui.layout.FlowLayout;
 import net.yura.mobile.gui.KeyEvent;
-import net.yura.mobile.gui.plaf.LookAndFeel;
-import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.MenuBar;
@@ -49,33 +46,7 @@ public class MainPane extends DesktopPane {
 
     public void initialize() {
 
-        // metal = new MetalLookAndFeel();
-        //setLookAndFeel( metal );
-        //                Hashtable settings = new Hashtable();
-        //                settings.put("font", new Font("/font/test_0.png", "/font/test.fnt"));
-        //                settings.put("Button.foreground", new Integer(0xFFff0000));
-
-        //setLookAndFeel( new net.yura.android.plaf.AndroidLookAndFeel() );
-    	
-    	LookAndFeel lookandfeel=null;
-        try {
-        	if (Application.getPlatform() == Application.PLATFORM_ANDROID) {
-        		lookandfeel = (LookAndFeel)Class.forName("net.yura.android.plaf.AndroidLookAndFeel").newInstance();
-        	}
-        	else if (Application.getPlatform() == Application.PLATFORM_IOS) {
-        		lookandfeel = (LookAndFeel) Class.forName("net.yura.ios.plaf.IOSLookAndFeel").newInstance();
-        	}
-        	//else if (Application.getPlatform() == Application.PLATFORM_BLACKBERRY) {
-        	//	lookandfeel = (LookAndFeel)Class.forName("net.yura.blackberry.plaf.BlackBerryLookAndFeel").newInstance();
-        	//}
-        }
-        catch (Throwable ex) {
-                ex.printStackTrace();
-        }
-        if (lookandfeel==null) {
-        	lookandfeel = new NimbusLookAndFeel(16);
-        }
-        setLookAndFeel( lookandfeel );
+        setLookAndFeel( DesktopPane.getSystemLookAndFeelClassName() );
 
         mainWindow = new Frame();
 
@@ -85,9 +56,15 @@ public class MainPane extends DesktopPane {
 
         image = new Icon("/world_link.png");
 
+        //Logger.info("world_link size " + image.getIconWidth() + " x " + image.getIconHeight() + " DIP size : " + toDIP(image.getIconWidth()) + " x " + toDIP(image.getIconHeight()));
+
         mainWindow.setMenuBar(new MenuBar());
         mainWindow.setUndecorated(true);
         mainWindow.setVisible(true);
+    }
+
+    public static int toDIP(int size) {
+        return (int) Math.ceil(size / Double.parseDouble(System.getProperty("display.density", "1.0")));
     }
 
     public void setMainSection(Section section) {

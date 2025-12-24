@@ -12,7 +12,6 @@ import javax.microedition.lcdui.Canvas;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;
 import net.yura.mobile.gui.Application;
-import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.border.CompoundBorder;
 import net.yura.mobile.gui.border.LineBorder;
 import net.yura.mobile.gui.KeyEvent;
@@ -96,22 +95,21 @@ public class MainTest extends Section {
         mainMenu = new Menu("Menu");
         //mainMenu.addActionListener(this);
 
-        Button b1 = makeButton("Metal Theme [0]", "metalTheme");
+        Button b1 = makeButton("System Theme [0]", "systemPlaf");
         b1.setMnemonic('0');
         mainMenu.add(b1);
 
         //addMenuItem(mainMenu,"metalTheme", "Metal Theme");
-        addMenuItem(mainMenu,"aether1", "Nimbus Default Theme");
+        addMenuItem(mainMenu,"metalTheme", "Metal Theme");
+        addMenuItem(mainMenu,"aether1", "Nimbus Large Theme");
         addMenuItem(mainMenu,"aetherGreen", "Nimbus Green Theme");
         addMenuItem(mainMenu,"aether2", "Nimbus Red Theme");
         addMenuItem(mainMenu,"aetherCharcoal", "Nimbus Charcoal Theme");
         addMenuItem(mainMenu,"synthTheme1", "Synth J2SE Demo");
-        addMenuItem(mainMenu,"synthTheme2", "Synth iPhone");
         addMenuItem(mainMenu,"synthTheme3", "Synth Visto");
         addMenuItem(mainMenu,"synthTheme4", "Synth Telus");
         addMenuItem(mainMenu,"synthTheme5", "Synth LG");
         addMenuItem(mainMenu,"synthThemeSize", "Synth Size");
-
     }
 
     // Override
@@ -190,7 +188,7 @@ public class MainTest extends Section {
 
         }
         else if ("aether1".equals(actionCommand)) {
-            setupNewLookAndFeel( new NimbusLookAndFeel() );
+            setupNewLookAndFeel( new NimbusLookAndFeel(16) );
         }
         else if ("aether2".equals(actionCommand)) {
             Hashtable styles = new Hashtable();
@@ -224,8 +222,8 @@ public class MainTest extends Section {
         else if ("synthTheme1".equals(actionCommand)) {
             loadSynthSkin("/synthdemo/synthDemo.xml");
         }
-        else if ("synthTheme2".equals(actionCommand)) {
-            loadSynthSkin("/iphone/synth.xml");
+        else if ("systemPlaf".equals(actionCommand)) {
+            setupNewLookAndFeel(DesktopPane.getSystemLookAndFeelClassName());
         }
         else if ("synthTheme3".equals(actionCommand)) {
             loadSynthSkin("/visto/synthVisto.xml");
@@ -760,5 +758,4 @@ public class MainTest extends Section {
         mainWindow.revalidate();
         mainWindow.repaint();
     }
-
 }

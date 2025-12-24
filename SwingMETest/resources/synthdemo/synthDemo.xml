@@ -2,6 +2,72 @@
 <!DOCTYPE synth SYSTEM "SynthME.dtd">
 <synth>
 
+    <style id="global">
+      <state>
+        <font name="PROPORTIONAL" size="MEDIUM"/>
+        <font path="/font/calibri.fnt">
+            <fontImage path="/font/calibri.png" color="#000000"/>
+        </font>
+<!-- can not use old font format in synth files
+        <font path="/basicfont/font2-med.font"/>
+-->
+      </state>
+    </style>
+    <bind style="global" key=".*"/>
+
+    <style id="tooltip">
+      <state>
+        <color type="BACKGROUND" value="#FFFFFF"/>
+      </state>
+    </style>
+    <bind style="tooltip" key="ToolTip"/>
+
+    <style id="window">
+      <insets top="0" left="0" bottom="0" right="0"/>
+      <state>
+        <imagePainter path="/synthdemo/mainWindow.png" sourceInsets="44 0 44 0" paintCenter="true"/>
+	<color type="FOREGROUND" value="#52425c"/>
+      </state>
+    </style>
+    <bind style="window" key="Frame"/>
+
+    <style id="dialog">
+      <insets top="30" left="30" bottom="30" right="30"/>
+      <state>
+        <imagePainter path="/synthdemo/dialog.png" sourceInsets="30 30 30 30" paintCenter="true"/>
+	<color type="FOREGROUND" value="#FFFFFF"/>
+      </state>
+    </style>
+    <bind style="dialog" key="Dialog"/>
+
+    <style id="softkeys">
+      <insets top="5" left="5" bottom="5" right="5"/>
+      <imageIcon id="button_normal" path="/synthdemo/mainWindow.png" x="0" y="0" width="84" height="44"/>
+      <imageIcon id="bottom_right" path="/synthdemo/mainWindow.png" x="0" y="75" width="84" height="44"/>
+      <imageIcon id="bottom_left" path="/synthdemo/mainWindow.png" x="0" y="75" width="84" height="44"/>
+      <state>
+        <property key="button" value="button_normal"/>
+        <property key="bottomRight" value="bottom_right"/>
+        <property key="bottomLeft" value="bottom_left"/>
+      </state>
+    </style>
+    <bind style="softkeys" key="SoftkeyRenderer"/>
+
+    <style id="section">
+      <insets top="5" left="5" bottom="5" right="5"/>
+      <state>
+        <imagePainter path="/synthdemo/section.png" sourceInsets="12 12 12 12" paintCenter="false"/>
+        <color type="BORDERFILL" value="#ffffff"/>
+      </state>
+    </style>
+    <bind style="section" key="Section"/>
+
+
+
+
+
+
+
     <style id="backingStyle">
 	<state>
 	    <font name="Dialog" size="14"/>
@@ -9,8 +75,7 @@
 	    <color value="#FF0000" type="FOREGROUND"/>
 	</state>
     </style>
-    <bind style="backingStyle" key=".*"/>
-
+    <bind style="backingStyle" key="Menu"/>
 
     <style id="scrollpane">
 <!--
