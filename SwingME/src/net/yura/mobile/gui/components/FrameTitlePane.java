@@ -24,6 +24,8 @@ import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.KeyEvent;
+import net.yura.mobile.gui.border.Border;
+import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.layout.BorderLayout;
 import net.yura.mobile.gui.layout.GridLayout;
 import net.yura.mobile.gui.plaf.Style;
@@ -43,26 +45,35 @@ public class FrameTitlePane extends Panel implements ActionListener {
     
     public FrameTitlePane() {
         super(new BorderLayout());
-        setName("TitleBar");
-        
+
         buttonPanel = new Panel( new GridLayout(1,0,2) );
 
         // always want it to take the style of this instead
         buttonPanel.setName("WindowControlPanel");
-        
+
         title = new Label();
         title.setName("TitleBarLabel");
-        
+
         add(title);
         add(buttonPanel,Graphics.RIGHT);
 
-        updateUI();
+        // special border to allow painting edge-to-edge of UI on iOS and android
+        setBorder(new EdgeToEdgeBorder(theme));
+    }
+
+    public String getDefaultName() {
+        return "TitleBar";
     }
 
     public void updateUI() {
         super.updateUI();
 
-        if (title!=null) {
+        Border border = getBorder();
+        if (border instanceof EdgeToEdgeBorder) {
+             ((EdgeToEdgeBorder)border).updateUI(theme);
+        }
+
+        if (title != null) {
             String titleAlignment = (String)theme.getProperty("titleAlignment", Style.ALL);
             if ("center".equals(titleAlignment)) {
                 setTitleAlignment(Graphics.HCENTER);

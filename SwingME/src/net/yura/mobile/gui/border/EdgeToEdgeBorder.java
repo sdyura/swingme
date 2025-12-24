@@ -3,19 +3,38 @@ package net.yura.mobile.gui.border;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
 import net.yura.mobile.gui.components.Component;
+import net.yura.mobile.gui.plaf.Style;
 
 public class EdgeToEdgeBorder implements Border {
 
     private final Border border;
+    private Style style; // for dynamic borders that can change based on component state
 
     public EdgeToEdgeBorder(Border border) {
         this.border = border;
+        style = null;
     }
 
     public EdgeToEdgeBorder(int color) {
+        border = createFromColor(color);
+        style = null;
+    }
+
+    public EdgeToEdgeBorder(Style style) {
+        this.style = style;
+        border = null;
+    }
+
+    public void updateUI(Style style) {
+        if (border == null) { // only if this is a dynamic border
+            this.style = style;
+        }
+    }
+
+    private static Border createFromColor(int color) {
         MatteBorder tint = new MatteBorder(0, 0, 0, 0, color);
         tint.paintCenter = true;
-        border = tint;
+        return tint;
     }
 
     public void paintBorder(Component cmpnt, Graphics2D g, int w, int h) {
@@ -57,7 +76,7 @@ public class EdgeToEdgeBorder implements Border {
         }
 
         g.translate(startX, startY);
-        border.paintBorder(cmpnt, g, width - startX, height - startY);
+        getBorder(cmpnt.getCurrentState()).paintBorder(cmpnt, g, width - startX, height - startY);
         g.translate(-startX, -startY);
 
         // for debugging:
@@ -65,23 +84,38 @@ public class EdgeToEdgeBorder implements Border {
         //g.drawRect(startX, startY, width-1, height-1);
     }
 
+    private Border getBorder(int state) {
+        if (border != null) {
+            return border;
+        }
+        Border themeBorder = style.getBorder(state);
+        if (themeBorder != null) {
+            return themeBorder;
+        }
+        int themeBackground = style.getBackground(state);
+        if (themeBackground != Style.NO_COLOR) {
+            return createFromColor(themeBackground);
+        }
+        return Component.empty;
+    }
+
     public int getTop() {
-        return border.getTop();
+        return getBorder(Style.ALL).getTop();
     }
 
     public int getBottom() {
-        return border.getBottom();
+        return getBorder(Style.ALL).getBottom();
     }
 
     public int getRight() {
-        return border.getRight();
+        return getBorder(Style.ALL).getRight();
     }
 
     public int getLeft() {
-        return border.getLeft();
+        return getBorder(Style.ALL).getLeft();
     }
 
     public boolean isBorderOpaque() {
-        return border.isBorderOpaque();
+        return getBorder(Style.ALL).isBorderOpaque();
     }
 }

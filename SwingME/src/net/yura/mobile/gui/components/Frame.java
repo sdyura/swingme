@@ -18,7 +18,6 @@
 package net.yura.mobile.gui.components;
 
 import java.util.Vector;
-
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.mobile.gui.layout.BorderLayout;

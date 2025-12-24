@@ -14,7 +14,6 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with 'yura.net Swing ME'. If not, see <http://www.gnu.org/licenses/>.
  */
-
 package net.yura.mobile.gui.plaf;
 
 import javax.microedition.lcdui.Graphics;
@@ -105,6 +104,7 @@ public class MetalLookAndFeel extends LookAndFeel {
             buttonStyle.addBorder(new BevelBorder( 1, getSecondary1(), getWhite() ), Style.SELECTED);
             buttonStyle.addBorder(disabledButtonBorder, Style.DISABLED);
             setStyleFor("Button",buttonStyle);
+            setStyleFor("SmallButton",buttonStyle);
 
             Style menuItemStyle = new Style(defaultStyle);
             menuItemStyle.addProperty(spinnerRightIcon, "arrow", Style.ALL);
