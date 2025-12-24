@@ -36,6 +36,7 @@ import net.yura.mobile.gui.plaf.LookAndFeel;
 import net.yura.mobile.gui.plaf.MetalLookAndFeel;
 import net.yura.mobile.gui.plaf.SynthLookAndFeel;
 import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
+import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.test.MainPane.Section;
 
 public class MainTest extends Section {
@@ -105,11 +106,12 @@ public class MainTest extends Section {
         addMenuItem(mainMenu,"aetherGreen", "Nimbus Green Theme");
         addMenuItem(mainMenu,"aether2", "Nimbus Red Theme");
         addMenuItem(mainMenu,"aetherCharcoal", "Nimbus Charcoal Theme");
+        addMenuItem(mainMenu,"synthThemeSize", "Synth Size");
         addMenuItem(mainMenu,"synthTheme1", "Synth J2SE Demo");
+
         addMenuItem(mainMenu,"synthTheme3", "Synth Visto");
         addMenuItem(mainMenu,"synthTheme4", "Synth Telus");
         addMenuItem(mainMenu,"synthTheme5", "Synth LG");
-        addMenuItem(mainMenu,"synthThemeSize", "Synth Size");
     }
 
     // Override
@@ -661,11 +663,15 @@ public class MainTest extends Section {
 
         synth = new SynthLookAndFeel();
 
+        InputStream themeIn = getClass().getResourceAsStream(string);
         try {
-            synth.load(  getClass().getResourceAsStream(string) );
+            synth.load(themeIn);
         }
         catch (Exception ex) {
             ex.printStackTrace();
+        }
+        finally {
+            FileUtil.close(themeIn);
         }
 
         setupNewLookAndFeel( synth );
@@ -722,15 +728,18 @@ public class MainTest extends Section {
             }
         };
 
+        InputStream themeIn = getClass().getResourceAsStream(dir+size+file);
         try {
-            synth.load(  getClass().getResourceAsStream(dir+size+file) );
+            synth.load(themeIn);
         }
         catch (Exception ex) {
             ex.printStackTrace();
         }
+        finally {
+            FileUtil.close(themeIn);
+        }
 
         setupNewLookAndFeel( synth );
-
     }
 
     /**
