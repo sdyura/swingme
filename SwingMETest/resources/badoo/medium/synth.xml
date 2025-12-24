@@ -563,9 +563,9 @@
     <bind style="menuRenderer" key="MenuRenderer"/>
 
     <style id="menuItem">
-        <imageIcon id="arrow" path="/images/goto-arrow.png"/>
+        <imageIcon id="right_arrow" path="/images/goto-arrow.png"/>
         <state>
-               <property key="icon" value="arrow"/>
+               <property key="arrow" value="right_arrow"/>
         </state>
     </style>
     <bind style="menuItem" key="MenuItem"/>
