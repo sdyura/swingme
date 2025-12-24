@@ -31,6 +31,7 @@ import net.yura.mobile.gui.border.EmptyBorder;
 import net.yura.mobile.gui.border.MatteBorder;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.layout.XULLoader;
+import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.StringUtil;
 import net.yura.mobile.io.kxml2.KXmlParser;
@@ -489,14 +490,19 @@ public class SynthLookAndFeel extends LookAndFeel {
                     // to tell it that the resource is needed even if the other
                     // one is not available yet
                     InputStream in = getResourceAsStream(path);
-                    if (in!=null && !images.isEmpty()) {
-                        int[] colorsArray = new int[colors.size()];
-                        for (int c=0;c<colorsArray.length;c++) {
-                            colorsArray[c] = ((Integer)colors.elementAt(c)).intValue();
+                    try {
+                        if (in != null && !images.isEmpty()) {
+                            int[] colorsArray = new int[colors.size()];
+                            for (int c = 0; c < colorsArray.length; c++) {
+                                colorsArray[c] = ((Integer) colors.elementAt(c)).intValue();
+                            }
+                            Image[] imagesArray = new Image[images.size()];
+                            images.copyInto(imagesArray);
+                            font = Font.getFont(in, imagesArray, colorsArray);
                         }
-                        Image[] imagesArray = new Image[images.size()];
-                        images.copyInto(imagesArray);
-                        font = Font.getFont(in,imagesArray,colorsArray);
+                    }
+                    finally {
+                        FileUtil.close(in);
                     }
                 }
 
