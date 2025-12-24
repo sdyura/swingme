@@ -251,7 +251,7 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
 
         Style titleBarStyle = new Style(defaultStyle);
 
-        titleBarStyle.addBorder(new EdgeToEdgeBorder(getBorder(ctx, 0, android.R.drawable.title_bar)),Style.ALL);
+        titleBarStyle.addBorder(getBorder(ctx, 0, android.R.drawable.title_bar),Style.ALL);
         setStyleFor("TitleBar", titleBarStyle);
 
         // This a non focusable component. Just set Style.ALL
