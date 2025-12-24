@@ -561,6 +561,7 @@ public class NimbusLookAndFeel extends SynthLookAndFeel {
         setUIDefault("ScrollPane.property[downArrow]", arrowDown);
         setUIDefault("ScrollPane.property[leftArrow]", arrowLeft);
         setUIDefault("ScrollPane.property[rightArrow]", arrowRight);
+        setUIDefault("MenuItem.property[arrow]", arrowRight);
 
         // SCROLL BARS
 
