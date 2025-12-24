@@ -38,6 +38,7 @@
       </state>
     </style>
     <bind style="button" key="Button"/>
+    <bind style="button" key="MenuRenderer"/>
     <bind style="button" key="CheckBox"/>
     <bind style="button" key="RadioButton"/>
     <bind style="button" key="TextField"/>
