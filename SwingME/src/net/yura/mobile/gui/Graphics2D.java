@@ -183,16 +183,15 @@ public class Graphics2D {
                       Logger.info("########################################################### " + img);
                         g.setColor( new Random().nextInt() );
                         for (int pos_x=start_x;pos_x<end_x;pos_x=pos_x+src_w) {
-                            g.drawLine(pos_x, start_y, pos_x, end_y);
+                            drawLine(pos_x, start_y, pos_x, end_y);
                         }
                         for (int pos_y=start_y;pos_y<end_y;pos_y=pos_y+src_h) {
-                            g.drawLine(start_x, pos_y, end_x, pos_y);
+                            drawLine(start_x, pos_y, end_x, pos_y);
                         }
                     }
                 }
             }
             //#enddebug
-
         }
 
         static int maxView = -1;
