@@ -8,7 +8,9 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
-archivesBaseName = 'SwingMETest'
+// can not do this as this is already name of root project
+// and then one jar with override the other one, so we will lose one
+//archivesBaseName = 'SwingMETest'
 
 application {
     mainClassName = 'org.me4se.MIDletRunner'
