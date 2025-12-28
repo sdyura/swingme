@@ -889,9 +889,14 @@ public class ApplicationManager {
 
     try {
       if (jadFile.getMIDletCount() == 1 || midletNr > 0) {
-        activeClass = Class.forName(jadFile.getMIDlet(Math.max(midletNr, 1))
-            .getClassName());
+        JadFile.MIDletData midletData = jadFile.getMIDlet(Math.max(midletNr, 1));
+
+        activeClass = Class.forName(midletData.getClassName());
         active = ((MIDlet) activeClass.newInstance());
+        
+        if (frame != null && midletData.getName() != null) {
+            frame.setTitle(midletData.getName());
+        }
       } else
         active = new MIDletChooser();
 
