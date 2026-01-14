@@ -501,7 +501,11 @@ public class AndroidLookAndFeel extends SynthLookAndFeel {
         // HACK gives at least some space so can be themed in synth
         Style spinner = new Style(defaultStyle);
         Rect spinnerBorder = getAdjustedDensityRect(ctx,25,5,25,5);
-        spinner.addBorder( new EmptyBorder(spinnerBorder.top, spinnerBorder.left, spinnerBorder.bottom, spinnerBorder.right) , Style.ALL );
+        spinner.addBorder( new EmptyBorder(spinnerBorder.top, spinnerBorder.left, spinnerBorder.bottom, spinnerBorder.right), Style.ALL);
+        int fontHeight = defaultStyle.getFont(Style.ALL).getHeight();
+        // add some basic left right arrows
+        spinner.addProperty(new Icon("\u25c0\ufe0f", fontHeight, fontHeight), "iconLeft", Style.ALL);
+        spinner.addProperty(new Icon("\u25b6\ufe0f", fontHeight, fontHeight), "iconRight", Style.ALL);
         setStyleFor("Spinner",spinner);
 
 
