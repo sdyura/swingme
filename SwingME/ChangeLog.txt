@@ -3,6 +3,7 @@ SwingME
 1.8.1
 
 	EdgeToEdgeBorder border added that can wrap any border but draw it to the edge of the screen
+	XULLoader can load 'hint' property for textfields (TextComponent.setTitle)
 
 1.8.0 (2025-06-29) #### Released to maven central! ####
 

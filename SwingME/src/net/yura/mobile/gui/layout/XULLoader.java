@@ -923,6 +923,10 @@ public class XULLoader {
                     ((TextComponent)text).setMaxSize( Integer.parseInt(maxsize) );
                 }
             }
+            String hint = (String)properties.get("hint");
+            if (hint != null) {
+                ((TextComponent)text).setTitle(getPropertyText(hint, i18n));
+            }
 
             if (textLabel != null) {
                 String thetext = getPropertyText(textLabel,i18n);
@@ -945,7 +949,7 @@ public class XULLoader {
                     pane.setParagraphAttributes(0, pane.getText().length(), style);
                 }
             }
-            
+
             if (text instanceof TextPane) {
                 TextPane pane = ((TextPane)text);
                 pane.setActionListener(listener);
