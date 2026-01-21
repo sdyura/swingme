@@ -1,7 +1,7 @@
 buildscript {
     repositories {
+        mavenLocal()
         mavenCentral()
-        jcenter()
         google()
     }
     dependencies {
@@ -67,7 +67,7 @@ tasks.withType(Test).configureEach {
 }
 
 group = 'org.swingme'
-version = '1.0.0'
+version = '1.1.0'
 
 // Sources jar
 task sourcesJar(type: Jar) {
@@ -140,7 +140,7 @@ publishing {
                                 def swingmeNode = dependenciesNode.appendNode('dependency')
                                 swingmeNode.appendNode('groupId', 'org.swingme')
                                 swingmeNode.appendNode('artifactId', 'swingme')
-                                swingmeNode.appendNode('version', '1.8.0')
+                                swingmeNode.appendNode('version', '1.8.1')
                             }
                             else {
                                 def dependencyNode = dependenciesNode.appendNode('dependency')
@@ -173,6 +173,9 @@ publishing {
         }
     }
 }
+
+// IF SUDDENLY AND FOR NO REASON SINGING STOPS WORKING
+// RUN: './gradlew --stop'
 
 // ATTENTION!! you MUST set 'signing.gnupg.passphrase' in your 'gradle.properties' (NOT local.properties)
 // optionally you can also set 'signing.gnupg.keyName'
