@@ -59,7 +59,7 @@ dependencies {
 }
 
 group = 'org.swingme'
-version = '1.0.0'
+version = '1.1.0'
 
 task sourcesJar(type: Jar) {
     from sourceSets.main.allJava
@@ -116,7 +116,7 @@ publishing {
                     }.each() { node ->
                         node.groupId*.value = 'org.swingme'
                         node.artifactId*.value = 'swingme'
-                        node.version*.value = '1.8.0'
+                        node.version*.value = '1.8.1'
                     }
                 }
             }
