@@ -279,4 +279,10 @@
         </zip>
     </target>
 
+    <target name="install" depends="sign-and-checksums">
+        <copy todir="${user.home}/.m2/repository">
+            <fileset dir="${staging.dir}"/>
+        </copy>
+    </target>
+
 </project>
