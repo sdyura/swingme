@@ -5,7 +5,7 @@
 
   <groupId>org.swingme</groupId>
   <artifactId>me4se-midletrunner</artifactId>
-  <version>4.0.0</version>
+  <version>4.1.0</version>
   <packaging>jar</packaging>
 
   <name>yura.net SwingME ME4SE</name>

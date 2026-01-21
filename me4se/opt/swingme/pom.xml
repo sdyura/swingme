@@ -7,7 +7,7 @@
 
     <groupId>org.swingme</groupId>
     <artifactId>swingme-binding-desktop</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <packaging>pom</packaging>
 
   <name>yura.net SwingME Desktop binding</name>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>org.swingme</groupId>
             <artifactId>me4se-midletrunner</artifactId>
-            <version>4.0.0</version>
+            <version>4.1.0</version>
         </dependency>
         <dependency>
             <groupId>org.swingme</groupId>

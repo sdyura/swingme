@@ -344,5 +344,17 @@
         </zip>
     </target>
 
+
+
+
+    <target name="install" depends="zip-release">
+        <copy todir="${user.home}/.m2/repository">
+            <fileset dir="${build.dir}/staging/midletrunner"/>
+            <fileset dir="${build.dir}/staging/m3gbasic"/>
+            <fileset dir="${build.dir}/staging/opt"/>
+            <fileset dir="${build.dir}/staging/desktop"/>
+        </copy>
+    </target>
+
 </project>
 
