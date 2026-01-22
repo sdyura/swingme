@@ -149,7 +149,10 @@ public class Font {
       buf.append(".large");
       break;
     default:
-      throw new IllegalArgumentException();
+      if (size >= 0) {
+          throw new IllegalArgumentException("unexpected size: " + size);
+      }
+      buf.append(".size").append(-size);
     }
 
     info = FontInfo.getFontInfo(buf.toString());

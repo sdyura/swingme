@@ -203,37 +203,34 @@ public class FontInfo {
 
 		int height;
 
-		if ("ME4SE-iPhoneEmulator".equals(ApplicationManager.getProperty("microedition.platform"))) {
-	    if (font != null) {
-	      height = font.height;
-	    }
-	    else {
-	      if (type.indexOf(".small") != -1) {
-	        height = 20;
-	      }
-	      else if (type.indexOf(".large") != -1) {
-	        height = 28;
-	      }
-	      else {
-	        height = 24;
-	      }
-	    }
+                int sizeIndex = type.indexOf(".size");
+                if (font != null) {
+                      height = font.height;
+                }
+                else if (sizeIndex != -1) {
+                    height = Integer.parseInt(type.replaceAll(".*\\.size(\\d+).*", "$1"));
+                }
+                else if ("ME4SE-iPhoneEmulator".equals(ApplicationManager.getProperty("microedition.platform"))) {
+                    if (type.indexOf(".small") != -1) {
+                      height = 20;
+                    }
+                    else if (type.indexOf(".large") != -1) {
+                      height = 28;
+                    }
+                    else {
+                      height = 24;
+                    }
 		}
 		else {
-	    if (font != null) {
-	      height = font.height;
-	    }
-	    else {
-	      if (type.indexOf(".small") != -1) {
-	        height = 14;
-	      }
-	      else if (type.indexOf(".large") != -1) {
-	        height = 18;
-	      }
-	      else {
-	        height = 16;
-	      }
-	    }
+                    if (type.indexOf(".small") != -1) {
+                      height = 14;
+                    }
+                    else if (type.indexOf(".large") != -1) {
+                      height = 18;
+                    }
+                    else {
+                      height = 16;
+                    }
 		}
 		return new AwtFont(height, bold, italic,underlined);
 	}
