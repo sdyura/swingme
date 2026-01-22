@@ -995,7 +995,7 @@ public class XULLoader {
         }
 
         // negative font sizes are only supported on android and ios
-        if (size < 0 && Application.getPlatform() != Application.PLATFORM_IOS && Application.getPlatform() != Application.PLATFORM_ANDROID) {
+        if (size < 0 && Application.getPlatform() != Application.PLATFORM_IOS && Application.getPlatform() != Application.PLATFORM_ANDROID && Application.getPlatform() != Application.PLATFORM_ME4SE) {
             Logger.warn("This platform does not support integer font sizes: " + -size);
             size = 0;
         }
