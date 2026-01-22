@@ -324,8 +324,7 @@ public class SynthLookAndFeel extends LookAndFeel {
                         }
                     }
                     else if ("font".equals(name)) {
-
-                           loadFont(parser,fonts);
+                        newStyle.addFont(loadFont(parser,fonts), Style.ALL);
                     }
                     else {
 
