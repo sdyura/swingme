@@ -136,11 +136,7 @@ public class RemoteTest extends Thread {
 
         Window window = DesktopPane.getDesktopPane().getSelectedFrame();
 
-        boolean result = clickText(text,window.getCommands()); // check soft-keys first
-        if (!result) {
-            result = clickText(text,window.getComponents()); // now check all other components
-        }
-        return result;
+        return clickText(window, text);
     }
 
     protected boolean onClickFocusable(int n1, int n2) {
@@ -213,45 +209,56 @@ public class RemoteTest extends Thread {
 
     }
 
-    static boolean clickText(String text,Vector components) {
+    public static boolean clickText(Component comp, String text) {
 
-        for (int c=0;c<components.size();c++) {
-            Component comp = (Component)components.elementAt(c);
-
-            if (comp instanceof Button && ((Button)comp).getText().equalsIgnoreCase(text)) {
-                comp.requestFocusInWindow();
-                ((Button)comp).fireActionPerformed();
+        if (comp instanceof Window) {
+            Window window = (Window) comp;
+            if (clickText(text, window.getCommands())) { // check soft-keys first
                 return true;
             }
-            else if (comp instanceof Panel) {
-                if (clickText (text,((Panel)comp).getComponents())) {
-                    return true;
-                }
+            // else use panel logic to check children
+        }
+
+        if (comp instanceof Panel) {
+            return clickText(text, ((Panel) comp).getComponents());
+        }
+        if (comp instanceof MenuBar) {
+            return clickText(text, ((MenuBar) comp).getItems());
+        }
+        if (comp instanceof TextPane) {
+            return ((TextPane) comp).pressLink(text);
+        }
+
+        if (comp instanceof Button) {
+            if (((Button) comp).getText().equalsIgnoreCase(text)) {
+                comp.requestFocusInWindow();
+                ((Button) comp).fireActionPerformed();
+                return true;
             }
-            else if (comp instanceof MenuBar) {
-                if (clickText (text,((MenuBar)comp).getItems())) {
-                    return true;
-                }
-            }
-            else if (comp instanceof List) {
-                List list = (List) comp;
-                int size = list.getSize();
-                for (int i = 0; i < size; i++) {
-                    Object o = list.getElementAt(i);
-                    if (text.equalsIgnoreCase(String.valueOf(o))) {
-                        list.setSelectedIndex(i);
-                        list.fireActionPerformed();
-                        return true;
-                    }
-                }
-            }
-            else if (comp instanceof TextPane) {
-                if (((TextPane) comp).pressLink(text)) {
+        }
+        else if (comp instanceof List) {
+            List list = (List) comp;
+            int size = list.getSize();
+            for (int i = 0; i < size; i++) {
+                Object o = list.getElementAt(i);
+                if (text.equalsIgnoreCase(String.valueOf(o))) {
+                    list.setSelectedIndex(i);
+                    list.fireActionPerformed();
                     return true;
                 }
             }
         }
 
+        return false;
+    }
+
+    static boolean clickText(String text, Vector components) {
+        for (int c = 0; c < components.size(); c++) {
+            Component comp = (Component)components.elementAt(c);
+            if (clickText(comp, text)) {
+                return true;
+            }
+        }
         return false;
     }
 
