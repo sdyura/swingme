@@ -1,7 +1,10 @@
 package net.yura.android;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
@@ -127,6 +130,8 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             getWindow().setNavigationBarColor(Color.BLACK);
         }
+
+        handleIntent(getIntent());
     }
 
     public void startMIDlet() {
@@ -141,6 +146,45 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         catch (Exception ex) {
             throw new RuntimeException("unable to start MIDlet", ex);
         }
+    }
+
+    private void handleIntent(Intent intent) {
+        String packageName = AndroidMeApp.getContext().getPackageName();
+        Bundle extras = intent.getExtras();
+        MIDlet app = AndroidMeApp.getMIDlet();
+
+        if (extras != null && app != null) {
+
+            Set<String> keys = extras.keySet();
+            Map<String, Object> params = new HashMap();
+
+            String extraKeyStart = packageName + ".";
+            for (String key : keys) {
+                if (key.startsWith(extraKeyStart)) {
+                    Object value = extras.get(key);
+                    params.put(key.substring(extraKeyStart.length()), value);
+                }
+            }
+
+            if (!params.isEmpty()) {
+                // use cross-platform method for opening a notification
+                app.openNotification(params);
+
+                // as we have handled this open game request, clear it
+                for (String key : params.keySet()) {
+                    intent.removeExtra(extraKeyStart + key);
+                }
+            }
+        }
+    }
+
+    /**
+     * This is called if we are already open, but user has clicked on a game notification
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
     }
 
     private boolean foreground;

@@ -56,6 +56,7 @@ android {
 
 dependencies {
     api project(":SwingME")
+    implementation 'com.google.firebase:firebase-messaging:21.0.1'
 
     // 5.11.4 is the last version that works with gradle 4
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.11.4'

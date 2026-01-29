@@ -11,6 +11,8 @@ import net.yura.android.AndroidMeActivity;
 import net.yura.android.AndroidMeApp;
 import net.yura.android.LoadingDialog;
 import net.yura.android.WebViewActivity;
+import net.yura.android.push.FCMServerUtilities;
+import net.yura.android.push.PushRegistrar;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Url;
 import android.Manifest;
@@ -73,6 +75,13 @@ public abstract class MIDlet {
     public void onResult(int requestCode, int resultCode, Object result) {
 
     }
+
+    /**
+     * not part of J2ME, there is no J2ME way of doing this
+     * This is a callback from calling MIDlet.platformRequest("notify://getToken")
+     */
+    public void pushNotificationsToken(String system, String token) { }
+    public void openNotification(Map params) { }
 
     /**
      * kind of almost the same as pauseApp but is NOT called when the user quits the app themselves
@@ -178,6 +187,13 @@ public abstract class MIDlet {
             }
             else if (url.equals(PROTOCOL_NOTIFY + "//requestAuthorization")) {
                 createNotificationChannelAndRequestPermissions();
+            }
+            else if (url.startsWith(PROTOCOL_NOTIFY + "//getToken")) {
+                FCMServerUtilities.setup();
+            }
+            else if (url.startsWith(PROTOCOL_NOTIFY + "//setRegisteredOnServer/")) {
+                String token = url.substring((PROTOCOL_NOTIFY + "//setRegisteredOnServer/").length());
+                PushRegistrar.setRegisteredOnServer(("".equals(token) || "null".equals(token)) ? null : token);
             }
             else if (url.startsWith(PROTOCOL_NOTIFY)) {
                 // there is a bug on android older versions so we use our Url to decode.
