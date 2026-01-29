@@ -71,6 +71,7 @@ public class FCMIntentService extends FirebaseMessagingService {
     public static String getAppName(Context context) {
         PackageManager pm = context.getPackageManager();
         ApplicationInfo ai = context.getApplicationInfo();
+        // ai.loadLabel(pm).toString();
         return pm.getApplicationLabel(ai).toString();
     }
 
