@@ -81,7 +81,7 @@ public abstract class MIDlet {
      * not part of J2ME, there is no J2ME way of doing this
      * This is a callback from calling MIDlet.platformRequest("notify://getToken")
      */
-    public void pushNotificationsToken(String token) { }
+    public void pushNotificationsToken(String system, String token) { }
     public void openNotification(Map params) { }
 
     public final void notifyDestroyed() {

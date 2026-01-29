@@ -356,7 +356,12 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             // says that the token should be lower case
             String tokenString = IntegralToString.bytesToHexString(bytes, false);
 
-            MIDlet.DEFAULT_MIDLET.pushNotificationsToken(tokenString);
+            String system = "APN";
+            if ("development".equals(apsEnvironment)) {
+                system = "APN_DEV";
+            }
+
+            MIDlet.DEFAULT_MIDLET.pushNotificationsToken(system, tokenString);
         }
         catch (Throwable ex) {
             Logger.warn("error in pushNotificationsToken", ex);
