@@ -198,14 +198,19 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
     	AndroidMeApp.getIntance().invokeLater(new Runnable() {
     	    @Override
     	    public void run() {
-                if (wl != null) {
-                    if (foreground) wl.release();
-                    wl = null;
+                try {
+                    if (wl != null) {
+                        if (foreground) wl.release();
+                        wl = null;
+                    }
+                    if (wakelock) {
+                        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                        wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK, "DoNotDimScreen");
+                        if (foreground) wl.acquire();
+                    }
                 }
-                if (wakelock) {
-                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                    wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK, "DoNotDimScreen");
-                    if (foreground) wl.acquire();
+                catch (Exception e) {
+                    Logger.warn("error with setWakeLock", e);
                 }
     	    }
 	});
