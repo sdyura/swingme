@@ -306,6 +306,26 @@ public class AndroidMeApp extends Application {
         // some old devices all reported the same android id
         System.setProperty("androidId", String.valueOf(Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.ANDROID_ID)));
 
+        try {
+            com.google.firebase.installations.FirebaseInstallations.getInstance().getId()
+                    .addOnCompleteListener(new com.google.android.gms.tasks.OnCompleteListener<String>() {
+                        @Override
+                        public void onComplete(com.google.android.gms.tasks.Task<String> task) {
+                            if (task.isSuccessful()) {
+                                String fid = task.getResult();
+                                System.out.println("Firebase Installation ID: " + fid);
+                                System.setProperty("firebaseId", fid);
+                            } else {
+                                System.out.println("Failed to get FID: " + task.getException());
+                            }
+                        }
+                    });
+        }
+        catch (Throwable th) {
+            // just in case this is not installed on a google play services device
+            th.printStackTrace();
+        }
+
         setFileSystemProperties();
 
         // BlueTooth
