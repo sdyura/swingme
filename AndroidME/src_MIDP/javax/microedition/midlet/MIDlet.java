@@ -458,12 +458,9 @@ public abstract class MIDlet {
                 AndroidMeActivity.DEFAULT_ACTIVITY==null ||
                 !((AndroidMeActivity)AndroidMeActivity.DEFAULT_ACTIVITY).isForeground() ) {
 
-            if (icon == null) {
-                throw new IllegalArgumentException("icon is null");
-            }
-
             Context ctx = AndroidMeApp.getContext();
-            int iconId = ctx.getResources().getIdentifier(icon, "drawable", ctx.getPackageName());
+            // 0 is not a valid resource ID, getIdentifier will return 0 if it can not find the icon
+            int iconId = icon == null ? 0 : ctx.getResources().getIdentifier(icon, "drawable", ctx.getPackageName());
 
             int number = -1;
             try {
@@ -484,6 +481,13 @@ public abstract class MIDlet {
                 " extras = " + extras);
 
         Context context = AndroidMeApp.getContext();
+
+        // 0 is not a valid resource ID, android REQUIRES an icon for Notifications, 0 is NOT valid
+        if (icon == 0) {
+            Logger.info("WARNING! NO valid icon provided, defaulting to app icon for Notification!");
+            // if no icon is provided, then we default to the app icon
+            icon = context.getApplicationInfo().icon;
+        }
 
         Intent notifyIntent = new Intent(context, AndroidMeApp.getMainActivityClass());
         // set intent so it does not start a new activity

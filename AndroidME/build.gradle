@@ -207,6 +207,9 @@ afterEvaluate {
     tasks.getByName('publishReleasePublicationToMyrepoRepository') {
         dependsOn 'assembleRelease'
     }
+    tasks.getByName('publishToMavenLocal') {
+        dependsOn 'assembleRelease'
+    }
     tasks.getByName('generateRepo') {
         dependsOn 'publishReleasePublicationToMyrepoRepository'
     }
