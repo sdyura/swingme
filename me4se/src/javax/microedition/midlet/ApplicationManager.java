@@ -631,6 +631,19 @@ public class ApplicationManager {
     }
 
     setSystemProperty("display.density",String.valueOf(getDisplayDensity()));
+    
+    try {
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        int minSize = Math.min(screenSize.width, screenSize.height);
+        String size =
+                (minSize < 320) ? "small" :     // android.content.res.Configuration.SCREENLAYOUT_SIZE_SMALL (really tiny devices)
+                (minSize < 480) ? "normal" :    // android.content.res.Configuration.SCREENLAYOUT_SIZE_NORMAL (most phones)
+                (minSize < 720) ? "large" :     // android.content.res.Configuration.SCREENLAYOUT_SIZE_LARGE (tiny fonts on big phones)
+                "xlarge";                       // android.content.res.Configuration.SCREENLAYOUT_SIZE_XLARGE (all ipads and desktops)
+        setSystemProperty("display.size", size);
+    }
+    catch(Exception ex) {}
+    
 
     wrapper = new ScmWrapper(this, new Float(getProperty("scale", String.valueOf( 1/getScale() )))
         .floatValue());
