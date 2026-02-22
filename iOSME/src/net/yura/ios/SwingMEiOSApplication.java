@@ -191,7 +191,29 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             System.setProperty("debug", "true");
         }
 
-        System.setProperty("display.scale", String.valueOf(iOSUtil.getMainUIScreen().scale()));
+        UIScreen screen = iOSUtil.getMainUIScreen();
+        System.setProperty("display.scale", String.valueOf(screen.scale()));
+
+        // on iPhone SE (1st gen): 320 x 548 (full 320 x 568)           320
+        // iPhone 16 Pro Max 440 x 956                                  440
+
+        // Android Pixel 7 Pro (sizes do not include status bar)
+        // 720 4.500 1440x2868 -> 320x637 -> normal                     320
+        // 356 2.225 1080x2179 -> 485x979 -> large                      485
+        // 476 2.975 1440x2905 -> 484x976 -> large                      484
+
+        // iPad mini 768 x 1024 or 744 x 1133                           744
+        // original ipad: 1024 x 768                                    768
+        // on macbook: java.awt.Dimension[width=1312,height=848]        848
+        int minSize = (int) Math.min(screen.bounds().size().width(), screen.bounds().size().height());
+        String size =
+                (minSize < 320) ? "small" :     // android.content.res.Configuration.SCREENLAYOUT_SIZE_SMALL (really tiny devices)
+                (minSize < 480) ? "normal" :    // android.content.res.Configuration.SCREENLAYOUT_SIZE_NORMAL (most phones)
+                (minSize < 720) ? "large" :     // android.content.res.Configuration.SCREENLAYOUT_SIZE_LARGE (tiny fonts on big phones)
+                "xlarge";                       // android.content.res.Configuration.SCREENLAYOUT_SIZE_XLARGE (all ipads and desktops)
+        System.setProperty("display.size", size);
+
+
 
         System.out.println("Running app from " + iOSUtil.MAIN_BUNDLE.resourcePath());
         System.out.println("App data folder " + System.getProperty("user.home"));
