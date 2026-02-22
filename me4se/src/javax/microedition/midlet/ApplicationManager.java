@@ -26,6 +26,7 @@ import java.awt.Image;
 import java.awt.Menu;
 import java.awt.MenuBar;
 import java.awt.MenuItem;
+import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -43,7 +44,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Locale;
@@ -633,8 +633,10 @@ public class ApplicationManager {
     setSystemProperty("display.density",String.valueOf(getDisplayDensity()));
     
     try {
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        int minSize = Math.min(screenSize.width, screenSize.height);
+        //Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+
+        int minSize = Math.min(usable.width, usable.height);
         String size =
                 (minSize < 320) ? "small" :     // android.content.res.Configuration.SCREENLAYOUT_SIZE_SMALL (really tiny devices)
                 (minSize < 480) ? "normal" :    // android.content.res.Configuration.SCREENLAYOUT_SIZE_NORMAL (most phones)
