@@ -185,9 +185,15 @@ public abstract class MIDlet {
                 boolean onlyBackground = onlyBackgroundString == null ? false : Boolean.parseBoolean(onlyBackgroundString);
                 int number = num == null ? 0 : Integer.parseInt(num);
 
-                if (!onlyBackground || UIApplication.sharedApplication().applicationState() != UIApplicationState.Active) {
-                    iOSNotifications.showNotification(title, message, number, options);
-                }
+                // applicationState() must be called from UI thread
+                iOSUtil.callOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!onlyBackground || UIApplication.sharedApplication().applicationState() != UIApplicationState.Active) {
+                            iOSNotifications.showNotification(title, message, number, options);
+                        }
+                    }
+                });
             }
             else if (url.equals(PROTOCOL_CLIPBOARD + "//get")) {
                 UIPasteboard clipboard = UIPasteboard.generalPasteboard();

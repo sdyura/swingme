@@ -113,8 +113,8 @@ public class Image {
             }
         }
 */
-
-        double deviceScale = iOSUtil.getMainUIScreen().scale();
+        //double deviceScale = iOSUtil.getMainUIScreen().scale(); // this requires UI thread
+        double deviceScale = UIGraphicsImageRendererFormat.preferredFormat().scale();
         String extension = ninePatch ? ".9.png" : resource.substring(resource.lastIndexOf('.'));
         if (deviceScale != 1.0) {
             if (deviceScale >= 3.0) {
@@ -225,6 +225,10 @@ public class Image {
             CoreGraphics.CGContextClipToRect(context, oldClip);
     }
 
+    /**
+     * WARNING! the caller is responsible for closing the stream!
+     * After this method completes (whether by returning or by throwing an exception) the stream is left open and its current position is undefined.
+     */
     public static Image createImage(InputStream stream) throws IOException {
         int available = stream.available();
         int size = Math.max(available, 8 * 1024);

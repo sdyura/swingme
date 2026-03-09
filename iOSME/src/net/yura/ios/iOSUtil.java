@@ -291,6 +291,9 @@ public class iOSUtil {
         };
     }
 
+    /**
+     * WARNING! connectedScenes() must be called from UI Thread
+     */
     public static UIScreen getMainUIScreen() {
         if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(13, 0, 0))) {
             NSSet<? extends UIScene> connectedScenes = UIApplication.sharedApplication().connectedScenes();
@@ -309,6 +312,9 @@ public class iOSUtil {
         return UIScreen.mainScreen();
     }
 
+    /**
+     * WARNING! connectedScenes() must be called from UI Thread
+     */
     public static UIWindow getKeyUIWindow() {
         if (NSProcessInfo.processInfo().isOperatingSystemAtLeastVersion(new NSOperatingSystemVersion(15, 0, 0))) {
             NSSet<? extends UIScene> connectedScenes = UIApplication.sharedApplication().connectedScenes();
