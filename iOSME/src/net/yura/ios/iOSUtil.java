@@ -7,13 +7,14 @@ import org.moe.natj.general.ptr.BytePtr;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.VoidPtr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
-import java.io.IOException;
+import org.moe.natj.objc.ObjCRuntime;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import apple.corefoundation.opaque.CFStringRef;
 import apple.coregraphics.struct.CGDataProviderSequentialCallbacks;
 import apple.foundation.NSArray;
 import apple.foundation.NSBundle;
@@ -23,6 +24,7 @@ import apple.foundation.NSEnumerator;
 import apple.foundation.NSError;
 import apple.foundation.NSLocale;
 import apple.foundation.NSMutableDictionary;
+import apple.foundation.NSNumber;
 import apple.foundation.NSOperationQueue;
 import apple.foundation.NSProcessInfo;
 import apple.foundation.NSSet;
@@ -50,10 +52,20 @@ public class iOSUtil {
         //map.forEach(dict::put);
 
         for (Map.Entry<K, V> entry : map.entrySet()) {
-            dict.put(entry.getKey(), entry.getValue());
+            dict.put(fixForMapper(entry.getKey()), fixForMapper(entry.getValue()));
         }
 
         return dict;
+    }
+
+    private static Object fixForMapper(Object obj) {
+        if (obj instanceof CFStringRef) {
+            return ObjCRuntime.cast((CFStringRef) obj, NSString.class);
+        }
+        if (obj instanceof Boolean) {
+            return NSNumber.numberWithBool((Boolean) obj);
+        }
+        return obj;
     }
 
     public static byte[] toBytes(NSData data) {
