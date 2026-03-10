@@ -379,7 +379,9 @@ public class SwingMEiOSApplication extends NSObject implements UIApplicationDele
             String tokenString = IntegralToString.bytesToHexString(bytes, false);
 
             String system = "APN";
-            if ("development".equals(apsEnvironment)) {
+            if ("development".equals(apsEnvironment) ||
+                    // if no apsEnvironment AND we are on simulator. all simulators are in 'development' by default
+                    (apsEnvironment == null && NSProcessInfo.processInfo().environment().get("SIMULATOR_MODEL_IDENTIFIER") != null)) {
                 system = "APN_DEV";
             }
 
