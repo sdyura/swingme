@@ -4,72 +4,59 @@ import org.moe.natj.general.ptr.ConstVoidPtr;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
 import org.moe.natj.objc.ObjCRuntime;
+import java.util.HashMap;
 import java.util.Map;
 import apple.corefoundation.opaque.CFDataRef;
 import apple.corefoundation.opaque.CFDictionaryRef;
+import apple.corefoundation.opaque.CFStringRef;
 import apple.foundation.NSData;
-import apple.foundation.NSDictionary;
 import apple.foundation.NSString;
 import apple.foundation.enums.Enums;
 import apple.security.c.Security;
 
+/**
+ * <a href="https://developer.apple.com/documentation/security/sharing-access-to-keychain-items-among-a-collection-of-apps?language=objc">...</a>
+ */
 public class KeychainUtil {
 
     public static boolean delete(String group, String service, String key) {
-
-        // Build a query to identify the item to delete
-        NSDictionary<?,?> deleteQuery = iOSUtil.toNSDictionary(Map.of(
-                Security.kSecClass(),           Security.kSecClassGenericPassword(),
-                Security.kSecAttrAccessGroup(), group,
-                Security.kSecAttrService(),     service,
-                Security.kSecAttrAccount(),     key));
-
         // Delete the item
-        int deleteResult = Security.SecItemDelete(ObjCRuntime.cast(deleteQuery, CFDictionaryRef.class));
-        System.out.println("del done " + Integer.toHexString(deleteResult) + " success: " + (deleteResult == apple.security.enums.Enums.errSecSuccess));
-
+        Map<CFStringRef, Object> deleteQuery = createQuery(group, service, key);
+        int deleteResult = Security.SecItemDelete(ObjCRuntime.cast(iOSUtil.toNSDictionary(deleteQuery), CFDictionaryRef.class));
         return deleteResult == apple.security.enums.Enums.errSecSuccess;
     }
 
     public static boolean save(String group, String service, String key, String value) {
-
         // save
-        NSDictionary<?,?> saveQuery = NSDictionary.alloc().initWithObjectsAndKeys(
-                ObjCRuntime.cast(Security.kSecClassGenericPassword(), NSString.class), Security.kSecClass(),
-                NSString.stringWithString(group),                                               Security.kSecAttrAccessGroup(),
-                NSString.stringWithString(service),                                             Security.kSecAttrService(),
-                NSString.stringWithString(key),                                                 Security.kSecAttrAccount(),
-                NSString.stringWithString(value).dataUsingEncoding(Enums.NSUTF8StringEncoding), Security.kSecValueData(),
-                null);
-
-        int saveResult = Security.SecItemAdd(ObjCRuntime.cast(saveQuery, CFDictionaryRef.class), null);
-        System.out.println("saving done " + Integer.toHexString(saveResult) + " success: " + (saveResult == apple.security.enums.Enums.errSecSuccess));
-
+        Map<CFStringRef, Object> saveQuery = createQuery(group, service, key);
+        saveQuery.put(Security.kSecValueData(), NSString.stringWithString(value).dataUsingEncoding(Enums.NSUTF8StringEncoding));
+        int saveResult = Security.SecItemAdd(ObjCRuntime.cast(iOSUtil.toNSDictionary(saveQuery), CFDictionaryRef.class), null);
         return saveResult == apple.security.enums.Enums.errSecSuccess;
     }
 
     public static String load(String group, String service, String key) {
-
         // read
-        NSDictionary<?,?> readQuery = iOSUtil.toNSDictionary(Map.of(
-                Security.kSecClass(),           Security.kSecClassGenericPassword(),
-                Security.kSecAttrAccessGroup(), group,
-                Security.kSecAttrService(),     service,
-                Security.kSecAttrAccount(),     key,
-                Security.kSecReturnData(),      true));
-
+        Map<CFStringRef, Object> readQuery = createQuery(group, service, key);
+        readQuery.put(Security.kSecReturnData(), true);
         Ptr<CFDataRef> result = PtrFactory.newOpaquePtrReference(CFDataRef.class);
-        int readResult = Security.SecItemCopyMatching(ObjCRuntime.cast(readQuery, CFDictionaryRef.class), (Ptr<ConstVoidPtr>) (Object) result);
-
+        int readResult = Security.SecItemCopyMatching(ObjCRuntime.cast(iOSUtil.toNSDictionary(readQuery), CFDictionaryRef.class), (Ptr<ConstVoidPtr>) (Object) result);
         if (readResult == apple.security.enums.Enums.errSecSuccess) {
             NSData data = ObjCRuntime.cast(result.get(), NSData.class);
             NSString secret = NSString.alloc().initWithDataEncoding(data, Enums.NSUTF8StringEncoding);
-            System.out.println("Secret: " + secret);
             return secret.toString();
         }
         else {
-            System.out.println("Secret not found " + Integer.toHexString(readResult));
             return null;
         }
+    }
+
+    private static Map<CFStringRef, Object> createQuery(String group, String service, String key) {
+        // Build a query to identify the item
+        Map<CFStringRef, Object> query = new HashMap<>();
+        query.put(Security.kSecClass(), Security.kSecClassGenericPassword());
+        if (group != null) query.put(Security.kSecAttrAccessGroup(), group);
+        if (service != null) query.put(Security.kSecAttrService(), service);
+        query.put(Security.kSecAttrAccount(), key);
+        return query;
     }
 }
