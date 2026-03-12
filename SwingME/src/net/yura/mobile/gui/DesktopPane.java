@@ -522,7 +522,11 @@ public class DesktopPane extends Canvas implements Runnable {
 
             if (background != Style.NO_COLOR) {
                 gtmp.setColor(background);
-                gtmp.fillRect(0, 0, getWidth(), getHeight());
+                int safeAreaRight = getIntProperty("safeArea.right", 0);
+                int safeAreaBottom = getIntProperty("safeArea.bottom", 0);
+                int safeAreaLeft = getIntProperty("safeArea.left", 0);
+                int safeAreaTop = getIntProperty("safeArea.top", 0);
+                gtmp.fillRect(-safeAreaLeft, -safeAreaTop, getWidth() + safeAreaLeft + safeAreaRight, getHeight() + safeAreaTop + safeAreaBottom);
             }
 
             if (splash != null) {
