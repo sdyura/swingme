@@ -22,6 +22,7 @@ import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Image;
 import javax.microedition.midlet.MIDlet;
 import javax.microedition.midlet.MIDletStateChangeException;
+import net.yura.mobile.io.FileUtil;
 import net.yura.mobile.logging.DesktopLogger;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.QueueProcessorThread;
@@ -314,8 +315,9 @@ public abstract class Application extends MIDlet {
      * @see java.lang.Class#getResourceAsStream(java.lang.String) Class.getResourceAsStream
      */
     public static Image createImage(String name) {
+        InputStream is = null;
         try {
-            InputStream is = getInstance().getResourceAsStreamImpl(name);
+            is = getInstance().getResourceAsStreamImpl(name);
             if (is != null) {
                 return Image.createImage(is);
             }
@@ -323,6 +325,9 @@ public abstract class Application extends MIDlet {
         catch (Throwable th) {
             //#debug warn
             Logger.warn("cant createImage " + name, th);
+        }
+        finally {
+            FileUtil.close(is);
         }
 
         try {

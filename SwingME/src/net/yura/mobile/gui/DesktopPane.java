@@ -18,12 +18,10 @@ package net.yura.mobile.gui;
 
 import java.util.Hashtable;
 import java.util.Vector;
-
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
-
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.cellrenderer.ListCellRenderer;
 import net.yura.mobile.gui.cellrenderer.MenuItemRenderer;
@@ -174,7 +172,7 @@ public class DesktopPane extends Canvas implements Runnable {
     private Component nextAnimatedComponent;
     private Image splash;
     private int background;
-    private Object fade; // can be color or icon
+    private Object fade; // can be border, color or icon
     private boolean paintdone;
     private boolean fullrepaint;
     private boolean killflag;
@@ -190,10 +188,10 @@ public class DesktopPane extends Canvas implements Runnable {
      * nothing should ever call serviceRepaints()
      * or repaint() in this class.
      * @param m The Midlet
-     * @param back the background color
-     * @param sph the splash screen image
+     * @param back the splash screen background color
+     * @param sph the splash screen image, can be null
      */
-    public DesktopPane(Application m, int back, Image sph) {
+    public DesktopPane(Application m, int back, String sph) {
 
         int platform = Application.getPlatform();
 
@@ -211,13 +209,12 @@ public class DesktopPane extends Canvas implements Runnable {
         USE_SOFT_KEY_CLEAR = platform == Application.PLATFORM_NOKIA_S40;
 
         desktop = this;
+        application = m;
 
         background = back;
-        splash = sph;
+        splash = sph == null ? null : Application.createImage(sph); // MUST be called AFTER 'static desktop' and 'application' is set
 
         setFullScreenMode(true);
-
-        application = m;
 
         keypad = new KeyEvent(this);
 
@@ -392,7 +389,7 @@ public class DesktopPane extends Canvas implements Runnable {
     public void setLookAndFeel(LookAndFeel a) {
 
         // TODO hack
-        // this is just in case it has become somthing else
+        // this is just in case it has become something else
         // as we need the desktop to == to this one
         // as its the static desktop where components will get there
         // new theme from
@@ -1429,14 +1426,17 @@ public class DesktopPane extends Canvas implements Runnable {
 
     /**
      * @see java.awt.event.MouseEvent#MOUSE_PRESSED
+     * @see com.nokia.mid.ui.multipointtouch.MultipointTouch#POINTER_PRESSED
      */
     public static final int PRESSED = 1;
     /**
      * @see java.awt.event.MouseEvent#MOUSE_DRAGGED
+     * @see com.nokia.mid.ui.multipointtouch.MultipointTouch#POINTER_DRAGGED
      */
     public static final int DRAGGED = 6;
     /**
      * @see java.awt.event.MouseEvent#MOUSE_RELEASED
+     * @see com.nokia.mid.ui.multipointtouch.MultipointTouch#POINTER_RELEASED
      */
     public static final int RELEASED = 2;
     /**
@@ -1469,6 +1469,10 @@ public class DesktopPane extends Canvas implements Runnable {
     public void pointerMoved(int x, int y) {
     }
 
+    /**
+     * different to standard j2me
+     * @see com.nokia.mid.ui.multipointtouch.MultipointTouch
+     */
     public void multitouchEvent(int[] type, int[] x, int[] y) {
 
         //System.out.println("SM multitouchEvent "+pointerComponent+" point1="+type[0]+" "+x[0]+" "+y[0]+" point2="+type[1]+" "+x[1]+" "+y[1]);
