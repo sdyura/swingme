@@ -21,8 +21,10 @@
 package javax.microedition.io;
 
 import java.io.*;
+import java.net.URL;
 import javax.microedition.midlet.ApplicationManager;
-import org.me4se.impl.*;
+import javax.microedition.midlet.MIDlet;
+import org.me4se.impl.ConnectionImpl;
 
 /**
  * @API MIDP-1.0
@@ -70,11 +72,9 @@ public class Connector {
 	public static Connection open(String url, int mode, boolean timeOuts)
 			throws IOException {
 
-            if (url.startsWith(PROTOCOL_ASSET)) {
-                String filePath = url.substring( PROTOCOL_ASSET.length() );
-                url = new File(".").getCanonicalFile().toURI() + filePath;
-            }
-
+                if (url.startsWith(PROTOCOL_ASSET)) {
+                    url = convertToExternalPath(url);
+                }
 
 //		System.out.println("open()...");
 		
@@ -103,6 +103,26 @@ public class Connector {
 			throw new IOException("Protocol not found: " + e,e);
 		}
 	}
+
+        public static String convertToExternalPath(String url) throws IOException {
+            String filePath = url.substring(PROTOCOL_ASSET.length());
+            // for applets we sould need to do something else, but no point supporting that any more
+            try {
+                // if we have an active app, use the location of the jar to load other files
+                MIDlet appClass = ApplicationManager.getInstance().active;
+                if (appClass != null) {
+                    URL jarUrl = appClass.getClass().getProtectionDomain().getCodeSource().getLocation();
+                    File jarFile = new File(jarUrl.toURI());
+                    if (jarFile.isFile()) {
+                        return jarFile.getParentFile().toURI() + filePath;
+                    }
+                }
+            }
+            catch(Exception ex) {}
+
+            // we use 'user.dir' as this allows the current dir to be updated by the app
+            return new File(System.getProperty("user.dir")).toURI() + filePath;
+        }
 
 	/**
 	 * @API MIDP-1.0

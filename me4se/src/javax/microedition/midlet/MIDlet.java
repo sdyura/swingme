@@ -313,8 +313,7 @@ public abstract class MIDlet {
 	else {
             try {
                 if (url.startsWith(Connector.PROTOCOL_ASSET)) {
-                    String filePath = url.substring( Connector.PROTOCOL_ASSET.length() );
-                    url = new File(".").getCanonicalFile().toURI() + filePath;
+                    url = Connector.convertToExternalPath(url);
                 }
 
                 if (ApplicationManager.getInstance().applet != null) {

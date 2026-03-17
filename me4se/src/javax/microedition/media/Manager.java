@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import javax.microedition.io.Connector;
 import javax.microedition.media.control.ToneControl;
-import javax.microedition.media.control.VolumeControl;
 import javax.microedition.media.protocol.DataSource;
 import javax.microedition.midlet.ApplicationManager;
 import javax.sound.midi.MidiSystem;
@@ -138,15 +137,13 @@ public final class Manager {
 	 * @ME4SE IMPLEMENTED 01/06/2006
 	 */
 	public static Player createPlayer(String locator) throws IOException, MediaException {
-		System.out.println("ME4SE: Manager.createPlayer(" + locator + ")");
-                
+	    System.out.println("ME4SE: Manager.createPlayer(" + locator + ")");
+
             if (locator.startsWith(Connector.PROTOCOL_ASSET)) {
-                String filePath = locator.substring( Connector.PROTOCOL_ASSET.length() );
-                // we use 'user.dir' as this allows the current dir to be updated by the app
-                locator = new File(System.getProperty("user.dir")).toURI() + filePath;
+                locator = Connector.convertToExternalPath(locator);
             }
-                
-        return createPlayer(new BasicMMDataSource(locator));
+
+            return createPlayer(new BasicMMDataSource(locator));
  	}
 
 	/**
