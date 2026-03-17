@@ -26,9 +26,3 @@ make TextField support right to left languages
 
 add Tree Component (and add thinlet loading support for it)
 add SplitPane component (and add thinlet loading support for it)
-
-
-ME4SE TODO:
-
-add key events for ctrl-C and ctrl-V and access to clipboard for text
-add Symbian service for acess to phone clipboard

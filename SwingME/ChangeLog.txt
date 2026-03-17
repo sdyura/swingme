@@ -1,7 +1,8 @@
 SwingME
 
-1.8.1
+1.9.0
 
+	DesktopPane constructor takes String for path to splash screen image instead of Image
 	EdgeToEdgeBorder border added that can wrap any border but draw it to the edge of the screen
 	XULLoader can load 'hint' property for textfields (TextComponent.setTitle)
 

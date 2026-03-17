@@ -48,6 +48,7 @@ public class MenuItemRenderer extends Component implements ListCellRenderer {
     public void paintComponent(Graphics2D g) {
         component.setSize( getWidth() , getHeight() );
         component.setForeground( getForeground() );
+        // we dont need to set background as we already painted it as part of MenuItemRenderer
         component.paintComponent(g);
     }
 
