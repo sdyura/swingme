@@ -611,14 +611,13 @@ public class Graphics {
 
             x_dest = normalizeX(x_dest, width, anchor);
             y_dest = normalizeY(y_dest, height, anchor);
-            
-            int cx = getClipX();
-            int cy = getClipY();
-            int cw = getClipWidth();
-            int ch = getClipHeight();
+
+            Shape clip = awtGraphics.getClip();
+
             clipRect(x_dest, y_dest, width, height);
             drawImage(src, x_dest - x_src, y_dest - y_src, 0);
-            setClip(cx, cy, cw, ch);
+
+            awtGraphics.setClip(clip);
         }
         else{
          //   System.out.println("falling back to image creation; transf: "+transform);
