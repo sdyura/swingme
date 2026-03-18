@@ -116,7 +116,7 @@ publishing {
                     }.each() { node ->
                         node.groupId*.value = 'org.swingme'
                         node.artifactId*.value = 'swingme'
-                        node.version*.value = '1.8.1'
+                        node.version*.value = '1.9.0'
                     }
                 }
             }

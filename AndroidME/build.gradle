@@ -141,7 +141,7 @@ publishing {
                                 def swingmeNode = dependenciesNode.appendNode('dependency')
                                 swingmeNode.appendNode('groupId', 'org.swingme')
                                 swingmeNode.appendNode('artifactId', 'swingme')
-                                swingmeNode.appendNode('version', '1.8.1')
+                                swingmeNode.appendNode('version', '1.9.0')
                             }
                             else {
                                 def dependencyNode = dependenciesNode.appendNode('dependency')
