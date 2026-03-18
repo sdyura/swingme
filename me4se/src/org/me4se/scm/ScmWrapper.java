@@ -27,6 +27,10 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
 
   int pressedY = -1;
 
+  /**
+   * WARNING! this is NOT the same scale as {@link ApplicationManager#getScale()}
+   * on retina macos this is 0.5
+   */
   public float scale = 1;
 
   /** Currently pressed key, used for keyRepeated events */
@@ -44,8 +48,10 @@ public class ScmWrapper extends Canvas implements MouseMotionListener,
       Log.log(Log.DRAW_EVENTS, "sending repaint request to AWT: " + x + "," + y
           + "," + w + "," + h);
 
-      int x1 = (int) (x * scale);
-      int y1 = (int) (y * scale);
+      // YURA -0.5 as sometimes lines are drawn a bit offset on macos retina
+      // and in those situations we do not want trailing artifacts when dragging windows
+      int x1 = (int) ((x-0.5) * scale);
+      int y1 = (int) ((y-0.5) * scale);
       int x2 = (int) Math.ceil((x+w) * scale);
       int y2 = (int) Math.ceil((y+h) * scale);
 

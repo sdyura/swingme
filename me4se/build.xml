@@ -336,7 +336,7 @@
             <param name="pom.file" value="opt/swingme/pom.xml"/>
         </antcall>
 
-        <zip destfile="${dist.dir}/me4se-full-4.0.0-release.zip">
+        <zip destfile="${dist.dir}/me4se-full-4.1.0-release.zip">
             <zipfileset dir="${build.dir}/staging/midletrunner"/>
             <zipfileset dir="${build.dir}/staging/m3gbasic"/>
             <zipfileset dir="${build.dir}/staging/opt"/>
