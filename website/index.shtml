@@ -48,27 +48,27 @@
   </tr>
   <tr>
     <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
-        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme/1.8.0">Swing ME</a></b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme/latest">Swing ME</a></b><br>
       Java GUI widget toolkit
     </td>
   </tr>
   <tr>
     <td bgcolor="pink" colspan="3" style="border: 1px solid black; text-align: center;">
-        <b><a href="https://mvnrepository.com/artifact/net.yura/io-util/1.0">Util ME</a></b><br>
+        <b><a href="https://mvnrepository.com/artifact/net.yura/io-util/latest">Util ME</a></b><br>
       Serialization & Marshalling
     </td>
   </tr>
   <tr>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-desktop/4.0.0">ME4SE</a></b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-desktop/latest">ME4SE</a></b><br>
       Run Swing ME on J2SE
     </td>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-ios/1.0.0">iOS ME</a></b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-ios/latest">iOS ME</a></b><br>
       Mapping iOS to Swing ME
     </td>
     <td bgcolor="lightgreen" style="border: 1px solid black; text-align: center;">
-        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-android/1.0.0">Android ME</a></b><br>
+        <b><a href="https://mvnrepository.com/artifact/org.swingme/swingme-binding-android/latest">Android ME</a></b><br>
       Mapping android to Swing ME
     </td>
   </tr>
@@ -288,7 +288,7 @@ The project has a <a href="http://www.netbeans.org/">NetBeans</a> build file
 </p>
 
 <p>
-Copyright &copy; 2008-2025 <a href="http://yura.net/">yura.net</a>
+Copyright &copy; 2008-2026 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
@@ -299,7 +299,7 @@ Copyright &copy; 2008-2025 <a href="http://yura.net/">yura.net</a>
 </p>
 
 <p>
-This website was last updated 24-Nov-2025
+This website was last updated 26-Mar-2025
 </p>
 
 </body>
