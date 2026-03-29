@@ -1,7 +1,7 @@
 buildscript {
     repositories {
-        jcenter()
-        mavenLocal()
+        mavenCentral()
+        maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
     }
     dependencies {
         // Multi-OS Engine plugin
@@ -37,7 +37,7 @@ moe {
 
 dependencies {
     implementation rootProject
-    implementation 'org.swingme:swingme-binding-ios:1.0.0'
+    implementation 'org.swingme:swingme-binding-ios:1.1.0'
 }
 
 task extractFileFromJar(type: Copy) {
@@ -51,17 +51,8 @@ task extractFileFromJar(type: Copy) {
     into projectDir
 }
 
-moeMainReleaseProGuard {
-    dependsOn(extractFileFromJar)
-    appendCfgFile "proguard.append.cfg"
-}
-moeMainDebugProGuard {
-    dependsOn(extractFileFromJar)
-    appendCfgFile "proguard.append.cfg"
-}
-moeTestDebugProGuard {
-    dependsOn(extractFileFromJar)
-    appendCfgFile "proguard.append.cfg"
+tasks.withType(org.moe.gradle.tasks.ProGuard.class).configureEach {
+    it.dependsOn(extractFileFromJar)
 }
 
 // copy the 'iosmeimg' folder into the main app resource bundle

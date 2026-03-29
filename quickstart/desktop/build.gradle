@@ -29,5 +29,5 @@ run {
 
 dependencies {
     implementation rootProject
-    implementation 'org.swingme:swingme-binding-desktop:4.0.0'
+    implementation 'org.swingme:swingme-binding-desktop:4.1.0'
 }
