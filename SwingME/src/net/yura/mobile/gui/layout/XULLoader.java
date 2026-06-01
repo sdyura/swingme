@@ -207,9 +207,9 @@ public class XULLoader {
             if (comp instanceof TextComponent) {
                 data.put(name, ((TextComponent)comp).getText() );
             }
-            else if (comp instanceof ComboBox) {
-                Object object= ((ComboBox)comp).getSelectedItem();
-                String value = null;
+            else if (comp instanceof ComboBox || comp instanceof List || comp instanceof Spinner) {
+                Object object = comp.getValue();
+                String value;
                 if (object instanceof String) {
                     value = (String) object;
                 }
@@ -223,6 +223,9 @@ public class XULLoader {
             }
             else if (comp instanceof Button) {
                 data.put(name, String.valueOf( ((Button)comp).isSelected() ) );
+            }
+            else if (comp instanceof Slider) {
+                data.put(name, comp.getValue());
             }
         }
 

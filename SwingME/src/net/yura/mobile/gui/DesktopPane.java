@@ -646,7 +646,7 @@ public class DesktopPane extends Canvas implements Runnable {
 
                 // if while we did the focusGained new components need to be repainted
                 // we want to repaint them in the same repaint cycle as the components themselves
-                // so we move all the current comonents to the next cycle and then return
+                // so we move all the current components to the next cycle and then return
                 if (!repaintComponent.isEmpty() || fullrepaint) {
                     if (fullPaint) { // we are going to do a full repaint anyway, so just clear everything
                         repaintComponent.removeAllElements();
@@ -1760,7 +1760,7 @@ public class DesktopPane extends Canvas implements Runnable {
                     // push the window onto the screen in case it has gone of the screen
                     window.makeVisible();
 
-                    // if our window is set to snap to some sides of the scrren, lets make sure it does
+                    // if our window is set to snap to some sides of the screen, lets make sure it does
                     if (window.snap!=0) {
 
                         Menu.setupSize(window);

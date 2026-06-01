@@ -798,6 +798,10 @@ public class List extends Component implements ActionListener {
             return getElementAt(current);
     }
 
+    public Object getValue() {
+        return getSelectedValue();
+    }
+
     /**
      * @return the first selected index; returns -1 if there is no selected item
      * @see javax.swing.JList#getSelectedIndex() JList.getSelectedIndex
