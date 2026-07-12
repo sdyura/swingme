@@ -1,8 +1,11 @@
 buildscript {
     repositories {
-        mavenLocal()
         mavenCentral()
         google()
+        // mavenLocal MUST be last in this list or we will sometimes get:
+        // Execution failed for task ':android:lintVitalRelease'.
+        // > Configuration with name 'compileClasspath' not found.
+        mavenLocal()
     }
     dependencies {
         // 3.3.3 is the last version that will load in Android Studio 3.2.1

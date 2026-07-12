@@ -94,6 +94,10 @@ public class Image {
         return res;
     }
 
+    /**
+     * WARNING!!! Stream MUST be closed after calling this method
+     * After this method completes (whether by returning or by throwing an exception) the stream is left open and its current position is undefined.
+     */
     public static Image createImage(InputStream stream) throws IOException {
         Bitmap bitmap = null;
         if (stream instanceof ResourceInputStream) {

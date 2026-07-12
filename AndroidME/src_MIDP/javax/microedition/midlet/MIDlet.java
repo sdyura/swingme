@@ -404,6 +404,10 @@ public abstract class MIDlet {
         return this.applicationProperties.getProperty(key);
     }
 
+    /**
+     * @deprecated in MIDP-3.0
+     */
+    @Deprecated
     public int checkPermission(String string) {
         return 0;
     }
