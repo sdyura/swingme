@@ -21,7 +21,7 @@
 package javax.microedition.io;
 
 import java.io.*;
-import java.net.URL;
+import java.net.URI;
 import javax.microedition.midlet.ApplicationManager;
 import javax.microedition.midlet.MIDlet;
 import org.me4se.impl.ConnectionImpl;
@@ -107,23 +107,95 @@ public class Connector {
         public static String convertToExternalPath(String url) throws IOException {
             String filePath = url.substring(PROTOCOL_ASSET.length());
             // for applets we sould need to do something else, but no point supporting that any more
-            try {
-                // if we have an active app, use the location of the jar to load other files
-                MIDlet appClass = ApplicationManager.getInstance().active;
-                if (appClass != null) {
-                    URL jarUrl = appClass.getClass().getProtectionDomain().getCodeSource().getLocation();
-                    File jarFile = new File(jarUrl.toURI());
-                    if (jarFile.isFile()) {
-                        return jarFile.getParentFile().toURI() + filePath;
+
+            // we use 'user.dir' as this allows the current dir to be updated by the app
+            File expectedUserDir = new File(System.getProperty("user.dir"));
+            // we try this first, as this is actually what SHOULD work
+            if (exists(expectedUserDir, filePath)) {
+                return expectedUserDir.toURI() + filePath;
+            }
+
+            // but if the app was run from an unrelated folder and the resource is not found
+            String classPath = System.getProperty("java.class.path");
+            // if its run from a -jar command, we will only have 1 jar here
+            if (classPath != null && classPath.indexOf(':') < 0 && classPath.indexOf(';') < 0 && classPath.indexOf(File.pathSeparatorChar) < 0) {
+                File jarFile = new File(classPath);
+                if (jarFile.exists()) {
+                    File userDir = jarFile.getParentFile();
+                    if (exists(userDir, filePath)) {
+                        return userDir.toURI() + filePath;
                     }
                 }
             }
-            catch(Exception ex) {}
 
-            // we use 'user.dir' as this allows the current dir to be updated by the app
-            return new File(System.getProperty("user.dir")).toURI() + filePath;
+            String classOrJar = System.getProperty("sun.java.command");
+            // this can contain either the jar if the app is run with -jar, or the main class if the app is run with -cp
+            if (classOrJar != null && !classOrJar.endsWith(".jar") && !classOrJar.startsWith("org.me4se.")) {
+                try {
+                    Class mainClass = Class.forName(classOrJar);
+                    File jarFile = new File(mainClass.getProtectionDomain().getCodeSource().getLocation().toURI());
+                    if (jarFile.isFile()) {
+                        File userDir = jarFile.getParentFile();
+                        if (exists(userDir, filePath)) {
+                            return userDir.toURI() + filePath;
+                        }
+                    }
+                }
+                catch (Throwable th) {}
+            }
+
+            try {
+                // if we have an active app, use the location of the jar to load other files
+                MIDlet midlet = ApplicationManager.getInstance().active;
+                // this is not very good as this could be using ME4SEPanel and in that case the midlet is net.yura.me4se.SingleFrameApplication
+                if (midlet != null) {
+                    File jarFile = new File(midlet.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+                    if (jarFile.isFile()) {
+                        File userDir = jarFile.getParentFile();
+                        if (exists(userDir, filePath)) {
+                            return userDir.toURI() + filePath;
+                        }
+                    }
+                }
+            }
+            catch(Exception ex) { }
+
+            // its not found, but we return it anyway, so any error shows the expectedFileUrl
+            return expectedUserDir.toURI() + filePath;
         }
 
+        /**
+         * Check if a external resource exists, allow both url and file path encoding
+         * 
+         * @param filePath may be encoded in different ways, url or just path, we dont know and we want to support all
+         */
+        private static boolean exists(File dir, String filePath) {
+
+            // an easy test, but not technically correct url encoded file path
+            if (new File(dir, filePath).exists()) {
+                return true;
+            }
+
+            try {
+                // this is the code path for CORRECT URL encoded file path
+                if (filePath.indexOf(' ') < 0) {
+                    // this will NOT work if filePath has spaces! ONLY works if its already correctly encoded, e.g. %20
+                    if (new File(new URI(dir.toURI() + filePath)).exists()) {
+                        return true;
+                    }
+                }
+            }
+            catch (Throwable ex) { }
+
+            try {
+                    // this ONLY works if its NOT properly url encoded, e.g. spaces as ' ', no %20, as that will escape the %
+                    return new File(dir.toURI().resolve(new URI(null, null, filePath, null))).exists();
+            }
+            catch (Throwable ex) { }
+
+            return false;
+        }
+        
 	/**
 	 * @API MIDP-1.0
 	 */
