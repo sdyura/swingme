@@ -4,6 +4,7 @@ import net.yura.ios.iOSUtil;
 import net.yura.mobile.util.SystemUtil;
 import org.moe.natj.general.ptr.Ptr;
 import org.moe.natj.general.ptr.impl.PtrFactory;
+import org.moe.natj.objc.ObjCRuntime;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -225,6 +226,18 @@ public class AudioPlayer implements Player, AVAudioPlayerDelegate {
         player.stop();
         allSounds.remove(AudioPlayer.this);
         firePlayerUpdate(PlayerListener.CLOSED, null);
+
+        // we HAVE to either set this to null or setDelegate(null), as otherwise we will get a circular reference:
+        // NatJ holds a strong ref to the delegate as long as a strong ref to the AVAudioPlayer still exists somewhere
+        // and the strong ref exists as the delegate (this class) hold the AVAudioPlayer as a member variable
+        //player = null;
+        // normally you never need to setDelegate(null) as the iOS object holds its delegate as a weak ref
+        // but because java is holding a strong ref to delegates inside NatJ.strongReferences, we can also break the circle by setting it to null
+        player.setDelegate(null);
+
+        // we HAVE to disposeObject on the player, if we do not do it here, we will be waiting for GC to do it, but we dont know when that will happen
+        // if too many AVAudioPlayer are in memory because no GC has happened then we will get a FileNotFoundException: ...: open failed: EMFILE (Too many open files)
+        ObjCRuntime.disposeObject(player);
     }
 
     @Override
