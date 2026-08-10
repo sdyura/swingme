@@ -226,7 +226,8 @@ public abstract class Application extends MIDlet {
         }
 
         // detecting ME4SE
-        if (hasClass("org.me4se.MIDletRunner")) {
+        // cant use "org.me4se.MIDletRunner" on java-26 as class sometimes does not load because of applet
+        if (hasClass("org.me4se.scm.ScmWrapper")) {
             return PLATFORM_ME4SE;
         }
 
@@ -290,6 +291,11 @@ public abstract class Application extends MIDlet {
         // detecting WTK
         if (currentPlatform.indexOf("wtk") >= 0) {
             return PLATFORM_WTK;
+        }
+
+        // fallback to know we are on a desktop java
+        if (hasClass("java.awt.Component")) {
+            return PLATFORM_ME4SE;
         }
 
         return PLATFORM_NOT_DEFINED;
