@@ -73,14 +73,18 @@ public class ME4SEPanel extends Container {
 
         // TODO: in case we are still processing an event in swingme world, we want to let that finish before we kill everything
         try {
-            Field man = ApplicationManager.class.getDeclaredField("manager");
-            man.setAccessible(true);
-            if (man.get(null) == manager) {
+
+            if (ApplicationManager.isInitialized() && ApplicationManager.getInstance() == manager) {
                 // we want to set it back to the old 1 or it will end up trying to
                 // create a new manager, and a new frame, then it may set that frame to visible
                 // e.g. make me4sePanel1, make me4sePanel2, close me4sePanel2, goto me4sePanel1, click into textbox
                 System.out.println("[ME4SEPanel] setting manager to old manager " + oldManager);
-                man.set(null, oldManager);
+
+                // cant use reflection here, as fails on java-26 because of Applet
+                //Field man = ApplicationManager.class.getDeclaredField("manager");
+                //man.setAccessible(true);
+                //man.set(null, oldManager);
+                ApplicationManager.setInstance(oldManager);
                 oldManager = null;
             }
 

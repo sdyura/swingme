@@ -200,10 +200,10 @@ public class ApplicationManager {
 
   public Image timeoutImage;
 
-  //
-  // public static void setInstance(ApplicationManager manager) {
-  // ApplicationManager.manager = manager;
-  // }
+  // YURA, added to allow ME4SEPanel to reset it
+  public static void setInstance(ApplicationManager manager) {
+    ApplicationManager.manager = manager;
+  }
 
   public static boolean isInitialized() {
     return manager != null;
@@ -592,10 +592,13 @@ public class ApplicationManager {
 
     manager = this;
 
-    if (container instanceof Applet) {
-      applet = (Applet) container;
-      documentBase = applet.getDocumentBase().toString();
+    try {
+        if (container instanceof Applet) {
+          applet = (Applet) container;
+          documentBase = applet.getDocumentBase().toString();
+        }
     }
+    catch (Throwable th) {}
 
     String locale = getProperty("microedition.locale", Locale.getDefault()
         .getLanguage()
