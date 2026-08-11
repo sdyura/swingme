@@ -1,6 +1,11 @@
 SwingME
 
-1.9.0
+1.9.1 (me4se 4.1.1, iOSME 1.1.1)
+
+	SwingME/me4se - Support for Java 26
+	iOSME fix memory file open leak when playing sound files
+
+1.9.0 (2026-03-17) (me4se 4.1.0, iOSME 1.1.0, Android 1.1.0)
 
 	DesktopPane constructor takes String for path to splash screen image instead of Image
 	EdgeToEdgeBorder border added that can wrap any border but draw it to the edge of the screen
