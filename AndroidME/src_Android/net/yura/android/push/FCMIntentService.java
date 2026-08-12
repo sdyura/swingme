@@ -15,7 +15,11 @@ import androidx.annotation.NonNull;
 public class FCMIntentService extends FirebaseMessagingService {
 
     /**
+     * WARNING!! this method can get called at ANY time, even if you didnt request a token yet
+     *
      * This gets called from inside the FirebaseMessagingService, so we dont want to throw into there.
+     *
+     * @see FCMServerUtilities#setup()
      */
     @Override
     public void onNewToken(@NonNull String registrationId) {

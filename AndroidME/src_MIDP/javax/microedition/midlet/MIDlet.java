@@ -77,6 +77,8 @@ public abstract class MIDlet {
     }
 
     /**
+     * WARNING!! on android this method can get called at ANY time, even if you didnt request a token yet
+     *
      * not part of J2ME, there is no J2ME way of doing this
      * This is a callback from calling MIDlet.platformRequest("notify://getToken")
      */
@@ -388,10 +390,19 @@ public abstract class MIDlet {
             possibleBrowsers = mContext.getPackageManager().queryIntentActivities(browserIntent, PackageManager.MATCH_ALL);
         }
 
-        Intent openUrlIntent = new Intent(Intent.ACTION_VIEW, uri);
-        if (!possibleBrowsers.isEmpty()) {
-            openUrlIntent.setPackage(possibleBrowsers.get(0).activityInfo.packageName);
+        for (ResolveInfo browser : possibleBrowsers) {
+            try {
+                Intent openUrlIntent = new Intent(Intent.ACTION_VIEW, uri);
+                openUrlIntent.setPackage(browser.activityInfo.packageName);
+                mContext.startActivity(openUrlIntent);
+                return;
+            }
+            catch (Exception ex) {
+                Logger.info("unable to open with browser: " + browser, ex);
+            }
         }
+
+        Intent openUrlIntent = new Intent(Intent.ACTION_VIEW, uri);
         mContext.startActivity(openUrlIntent);
     }
 

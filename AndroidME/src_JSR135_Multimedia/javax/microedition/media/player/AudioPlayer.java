@@ -3,6 +3,7 @@ package javax.microedition.media.player;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
+import android.os.Build;
 import net.yura.android.AndroidMeApp;
 import net.yura.mobile.logging.Logger;
 import java.io.IOException;
@@ -53,6 +54,10 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
     public boolean onError(MediaPlayer mp, int what, int extra) {
 
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.GINGERBREAD) {
+                System.out.println("AudioPlayer onError audioSessionId " + player.getAudioSessionId());
+            }
+
             String whatString = findConstantsByValueAndPrefix(MediaPlayer.class, "MEDIA_ERROR_", what);
             String extraString = findConstantsByValueAndPrefix(MediaPlayer.class, "MEDIA_ERROR_", extra);
             if (extraString == null) {
