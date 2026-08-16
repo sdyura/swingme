@@ -114,6 +114,7 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
             player.prepare();
         }
         catch (IOException ex) {
+            // this can cause java.io.IOException: Prepare failed.: status=0x64     (MediaPlayer.MEDIA_ERROR_SERVER_DIED)
             MediaException mex = new MediaException("unable to prepare: " + player);
             mex.initCause(ex);
             throw mex;

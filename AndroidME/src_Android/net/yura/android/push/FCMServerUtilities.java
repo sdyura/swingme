@@ -45,10 +45,12 @@ public class FCMServerUtilities {
                                     // this can happen when the phones date/time is incorrect
                                     // TODO maybe prompt user to check phone date/time
                                     // TODO also some report that retrying can fix this issue
-                                    "SERVICE_NOT_AVAILABLE".equals(exception.getMessage())
+                                    "SERVICE_NOT_AVAILABLE".equals(exception.getMessage()) ||
 
                                     // not sure why this sometimes happens
                                     //"FIS_AUTH_ERROR".equals(exception.getMessage())
+
+                                    "TIMEOUT".equals(exception.getMessage())
                             )) {
                                 level = Level.INFO;
                             }
