@@ -113,7 +113,13 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
         try {
             player.prepare();
         }
-        catch (IOException ex) {
+        catch (RuntimeException ex) {
+            // IllegalStateException and SecurityException can throw directly as allowed by API
+            // but we also get some random internal android exceptions
+            // java.lang.RuntimeException: failure code: -38
+            throw ex;
+        }
+        catch (Exception ex) {
             // this can cause java.io.IOException: Prepare failed.: status=0x64     (MediaPlayer.MEDIA_ERROR_SERVER_DIED)
             MediaException mex = new MediaException("unable to prepare: " + player);
             mex.initCause(ex);

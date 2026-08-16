@@ -297,6 +297,9 @@ public abstract class BasicPlayer implements Player {
             if (playerException instanceof MediaException) {
                 throw (MediaException) playerException;
             }
+            if (playerException instanceof RuntimeException) { // IllegalStateException and SecurityException
+                throw (RuntimeException) playerException;
+            }
             Logger.warn("error with " + evt + " " + evtData, playerException);
         }
     }
