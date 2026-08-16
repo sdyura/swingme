@@ -855,7 +855,13 @@ public class ApplicationManager {
         while (e.hasMoreElements()) {
           URL url = (URL) e.nextElement();
           // logger.info("Examining Manifest: "+url);
-          manifest.load(url.openStream());
+          
+          try {
+            manifest.load(url.openStream());
+          }
+          catch(Exception ex) {
+            logger.log(Level.INFO, "Error while reading: " + url, e);
+          }
 
           // for(int i = 0; i < Math.min(15, manifest.size()); i++){
           // logger.info(" - "+manifest.get(i));
@@ -867,8 +873,7 @@ public class ApplicationManager {
         }
       }
     } catch (Exception e) {
-      logger.info("Error while reading/searching MANIFEST.MF");
-      e.printStackTrace();
+      logger.log(Level.INFO, "Error while searching MANIFEST.MF", e);
     }
 
     // merge manifest

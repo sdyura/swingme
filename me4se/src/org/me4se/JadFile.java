@@ -157,23 +157,26 @@ public class JadFile {
   public void load(InputStream is) throws IOException {
 
     BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-    String key = "";
-    String s = null;
-    while ((s = reader.readLine()) != null) {
-      if (s.startsWith(" ")) {
-        String val = getValue(key) + s.substring(1);
-        setValue(key, val);
-      } else {
-        int cut = s.indexOf(':');
-        if (cut != -1) {
-          key = s.substring(0, cut).trim();
-          String val = s.substring(cut + 1).trim();
-          setValue(key, val);
+    try {
+        String key = "";
+        String s = null;
+        while ((s = reader.readLine()) != null) {
+          if (s.startsWith(" ")) {
+            String val = getValue(key) + s.substring(1);
+            setValue(key, val);
+          } else {
+            int cut = s.indexOf(':');
+            if (cut != -1) {
+              key = s.substring(0, cut).trim();
+              String val = s.substring(cut + 1).trim();
+              setValue(key, val);
+            }
+          }
         }
-      }
     }
-
-    reader.close();
+    finally {
+        reader.close();
+    }
   }
 
   /**
