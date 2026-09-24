@@ -22,7 +22,7 @@ import org.me4se.psi.java1.gcf.file.FileConnectionImpl;
 
 public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 
-        private static final Logger LOGGER = Logger.getLogger(WavePlayerImpl.class.getName());
+        private static final Logger logger = Logger.getLogger(WavePlayerImpl.class.getName());
 
         private static boolean useDefaultMixer;
         private static final Set clipTooLong = new HashSet();
@@ -30,13 +30,13 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	public WavePlayerImpl() {
 		super(true);
 	}
-	
+
 	Clip clip;
-	
+
 	AudioInputStream audioInputStream;
 	AudioFormat audioFormat;
 	DataLine.Info info;
-	
+
         private AudioInputStream getAudioInputStream() throws Exception {
             if (audioInputStream == null) {
                 String url = dataSource.getLocator();
@@ -45,7 +45,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                     audioInputStream = AudioSystem.getAudioInputStream(new URL(url));
                 }
                 catch (Exception ex) {
-                    LOGGER.log(Level.INFO, "Failed to load with url: " + url, ex);
+                    logger.log(Level.INFO, "Failed to load with url: " + url, ex);
                     try {
                         // only for actual file urls, try to get with file API
                         if (url.startsWith("file:/")) {
@@ -57,7 +57,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                         }
                     }
                     catch (Exception ex2) {
-                        LOGGER.log(Level.WARNING, "Failed to load with file, falling back to loading all data.", ex2);
+                        logger.log(Level.WARNING, "Failed to load with file, falling back to loading all data.", ex2);
                         //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
                         audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
                     }
@@ -70,7 +70,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	public void realizeImpl() throws Exception {
                 getAudioInputStream();
 		audioFormat = audioInputStream.getFormat();
-		LOGGER.fine("AudioFormat = " + audioFormat.toString());
+		logger.fine("AudioFormat = " + audioFormat);
 		info = new DataLine.Info(Clip.class, audioInputStream.getFormat(), ((int) audioInputStream.getFrameLength() * audioFormat.getFrameSize()));		
 		if(audioFormat.getFrameRate() != AudioSystem.NOT_SPECIFIED){
 			duration = (long) (audioInputStream.getFrameLength() * 1000000 / audioFormat.getFrameRate());
@@ -79,7 +79,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
 
 	public void startImpl() throws Exception {
-		LOGGER.fine("Start called for clip: "+clip);
+		logger.fine("Start called for clip: " + clip);
 
 		if (clip == null) {
                         getAudioInputStream();
@@ -96,7 +96,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                     clip = AudioSystem.getClip();
                                 }
                                 catch(Exception ex) { // java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED unknown sample rate, 16 bit, stereo, 4 bytes/frame, big-endian is supported.
-                                    LOGGER.log(Level.INFO, "failed to getClip()", ex);
+                                    logger.log(Level.INFO, "failed to getClip()", ex);
                                     // not sure what the solution to this error is, but one thing we can try is useDefaultMixer
                                     useDefaultMixer = true;
                                     // this can also throw:
@@ -137,7 +137,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                     clip.open(audioInputStream);
                                 }
                                 catch (LineUnavailableException ex) {
-                                    LOGGER.info("CLIP TOO LONG, TRYING SHORTER CLIP " + filename + " " + ex);
+                                    logger.info("CLIP TOO LONG, TRYING SHORTER CLIP " + filename + " " + ex);
                                     if (filename != null) {
                                         clipTooLong.add(filename);
                                     }
@@ -153,7 +153,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                                 }
                             }
                             else {
-                                LOGGER.info("WARN: standard open and conversion failed, trying fallback for " + dataSource.getLocator());
+                                logger.info("WARN: standard open and conversion failed, trying fallback for " + dataSource.getLocator());
                                 // fallback for odd au files like 'attack.au' or 'won-against-all-troops-medieval.au' maybe 'Victory2.au'
                                 clip.open(audioInputStream);
                             }
@@ -179,7 +179,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
 
 	public void stopImpl() throws Exception {
-            LOGGER.fine("stopImpl: " + clip);
+            logger.fine("stopImpl: " + clip);
             
 		if(clip != null){
 			desiredTime = clip.getMicrosecondPosition();
@@ -191,7 +191,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
 	}
         
         public void closeImpl() {
-            LOGGER.info("closeImpl: " + clip);
+            logger.info("closeImpl: " + clip);
             if (clip != null) {
                 clip.close();
                 clip = null;
@@ -208,7 +208,7 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
         }
 
 	public void update(LineEvent event) {
-		LOGGER.fine("Event: "+event +";  clip: "+clip);
+		logger.fine("Event: " + event + ";  clip: " + clip);
 
 		LineEvent.Type type = event.getType();
 
