@@ -130,7 +130,7 @@ public class BasicMMDataSource extends DataSource {
 		this.is = is;
 	}
 
-	public InputStream getInputStream() {
+	public InputStream getInputStream() throws IOException {
 		return new ByteArrayInputStream(getData());
 	}
 
@@ -142,14 +142,9 @@ public class BasicMMDataSource extends DataSource {
 		this.contentType = type;
 	}
 
-	public byte[] getData() {
+	public byte[] getData() throws IOException {
 		if(data == null) {
-			try{
-				connect();
-			}
-			catch(Exception e){
-				e.printStackTrace();
-			}
+                    connect();
 		}
 		return data;
 	}

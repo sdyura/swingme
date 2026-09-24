@@ -1,7 +1,10 @@
 package org.me4se.psi.java1.media.audio;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.net.URI;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.Level;
@@ -46,11 +49,13 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                 }
                 catch (Exception ex) {
                     logger.log(Level.INFO, "Failed to load with url: " + url, ex);
+                    File file = null;
                     try {
                         // only for actual file urls, try to get with file API
                         if (url.startsWith("file:/")) {
                             //audioInputStream = AudioSystem.getAudioInputStream(new File(new URL(dataSource.getLocator()).getPath()));
-                            audioInputStream = AudioSystem.getAudioInputStream(FileConnectionImpl.urlToFile(url));
+                            file = FileConnectionImpl.urlToFile(url);
+                            audioInputStream = AudioSystem.getAudioInputStream(file);
                         }
                         else {
                             audioInputStream = AudioSystem.getAudioInputStream(new URI(url).toURL());
@@ -58,6 +63,12 @@ public class WavePlayerImpl extends BasicMMPlayer implements LineListener {
                     }
                     catch (Exception ex2) {
                         logger.log(Level.WARNING, "Failed to load with file, falling back to loading all data.", ex2);
+
+                        if (file != null && ex2 instanceof FileNotFoundException) {
+                            File parent = file.getParentFile();
+                            logger.info("not found in: " + parent + " (exists=" + parent.exists() + ") list=" + Arrays.toString(parent.list()));
+                        }
+
                         //audioInputStream = AudioSystem.getAudioInputStream(new BufferedInputStream(source.getInputStream(), 1024));
                         audioInputStream = AudioSystem.getAudioInputStream(dataSource.getInputStream());
                     }
