@@ -35,7 +35,7 @@ public class FCMIntentService extends FirebaseMessagingService {
     }
 
     /**
-     * @see MiniLobbyClient#notify(net.yura.lobby.model.Game, boolean)
+     * @see net.yura.lobby.mini.MiniLobbyClient#notify(net.yura.lobby.model.Game, boolean)
      */
     @Override
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage){
@@ -46,7 +46,7 @@ public class FCMIntentService extends FirebaseMessagingService {
 
         String msg = (String) extras.remove("message");
         String message = msg == null ? "Received message" : msg;
-        FCMServerUtilities.logger.info(from + ": " + message);
+        FCMServerUtilities.logger.info("FCMIntentService.onMessageReceived " + from + ": " + message);
 
         // notifies user
         MIDlet.showNotification(getAppName(this), message, getAppIcon(this), -1, extras);
@@ -62,7 +62,7 @@ public class FCMIntentService extends FirebaseMessagingService {
 
     @Override
     public void onSendError(@NonNull String s, @NonNull Exception ex) {
-        FCMServerUtilities.logger.info("Received error: " + s + " " + ex);
+        FCMServerUtilities.logger.info("onSendError: " + s + " " + ex);
     }
 
     @Override
