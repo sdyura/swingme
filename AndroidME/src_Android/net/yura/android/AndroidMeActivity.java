@@ -2,6 +2,7 @@ package net.yura.android;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -148,21 +149,59 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
         }
     }
 
+    /**
+     * the notification is created either from showNotification, or can also be created by Firebase itself
+     * @see MIDlet#showNotification(String, String, int, int, Map)
+     */
     private void handleIntent(Intent intent) {
-        String packageName = AndroidMeApp.getContext().getPackageName();
         Bundle extras = intent.getExtras();
         MIDlet app = AndroidMeApp.getMIDlet();
 
         if (extras != null && app != null) {
-
             Set<String> keys = extras.keySet();
             Map<String, Object> params = new HashMap();
+            Set<String> keysToRemove = new HashSet();
 
-            String extraKeyStart = packageName + ".";
+            // when we get an intent from a programmatically generated notification, extras are in this format:
+            // {
+            //      net.yura.domination.gameId=2,
+            //      net.yura.domination.options=0\n2\n2\nchoosemap teg.map\nstartgame domination increasing,
+            // }
+            String extraKeyStart = AndroidMeApp.getContext().getPackageName() + ".";
             for (String key : keys) {
                 if (key.startsWith(extraKeyStart)) {
-                    Object value = extras.get(key);
-                    params.put(key.substring(extraKeyStart.length()), value);
+                    params.put(key.substring(extraKeyStart.length()), extras.get(key));
+                    keysToRemove.add(key);
+                }
+            }
+
+            // BUT when it comes from Firebase its extras will arrive like this:
+            // {
+            //      gameId=2,
+            //      options=0\n2\n2\nchoosemap teg.map\nstartgame domination increasing,
+            //      message=It is your go: Cadet Game,
+            //      from=783159960229,
+            //      collapse_key=net.yura.domination,
+            //      google.delivered_priority=normal,
+            //      google.sent_time=1791301500490,
+            //      google.ttl=2419200,
+            //      google.original_priority=normal,
+            //      google.product_id=111881503,
+            //      google.message_id=0:1791301500496237?b2c2a0fbb2c2a0,
+            //      gcm.n.analytics_data=Bundle[mParcelledData.dataSize=100],
+            // }
+            if (params.isEmpty()) {
+                boolean fcm = false;
+                for (String key : keys) {
+                    if (key.startsWith("google.") || key.startsWith("gcm.")) {
+                        fcm = true;
+                    }
+                    else {
+                        params.put(key, extras.get(key));
+                    }
+                }
+                if (!fcm) {
+                    params.clear();
                 }
             }
 
@@ -171,8 +210,10 @@ public class AndroidMeActivity extends Activity implements OnItemClickListener {
                 app.openNotification(params);
 
                 // as we have handled this open game request, clear it
-                for (String key : params.keySet()) {
-                    intent.removeExtra(extraKeyStart + key);
+                // TODO do we need to also do this for FCM intents??
+                // TODO find and document a test case that requires this
+                for (String key : keysToRemove) {
+                    intent.removeExtra(key);
                 }
             }
         }
