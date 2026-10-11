@@ -203,4 +203,14 @@ public class AudioPlayer extends BasicPlayer implements MediaPlayer.OnCompletion
 
         return null;
     }
+
+    @Override
+    public String toString() {
+        try {
+            return "AudioPlayer" + (Build.VERSION.SDK_INT >= Build.VERSION_CODES.GINGERBREAD ? "-"+ player.getAudioSessionId(): "") + " " + player.getCurrentPosition() + "/" + player.getDuration() + " isPlaying=" + player.isPlaying() + " isLooping=" + player.isLooping();
+        }
+        catch (Throwable th) {
+            return super.toString() + " " + th;
+        }
+    }
 }

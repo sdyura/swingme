@@ -34,8 +34,8 @@ public class AudioPlayer implements Player, AVAudioPlayerDelegate {
 
     //AVPlayer player works equally well with local and remote media files
     //AVAudioPlayer Apple recommends that you use this class for audio playback unless you are playing audio captured from a network stream
-    final AVAudioPlayer player;
-    final List<PlayerListener> listeners = new ArrayList<>();
+    private AVAudioPlayer player;
+    private final List<PlayerListener> listeners = new ArrayList<>();
 
     private final static double SECONDS_MICROSECOND = 1_000_000D;
 /*
@@ -238,6 +238,7 @@ public class AudioPlayer implements Player, AVAudioPlayerDelegate {
         // we HAVE to disposeObject on the player, if we do not do it here, we will be waiting for GC to do it, but we dont know when that will happen
         // if too many AVAudioPlayer are in memory because no GC has happened then we will get a FileNotFoundException: ...: open failed: EMFILE (Too many open files)
         ObjCRuntime.disposeObject(player);
+        player = null;
     }
 
     @Override
