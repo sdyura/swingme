@@ -4,6 +4,7 @@ SwingME
 
 	SwingME/me4se - Support for Java 26
 	iOSME fix memory file open leak when playing sound files
+	iOSME fix memory corruption in KeychainUtil
 
 1.9.0 (2026-03-17) (me4se 4.1.0, iOSME 1.1.0, Android 1.1.0)
 
