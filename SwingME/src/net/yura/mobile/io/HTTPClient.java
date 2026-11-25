@@ -167,12 +167,13 @@ public abstract class HTTPClient extends QueueProcessorThread {
                     break;
 
                 // ================= MOVE =================
-                //case HttpConnection.HTTP_MOVED_PERM:
-                case HttpConnection.HTTP_SEE_OTHER:
+                case HttpConnection.HTTP_MOVED_PERM: // 301
+                case HttpConnection.HTTP_SEE_OTHER: // 303 (drop body, switch to GET)
                     request.post = false;
                     request.postData = null;
-                case HttpConnection.HTTP_MOVED_TEMP:
-                case HttpConnection.HTTP_TEMP_REDIRECT:
+                case HttpConnection.HTTP_MOVED_TEMP: // 302 (most other clients drop body)
+                case HttpConnection.HTTP_TEMP_REDIRECT: // 307 (must keep POST)
+                case 308: // Permanent Redirect (must keep POST)
                     request.url = httpConn.getHeaderField("Location");
                     if(request.url != null && request.redirects>0) {
                         addToInbox(request);
