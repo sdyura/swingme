@@ -60,7 +60,12 @@
             <mkdir dir="${build.classes.dir}"/>
             <mkdir dir="${dist.dir}"/>
 
-            <javac debug="on" srcdir="${src.dir}" destdir="${build.classes.dir}" source="1.4" target="1.4" classpath="lib/UtilME.jar:lib/midletrunner.jar:lib/m3gbasic.jar:lib/opt.jar" encoding="Cp1252"/>
+            <!--  includeantruntime="false" includejavaruntime="false" extdirs="" -->
+            <javac debug="on" srcdir="${src.dir}" destdir="${build.classes.dir}"
+                source="1.3" target="1.3"
+                classpath="lib/UtilME.jar:lib/midletrunner.jar:lib/m3gbasic.jar:lib/opt.jar" encoding="Cp1252"
+                bootclasspath="lib/cldc_1.1.jar"
+            />
 
             <jar destfile="${deployment.jar}" basedir="${build.classes.dir}">
                 <zipfileset src="lib/UtilME.jar"/>
