@@ -72,6 +72,26 @@
             </jar>
     </target>
 
+
+    <target name="test" description="run unit tests" depends="demo,pre-load-properties">
+        <!-- junit comes from the NetBeans libraries, or set libs.junit_4.classpath and libs.hamcrest.classpath on the command line -->
+        <property file="${user.properties.file}"/>
+        <fail unless="libs.junit_4.classpath" message="libs.junit_4.classpath not set, set user.properties.file in nbproject/private/private.properties"/>
+        <property name="test.classpath" value="${build.classes.dir}:lib/UtilME.jar:lib/midletrunner.jar:${libs.junit_4.classpath}:${libs.hamcrest.classpath}"/>
+        <mkdir dir="${build.dir}/test"/>
+        <javac srcdir="test" destdir="${build.dir}/test" classpath="${test.classpath}"/>
+        <junit fork="true" haltonfailure="true">
+            <jvmarg value="-Djava.awt.headless=true"/>
+            <classpath path="${build.dir}/test:${test.classpath}"/>
+            <formatter type="plain" usefile="false"/>
+            <batchtest>
+                <fileset dir="test" includes="**/*Test.java"/>
+            </batchtest>
+        </junit>
+    </target>
+
+
+
     <target name="maven-jar" description="create maven jar files" depends="demo">
         <!-- create the maven dependency jar for upload to maven central -->
         <mkdir dir="${binding_common.build.classes.dir}"/>

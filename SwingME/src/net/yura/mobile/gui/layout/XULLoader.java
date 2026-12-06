@@ -196,8 +196,28 @@ public class XULLoader {
     public Component getRoot() {
         return root;
     }
+
+    /**
+     * @return a Hashtable of component names to values, text is a String, checkboxes are a Boolean,
+     * number spinners and sliders are an Integer, and for lists, comboboxes and list spinners it is the key of a selected
+     * {@link Option}, a selected String, number, Boolean or Character as it is, or the String form of any other selected
+     * item.
+     * Like a html form, a group of buttons is one value, the group name with the name of the selected button,
+     * and nothing is included when nothing is selected.
+     * A component with the same name as a group replaces the group.
+     */
     public Hashtable getFormData() {
         Hashtable data = new Hashtable();
+
+        Enumeration groupNames = groups.keys();
+        while (groupNames.hasMoreElements()) {
+            String groupName = (String) groupNames.nextElement();
+            Button button = ((ButtonGroup) groups.get(groupName)).getSelection();
+            String selected = button == null ? null : getName(button);
+            if (selected != null) {
+                data.put(groupName, selected);
+            }
+        }
 
         Enumeration enu = components.keys();
         while (enu.hasMoreElements()) {
@@ -207,31 +227,36 @@ public class XULLoader {
             if (comp instanceof TextComponent) {
                 data.put(name, ((TextComponent)comp).getText() );
             }
-            else if (comp instanceof ComboBox || comp instanceof List || comp instanceof Spinner) {
-                Object object = comp.getValue();
-                String value;
-                if (object instanceof String) {
-                    value = (String) object;
+            else if (comp instanceof ComboBox || comp instanceof List || comp instanceof Spinner || comp instanceof Slider) {
+                Object value = toFormValue(comp.getValue());
+                if (value != null) {
+                    data.put(name, value);
                 }
-                else if (object instanceof Option) {
-                    value = ((Option)object).getKey();
-                }
-                else {
-                    value = String.valueOf( object );
-                }
-                data.put(name, value );
             }
-            else if (comp instanceof Button) {
-                data.put(name, String.valueOf( ((Button)comp).isSelected() ) );
-            }
-            else if (comp instanceof Slider) {
-                data.put(name, comp.getValue());
+            else if (comp instanceof Button && ((Button)comp).getGroup() == null) {
+                data.put(name, ((Button) comp).isSelected() ? Boolean.TRUE : Boolean.FALSE);
             }
         }
 
         return data;
     }
 
+    private String getName(Component comp) {
+        Enumeration names = components.keys();
+        while (names.hasMoreElements()) {
+            Object name = names.nextElement();
+            if (components.get(name) == comp) {
+                return (String) name;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param data a Hashtable of component and group names to values, in the same format as returned by {@link #getFormData()},
+     * any value can also be its String form, e.g. if it was loaded from a query string
+     * @throws NumberFormatException if a value for a number Spinner or a Slider is not a number
+     */
     public void setFormData(Hashtable data) {
         Enumeration componentNames = data.keys();
         //Enumeration values = data.elements(); // can not do this
@@ -239,41 +264,83 @@ public class XULLoader {
             String componentName = (String) componentNames.nextElement();
             Object value = data.get( componentName );
             Component component = find(componentName);
-            if (component != null) {
-                if (component instanceof TextComponent) {
-                    ((TextComponent) component).setText((String)value);
+            ButtonGroup group = component == null ? (ButtonGroup) groups.get(componentName) : null;
+            if (group != null) {
+                Component button = find(String.valueOf(value));
+                if (button instanceof Button && ((Button) button).getGroup() == group) {
+                    ((Button) button).setSelected(true);
                 }
-                else if (component instanceof ComboBox) {
-                    if (!"null".equals(value)) {
-                        int index = -1;
-                        ComboBox combo = (ComboBox) component;
-                        Vector items = combo.getItems(); // TODO should use methods in modal
-                        for (int i=0;i<items.size();i++) {
-                            Object item = items.elementAt(i);
-                            if (item instanceof String) {
-                                if (((String)item).equals(value)) {
-                                    index = i;
-                                    break;
-                                }
-                            }
-                            else if (item instanceof Option) {
-                                if (((Option)item).getKey().equals(value)) {
-                                    index = i;
-                                    break;
-                                }
-                            }
-                            // should NOT have components inside here!
-                        }
-                        if (index > -1) {
-                            combo.setSelectedIndex(index);
-                        }
+            }
+            else if (component instanceof TextComponent) {
+                ((TextComponent) component).setText(String.valueOf(value));
+            }
+            else if (component instanceof ComboBox) {
+                ComboBox combo = (ComboBox) component;
+                int index = indexOfFormValue(combo.getItems(), value); // TODO should use methods in modal
+                if (index > -1) {
+                    combo.setSelectedIndex(index);
+                }
+            }
+            else if (component instanceof List) {
+                List list = (List) component;
+                int index = indexOfFormValue(list.getItems(), value);
+                if (index > -1) {
+                    list.setSelectedIndex(index);
+                }
+            }
+            else if (component instanceof Spinner) {
+                Spinner spinner = (Spinner) component;
+                Vector items = spinner.getList();
+                if (items != null) {
+                    int index = indexOfFormValue(items, value);
+                    if (index > -1) {
+                        spinner.setValue(items.elementAt(index));
                     }
                 }
-                else if (component instanceof Button) {
-                    ((Button) component).setSelected("true".equals(value));
+                else {
+                    spinner.setValue(Integer.valueOf(String.valueOf(value)));
+                }
+            }
+            else if (component instanceof Slider) {
+                ((Slider) component).setValue(Integer.parseInt(String.valueOf(value)));
+            }
+            else if (component instanceof Button) {
+                ((Button) component).setSelected("true".equals(String.valueOf(value)));
+            }
+        }
+    }
+
+    private static Object toFormValue(Object object) {
+        if (object instanceof Option) {
+            return ((Option)object).getKey();
+        }
+        if (object == null || object instanceof String || object instanceof Boolean || object instanceof Integer || object instanceof Long || object instanceof Double
+                || object instanceof Float || object instanceof Short || object instanceof Byte || object instanceof Character) {
+            return object;
+        }
+        // any other object (e.g. custom app objects in a List)
+        return String.valueOf(object);
+    }
+
+    /**
+     * @return the index of the first item whose form value is equal to value,
+     * or if there is none, the first whose form value has the same String form, or -1 if there is none
+     */
+    private static int indexOfFormValue(Vector items, Object value) {
+        int stringMatch = -1;
+        if (items != null) {
+            String string = String.valueOf(value);
+            for (int i = 0; i < items.size(); i++) {
+                Object formValue = toFormValue(items.elementAt(i));
+                if (value.equals(formValue)) {
+                    return i;
+                }
+                if (stringMatch == -1 && string.equals(String.valueOf(formValue))) {
+                    stringMatch = i;
                 }
             }
         }
+        return stringMatch;
     }
 
     public static final Hashtable EMPTY = new Hashtable(0);
