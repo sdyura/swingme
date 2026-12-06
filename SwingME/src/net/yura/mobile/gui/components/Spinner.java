@@ -481,6 +481,14 @@ public class Spinner extends Label {
 	}
 
         /**
+         * @return the list of values, or null if this is a number spinner
+         * @see javax.swing.SpinnerListModel#getList() SpinnerListModel.getList
+         */
+        public Vector getList() {
+            return list;
+        }
+
+        /**
          * @see javax.swing.SpinnerNumberModel#setMaximum(java.lang.Comparable) SpinnerNumberModel.setMaximum
          */
         public void setMaximum(int maximum) {
