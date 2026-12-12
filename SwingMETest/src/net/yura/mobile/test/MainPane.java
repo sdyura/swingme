@@ -64,7 +64,8 @@ public class MainPane extends DesktopPane {
     }
 
     public static int toDIP(int size) {
-        return (int) Math.ceil(size / Double.parseDouble(System.getProperty("display.density", "1.0")));
+        String density = System.getProperty("display.density");
+        return (int) Math.ceil(size / (density == null ? 1.0 : Double.parseDouble(density)));
     }
 
     public void setMainSection(Section section) {
