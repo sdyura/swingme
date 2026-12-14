@@ -91,6 +91,7 @@ public class ComponentTest  extends Section{
         addTest("Test Camera","testCamera");
         addTest("Test Progress","testProgress");
         addTest("Page View", "pageView");
+        addTest("Dynamic Page View", "dynamicPageView");
         addTest("Test Gallery w > h", "testImageView1");
         addTest("Test Gallery h > w", "testImageView2");
 
@@ -883,8 +884,121 @@ public class ComponentTest  extends Section{
             addToContentPane(pg,null);
 
         }
+        else if ("dynamicPageView".equals(actionCommand)) {
+            PageView pg = new DynamicPageView();
+            pg.setBackground(0xFF808080);
+            addToContentPane(pg,null);
+        }
         else {
             System.out.println("Unknown action... " + actionCommand);
+        }
+    }
+
+    /**
+     * A PageView with 256 virtual pages that never creates more than 3 views.
+     * Each page shows the SwingME logo, starting totally bright on page 0,
+     * normal around page 128, and totally dark on page 255.
+     */
+    static class DynamicPageView extends PageView {
+
+        private static final int PAGE_COUNT = 256;
+
+        // NOTE: these fields have no initializers on purpose, PageView's
+        // constructor calls getCurrentView() before this class is initialized
+        private int pageIdx;
+        private Image logo;
+        private int[] logoPixels;
+        // 3 re-usable views, page n always uses views[n % 3], so the
+        // previous, current and next pages never share the same view
+        private ImageView[] views;
+        private int[] viewPages;
+
+        private ImageView getViewForPage(int page) {
+            if (page < 0 || page >= PAGE_COUNT) {
+                return null;
+            }
+            if (views == null) {
+                try {
+                    logo = Image.createImage("/swingme_logo.png");
+                }
+                catch (IOException ex) {
+                    throw new RuntimeException(ex.toString());
+                }
+                logoPixels = new int[logo.getWidth() * logo.getHeight()];
+                logo.getRGB(logoPixels, 0, logo.getWidth(), 0, 0, logo.getWidth(), logo.getHeight());
+
+                views = new ImageView[3];
+                viewPages = new int[3];
+                for (int c = 0; c < views.length; c++) {
+                    views[c] = new ImageView();
+                    viewPages[c] = -1;
+                }
+            }
+
+            int slot = page % views.length;
+            ImageView view = views[slot];
+            if (viewPages[slot] != page) {
+                viewPages[slot] = page;
+                view.setBackgroundImage(new Icon(makePageImage(page)));
+            }
+            return view;
+        }
+
+        private Image makePageImage(int page) {
+            int w = logo.getWidth();
+            int h = logo.getHeight();
+            int half = PAGE_COUNT / 2;
+
+            // target: white for the first half, black for the second half
+            int target;
+            int amount; // 0-255 how much to blend towards the target
+            if (page < half) {
+                target = 0xFF;
+                amount = (half - page) * 255 / half;
+            }
+            else {
+                target = 0x00;
+                amount = (page - half) * 255 / (PAGE_COUNT - 1 - half);
+            }
+
+            if (amount == 0) {
+                return logo;
+            }
+
+            int[] pixels = new int[logoPixels.length];
+            for (int c = 0; c < pixels.length; c++) {
+                int argb = logoPixels[c];
+                int r = (argb >> 16) & 0xFF;
+                int g = (argb >> 8) & 0xFF;
+                int b = argb & 0xFF;
+                r = r + (target - r) * amount / 255;
+                g = g + (target - g) * amount / 255;
+                b = b + (target - b) * amount / 255;
+                pixels[c] = (argb & 0xFF000000) | (r << 16) | (g << 8) | b;
+            }
+            return Image.createRGBImage(pixels, w, h, true);
+        }
+
+        protected Component getCurrentView() {
+            return getViewForPage(pageIdx);
+        }
+
+        protected Component getNextView() {
+            return getViewForPage(pageIdx + 1);
+        }
+
+        protected Component getPreviousView() {
+            return getViewForPage(pageIdx - 1);
+        }
+
+        protected void changeView(int delta) {
+            if (delta < 0 && hasPreviousView()) {
+                pageIdx--;
+            }
+            else if (delta > 0 && hasNextView()) {
+                pageIdx++;
+            }
+            setCurrentView(getCurrentView());
         }
     }
 }
